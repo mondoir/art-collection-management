@@ -1,0 +1,49 @@
+openapi: 3.1.0
+info: {title: Quarantine, version: 1.0.0}
+servers: [{url: /api}]
+paths:
+  /system/file-quarantine:
+    get:
+      operationId: listQuarantinedFiles
+      parameters:
+        - name: after
+          in: query
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Unreferenced managed files in UUID order, up to twenty per page
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/QuarantinedFile'}
+    post:
+      operationId: approveFileRemoval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FileRemovalApproval'}
+      responses:
+        '204': {description: Verified removal}
+        '400': {description: Invalid confirmation}
+        '403': {description: Administrator session required}
+        '409': {description: Ineligible file or recovery copy unavailable}
+components:
+  schemas:
+    FileRemovalApproval:
+      type: object
+      required: [id, digest, confirmation]
+      properties:
+        id: {type: string, format: uuid}
+        digest: {type: string, pattern: '^[a-f0-9]{64}$'}
+        confirmation: {type: string, enum: [REMOVE]}
+    QuarantinedFile:
+      type: object
+      required: [id, digest, source, since, graceElapsed]
+      properties:
+        id: {type: string, format: uuid}
+        digest: {type: string}
+        source: {type: string}
+        since: {type: string}
+        graceElapsed: {type: boolean}

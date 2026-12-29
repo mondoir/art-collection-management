@@ -1,0 +1,135 @@
+import type { GuidebookContent } from "./types";
+
+const ALL_ROLES = ["super_admin", "registrar", "curator", "conservator", "viewer"] as const;
+
+export const nlGuidebook: GuidebookContent = {
+  permissionLabels: {
+    canMutateCatalogue: "Catalogusrecords maken en bewerken",
+    canLogCondition: "Conditie- en restauratierapporten vastleggen",
+    canManageLoans: "Bruiklenen, verplaatsingen en in-/uitvoer beheren",
+    canViewValuations: "Taxaties en verzekeringen bekijken en beheren",
+    canViewAuditLogs: "Auditlogboek raadplegen",
+    canManageUsers: "Medewerkersaccounts en rollen beheren",
+    canManageSettings: "Systeeminstellingen, talen en back-ups beheren",
+    canManageApiKeys: "Publieke API-sleutels uitgeven & intrekken",
+  },
+  roles: [
+    { role: "super_admin", summary: "Volledige controle over gebruikers, instellingen, basisvaluta, versleutelde back-ups, updates en alle institutionele registratieprocedures.", responsibilities: ["Regio, basisvaluta, taal en eigen terminologie beheren.", "Accounts en rollen beheren in Gebruikers & Rollen.", "AES-256-GCM back-ups, S3/R2-sync en gesigneerde updates uitvoeren."] },
+    { role: "registrar", summary: "Operationeel verantwoordelijk voor registratie, verplaatsingen, bruiklenen, taxaties, migraties en governance van registratieprocedures.", responsibilities: ["Inname, in-/uitvoerbonnen, locaties en bruiklenen beheren.", "Taxaties, verzekeringen, audits en bulkimports (CSV/XLSX) uitvoeren.", "Geen toegang tot systeeminstellingen, gebruikers of serverback-ups."] },
+    { role: "curator", summary: "Inhoudelijk specialist voor catalogisering, herkomstonderzoek, kunstenaars en tentoonstellingen.", responsibilities: ["Objectbeschrijvingen, biografieën en herkomst bijhouden.", "Geen toegang tot financiële taxaties, bruiklenen of systeeminstellingen."] },
+    { role: "conservator", summary: "Restaurator verantwoordelijk voor conditiechecks, behandelingen en klimaatadvies.", responsibilities: ["Conditiebeoordelingen en behandelingen registreren.", "Geen toegang tot taxaties, bruiklenen of systeeminstellingen."] },
+    { role: "viewer", summary: "Alleen-lezen account voor directie, auditors of adviseurs.", responsibilities: ["Overzicht, catalogus, locaties en toegestane rapporten inzien.", "Geen wijzigingen en geen toegang tot taxaties of systeeminstellingen."] },
+  ],
+  workflows: [
+    { id: "wf-intake", title: "1. Binnenkomst, verwerving en inschrijving", roles: ["super_admin", "registrar", "curator"], steps: ["Registreer binnenkomst in Invoer / Uitvoer (01).", "Doorloop Intakeworkflow (WF) voor inventarisnummer, verwerving en herkomst.", "Wijs een beginlocatie toe in Locaties (03)."], approvalChain: "Conservator/Registrar bereidt voor -> Registrar controleert titel & nummer -> Superbeheerder keurt grote aanwinsten goed." },
+    { id: "wf-condition", title: "2. Conditiecheck en restauratie", roles: ["super_admin", "registrar", "conservator"], steps: ["Open Conditie & Restauratie (05) en kies het object.", "Leg conditieklasse, waarnemingen en behandelplan vast."], approvalChain: "Restaurator registreert -> Registrar controleert gereedheid voor bruikleen/transport." },
+    { id: "wf-loans", title: "3. Bruiklenen en verplaatsingen", roles: ["super_admin", "registrar"], steps: ["Maak een bruikleen aan in Bruiklenen (07).", "Controleer recente conditiecheck (05) en verzekering.", "Registreer verplaatsing (03) en uitvoerbon (01)."], approvalChain: "Registrar controleert verzekering & conditie -> Superbeheerder geeft eindakkoord." },
+    { id: "wf-admin", title: "4. Systeembeheer, talen, back-ups en updates", roles: ["super_admin"], steps: ["Configureer instellingen en terminologie.", "Beheer rollen volgens least-privilege.", "Voer versleutelde back-ups en gesigneerde updates uit in Systeembeheer."], approvalChain: "Uitsluitend Superbeheerder (met wachtwoordbevestiging voor gevoelig beleid)." },
+    {
+      id: "backup-restore",
+      title: "Versleutelde back-up, verificatie en herstel",
+      roles: ["super_admin"],
+      steps: [
+        "Maak een AES-256-GCM versleutelde momentopname in Systeembeheer (/system) vóór grote wijzigingen.",
+        "Configureer dagelijkse externe replicatie (S3/R2/B2/Wasabi) en test de verbinding.",
+        "Controleer periodiek de SHA-256-checksum en recordaantallen op een geïsoleerde omgeving vóór herstel.",
+      ],
+      approvalChain: "Alleen Superbeheerder (wachtwoordbevestiging voor externe opslag; automatische veiligheids-snapshot vóór herstel).",
+    },
+  ],
+  pages: [
+    { id: "page-overview", route: "/", code: "00", menuName: "Overzicht", roles: [...ALL_ROLES], summary: "Dashboard met collectiecijfers, lopende bruiklenen en recente activiteit.", whatIsHere: ["KPI-kaarten", "Recente tijdlijn"], formsAndElements: ["Alleen-lezen overzichten en directe links"] },
+    { id: "page-intake", route: "/intake", code: "WF", menuName: "Intakeworkflow", roles: ["super_admin", "registrar", "curator"], summary: "Stapsgewijze registratie van nieuwe objecten.", whatIsHere: ["Intakeformulier"], formsAndElements: ["Titel, inventarisnummer, kunstenaar, techniek, afmetingen, verwerving, locatie"] },
+    { id: "page-catalogue", route: "/catalogue", code: "02", menuName: "Catalogus", roles: [...ALL_ROLES], summary: "Hoofdregister van alle werken met zoeken, filters, dossier en media.", whatIsHere: ["Zoekbare tabel", "Objectdossier", "Afbeeldingen & documenten"], formsAndElements: ["Zoekbalk, filters, objectformulier, media-upload"] },
+    { id: "page-locations", route: "/locations", code: "03", menuName: "Locaties", roles: [...ALL_ROLES], summary: "Depot-, zaal- en verplaatsingsbeheer volgens institutionele registratieprocedures.", whatIsHere: ["Locatielijst", "Verplaatsingsregister"], formsAndElements: ["Locatie toevoegen, verplaatsing boeken"] },
+    { id: "page-entry-exit", route: "/entry-exit", code: "01", menuName: "Invoer / Uitvoer", roles: ["super_admin", "registrar", "curator", "viewer"], summary: "Wettelijke ontvangst- en uitgiftebewijzen.", whatIsHere: ["Invoer- en uitvoerbonnen"], formsAndElements: ["In-/uitvoerformulier"] },
+    { id: "page-condition", route: "/condition", code: "05", menuName: "Conditie & Restauratie", roles: ["super_admin", "registrar", "conservator", "curator", "viewer"], summary: "Conditieklassen, behandelingen en preventieve conservering.", whatIsHere: ["Conditielogboek"], formsAndElements: ["Conditieformulier"] },
+    { id: "page-loans", route: "/loans", code: "07", menuName: "Bruiklenen", roles: ["super_admin", "registrar", "curator", "viewer"], summary: "Beheer van inkomende en uitgaande bruiklenen.", whatIsHere: ["Bruikleentabel", "Retourmeldingen"], formsAndElements: ["Bruikleenformulier"] },
+    { id: "page-valuations", route: "/valuations", code: "08", menuName: "Taxaties", roles: ["super_admin", "registrar"], summary: "Vertrouwelijke taxaties en verzekeringswaarden.", whatIsHere: ["Taxatieregister"], formsAndElements: ["Taxatieformulier"], approvalsAndRules: "Alleen Registrar en Superbeheerder." },
+    { id: "page-audit", route: "/audit", code: "09", menuName: "Auditlogboek", roles: ["super_admin", "registrar"], summary: "Het blijvende verslag van wie wat wanneer deed.", whatIsHere: ["Gebeurtenissen met persoon, tijd en samenvatting","Filters op tekst, gebruiker, procedure en datum","CSV-export"], formsAndElements: ["Zoeken, filters voor gebruiker, procedure en datum; CSV-export"], approvalsAndRules: "Alleen voor registrar en superbeheerder. Regels kunnen niet worden gewijzigd of verwijderd." },
+    { id: "page-governance", route: "/governance", code: "10", menuName: "Governance & controles", roles: [...ALL_ROLES], summary: "Verwervingsvoorstellen, standplaatstellingen, documentatieplannen en schade- of verliesmeldingen.", whatIsHere: ["Verwervingsvoorstellen met goedkeuring en eigendomsbewijs","Tellingen die door een tweede persoon worden gecontroleerd","Documentatieplannen en schade- of verliesmeldingen"], formsAndElements: ["Formulieren voor voorstel, telling, doel en incident"] , approvalsAndRules: "Een voorstel of telling wordt door een ander goedgekeurd dan de opsteller." },
+    { id: "page-registers", route: "/registers", code: "11", menuName: "Gebruik, zorg & beleid", roles: [...ALL_ROLES], summary: "Gebruik van de collectie, beoordelingen, conserveringsbehandelingen, verzekeringspolissen, noodplannen en reproducties.", whatIsHere: ["Zes registers op tabbladen, elk met eigen stappen"], formsAndElements: ["Voeg een record toe en doorloop de stappen met de knoppen op de regel"] , approvalsAndRules: "Knoppen verschijnen alleen voor bevoegde rollen. Verzekeringen zijn alleen zichtbaar voor wie taxaties mag zien." },
+    { id: "page-reports", route: "/reports", code: "12", menuName: "Rapporten", roles: [...ALL_ROLES], summary: "Afdrukbare rapporten en CSV/JSON-exports.", whatIsHere: ["Overzichten & exports"], formsAndElements: ["Rapportkeuze & export"] },
+    { id: "page-migrations", route: "/migrations", code: "AD", menuName: "Datamigratie", roles: ["super_admin", "registrar"], summary: "Veilige CSV/XLSX-import met valutacontrole en rollback.", whatIsHere: ["Importwizard", "Historie"], formsAndElements: ["Bestand uploaden, register en bron kiezen, kolommen koppelen, knoppen voor proefrun en import"] },
+    { id: "page-publishing", route: "/publishing", code: "AD", menuName: "Publicatie & API", roles: ["super_admin"], adminOnly: true, summary: "Controleer welke objecten in de publieke API staan. API-sleutels staan onder API-toegang en vereisen een superbeheerder.", whatIsHere: ["Publicatiecontrole met onderbouwing","Beperkte API-sleutels die kunnen worden ingetrokken"], formsAndElements: ["Controleknoppen, rechtenkeuze en sectie API-toegang"], approvalsAndRules: "Registrar of superbeheerder controleert publicatie. Alleen de superbeheerder beheert sleutels." },
+    { id: "page-users", route: "/users", code: "AD", menuName: "Gebruikers & Rollen", roles: ["super_admin"], adminOnly: true, summary: "Accounts aanmaken, rollen toewijzen en deactiveren.", whatIsHere: ["Gebruikerslijst"], formsAndElements: ["Gebruikersformulier"], approvalsAndRules: "Alleen Superbeheerder." },
+    { id: "page-settings", route: "/settings", code: "AD", menuName: "Instellingen & Talen", roles: ["super_admin"], adminOnly: true, summary: "Organisatie, regio, valuta, taal en terminologie-editor inclusief eigen talen.", whatIsHere: ["Regio & valuta", "Vertaal-editor", "Eigen taal via JSON"], formsAndElements: ["Instellingen, woordenboek, taal toevoegen"], approvalsAndRules: "Alleen Superbeheerder." },
+    { id: "page-system", route: "/system", code: "AD", menuName: "Back-ups & updates", roles: ["super_admin"], adminOnly: true, summary: "Versleutelde back-ups, offsite-sync en gesigneerde updates.", whatIsHere: ["Back-upstatus", "Snapshots", "Updates"], formsAndElements: ["Snapshot maken, verifiëren, herstellen, update toepassen"], approvalsAndRules: "Alleen Superbeheerder." },
+  ],
+  howTos: [
+    {
+      id: "ht-backups",
+      title: "Hoe back-ups en een off-site kopie instellen",
+      roles: ["super_admin"],
+      adminOnly: true,
+      steps: [
+        "Open Back-ups & Updates en maak een herstelsleutel aan. Bewaar de gedownloade sleutel op een andere locatie dan deze server: zonder deze sleutel kan een versleutelde back-up niet worden geopend.",
+        "Schakel de dagelijkse back-up in, kies het tijdstip en het aantal dagen dat lokale kopieën bewaard moeten blijven en sla op.",
+        "Maak in de console van uw opslagprovider een privébucket aan, schakel versiebeheer in en voeg een levenscyclusregel toe voor één map die huidige en eerdere versies verwijdert na het aantal dagen dat u ze wilt bewaren.",
+        "Maak een toegangssleutel aan die toegang heeft tot lezen en schrijven in die bucket en het lezen van de versiebeheer- en levenscyclusregels. Deze heeft geen verwijderingsrechten nodig.",
+        "Voer de provider, bucket, regio, map en het aantal dagen in, schakel de off-site kopie in, sla op en sla vervolgens de toegangssleutels op.",
+        "Voer Schrijf en lees een testbestand uit. Herhaal dit na het wijzigen van de bestemming of de sleutels. Controleer af en toe een back-upbestand en oefen een herstel op een aparte installatie.",
+      ],
+    },
+    {
+      id: "ht-email",
+      title: "Hoe e-mail instellen",
+      roles: ["super_admin"],
+      adminOnly: true,
+      steps: [
+        "Open de applicatie op het adres dat gebruikers zullen gebruiken en open vervolgens de pagina E-mail.",
+        "Voer de mailserver, poort, versleuteling, gebruikersnaam, wachtwoord en afzenderadres in. Gebruik Test deze instellingen voordat u opslaat.",
+        "Sla op. De serverinstellingen en het adres dat in links wordt gebruikt, worden samen of in het geheel niet opgeslagen.",
+        "Schakel e-mail uit om het verzenden te pauzeren terwijl de instellingen behouden blijven. Verwijderen wist ze.",
+      ],
+    },
+    {
+      id: "ht-arrivals",
+      title: "Hoe een aankomst voltooien en een locatie tellen",
+      roles: ["super_admin","registrar"],
+      steps: [
+        "Registreer een ontvangstbewijs. Terwijl dit openstaat, tellen het conditierapport en de verplaatsing die u voor elk object registreert mee voor dat ontvangstbewijs.",
+        "Voltooi het openstaande ontvangstbewijs voordat u een nieuw ontvangstbewijs voor hetzelfde object aanmaakt.",
+        "Voor een fysieke telling markeert u elk object als gezien of vermist. Ongemarkeerde objecten zijn niet gecontroleerd, nooit vermist en vereisen een reden voor een gedeeltelijke telling.",
+        "Een tweede persoon verifieert de telling.",
+      ],
+    },
+    { id: "ht-add-artwork", title: "Een nieuw kunstwerk volledig registreren", roles: ["super_admin", "registrar", "curator"], steps: ["Open Intakeworkflow (WF).", "Vul inventarisnummer, titel, kunstenaar, techniek en afmetingen in.", "Kies verwervingswijze en beginlocatie en sla op.", "Upload foto's en documenten in Catalogus (02)."] },
+    { id: "ht-custom-lang", title: "Een eigen taal toevoegen met JSON-sjabloon", roles: ["super_admin"], adminOnly: true, steps: ["Open Instellingen -> Editor voor taal & terminologie.", "Download het JSON-sjabloon en vertaal de waarden in 'strings'.", "Klik op Taal toevoegen, upload het bestand en importeer.", "Selecteer de nieuwe taal bij Instellingen -> Taal."] },
+    {
+      id: "record-movement",
+      title: "Een veilige verplaatsing tussen depot en zaal registreren",
+      roles: ["super_admin", "registrar"],
+      steps: [
+        "Open Verplaatsingen (/movements) en kies het object en de nieuwe locatie.",
+        "Vul reden, verantwoordelijke medewerker en datum in.",
+        "Sla op: de huidige locatie en het auditlogboek worden direct bijgewerkt.",
+      ],
+    },
+    {
+      id: "import-spreadsheet",
+      title: "Collectiegegevens veilig importeren vanuit Excel of CSV",
+      roles: ["super_admin", "registrar"],
+      steps: [
+        "Open Migraties (/migrations) en download het officiële sjabloon.",
+        "Upload het bestand, koppel kolommen en controleer expliciete valuta in financiële kolommen.",
+        "Voer de proefvalidatie uit, los fouten op en bevestig de batch.",
+      ],
+    },
+    {
+      id: "custom-language",
+      title: "Een eigen institutionele taal toevoegen via JSON-sjabloon",
+      roles: ["super_admin"],
+      adminOnly: true,
+      steps: [
+        "Open Instellingen (/settings) -> Taal- & terminologie-editor en download Sjabloon JSON.",
+        "Stel code, naam en richting (ltr/rtl) in en vertaal strings, enums, errors en guidebook.",
+        "Klik op Taal toevoegen, importeer het JSON-bestand en kies de taal in Instellingen.",
+      ],
+    },
+  
+    {"id":"ht-backup","title":"Back-ups instellen en controleren","roles":["super_admin"],"adminOnly":true,"steps":["Open Back-ups & updates en kies Back-ups.","Stel een wachtwoordzin in en bewaar die veilig en apart. Zonder die zin is een back-up niet te openen.","Stel het schema en eventueel een externe kopie in en maak een back-up.","Verifieer de back-up. Dit controleert de integriteit en is geen hersteloefening."]},
+    {"id":"ht-restore","title":"Herstellen vanuit een back-up","roles":["super_admin"],"adminOnly":true,"steps":["Open Back-ups & updates en kies Herstellen.","Kies of upload een back-up en voer de wachtwoordzin in.","Lees wat wordt vervangen. Herstellen vervangt de huidige records.","Bevestig zoals gevraagd en meld u daarna opnieuw aan."]},
+    {"id":"ht-roles","title":"Iemand toevoegen en een rol kiezen","roles":["super_admin"],"adminOnly":true,"steps":["Open Gebruikers & toegang.","Voer naam en e-mail in en kies een rol. De rollenlijst legt de rechten uit.","Geef het eenmalige wachtwoord aan de persoon. Het moet bij de eerste aanmelding worden gewijzigd.","Gebruik de knoppen op de regel om een rol te wijzigen of een account te blokkeren en bevestig."]},
+  ],
+};

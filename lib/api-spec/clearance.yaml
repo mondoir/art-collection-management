@@ -1,0 +1,89 @@
+openapi: 3.1.0
+info: {title: Publication clearance, version: 1.0.0}
+servers: [{url: /api}]
+paths:
+  /artworks/{id}/clearance:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, minimum: 1}}
+    get:
+      operationId: getPublicationReview
+      responses:
+        '200':
+          description: Latest publication decision and effective state
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PublicationReview'}
+    post:
+      operationId: decidePublication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PublicationDecision'}
+      responses:
+        '200':
+          description: Current decision after audit
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PublicationReview'}
+components:
+  schemas:
+    PublicationDecision:
+      type: object
+      required: [revision, action]
+      properties:
+        revision: {type: string, minLength: 64, maxLength: 64}
+        action: {type: string, enum: [approve, revoke]}
+        channel: {type: string, enum: [catalogue, catalogue_and_image]}
+        purpose: {type: string, enum: [public_display]}
+        holder: {type: string, minLength: 1, maxLength: 200}
+        evidence: {type: string, minLength: 5, maxLength: 500}
+        begins: {type: string, format: date}
+        expires: {type: string, format: date}
+        attested: {type: boolean}
+    PublicationReview:
+      type: object
+      required: [revision, status, published, hasImage, statement, history]
+      properties:
+        revision: {type: string}
+        status: {type: string}
+        statement: {type: string}
+        published: {type: boolean}
+        hasImage: {type: boolean}
+        reviewer: {type: string}
+        reviewedAt: {type: string}
+        holder: {type: string}
+        evidence: {type: string}
+        channel: {type: string}
+        begins: {type: string}
+        expires: {type: string}
+        history:
+          type: array
+          description: Newest decisions first. History never grants publication.
+          items:
+            type: object
+            required: [id, decision, reviewer, holder, evidence, channel, begins, expires, createdAt, imported, actorKind]
+            properties:
+              id: {type: integer}
+              decision: {type: string, enum: [recorded, approved, revoked, invalidated, withdrawn]}
+              reviewer: {type: string, description: Who examined the permission. Not always who caused this event.}
+              actorKind: {type: string, enum: [user, system, unknown, disputed], description: Whether a person or the system caused this event. Unknown when nothing proves it. Disputed when records of the event name different actors.}
+              actor: {type: string, description: The person who caused this event.}
+              reason: {type: string, description: Why the event happened when it was not a decision of a reviewer.}
+              claims:
+                type: array
+                description: Every record of who caused this event, when a restored archive added one.
+                items:
+                  type: object
+                  required: [actorKind]
+                  properties:
+                    actorKind: {type: string, enum: [user, system]}
+                    actor: {type: string}
+                    reason: {type: string}
+              holder: {type: string}
+              evidence: {type: string}
+              channel: {type: string}
+              begins: {type: string}
+              expires: {type: string}
+              createdAt: {type: string}
+              imported: {type: boolean}

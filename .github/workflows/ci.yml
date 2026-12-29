@@ -1,0 +1,65 @@
+name: CI
+
+# Builds, scans and starts the edition. The maintainers' full test suites run in
+# their private repository before a change reaches this one.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.10
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          check-latest: true
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - name: Install, audit, typecheck and build
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm audit --prod --audit-level high
+          pnpm run typecheck
+          NODE_ENV=production pnpm --filter @workspace/api-server run build
+          PORT=8080 BASE_PATH=/ pnpm --filter @workspace/art-collection run build
+          bash -n install.sh scripts/init-self-hosted.sh scripts/host-backup.sh
+      - name: Check and audit the host updater
+        working-directory: host-updater
+        run: |
+          go vet ./...
+          go build ./...
+          go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      - name: Install with Docker and create the first administrator
+        run: |
+          set -euo pipefail
+          bash scripts/init-self-hosted.sh
+          # No currency is assumed. State one, as the installers do.
+          echo "DEFAULT_CURRENCY=USD" >> .env
+          docker compose up -d --build
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8080/api/healthz | grep -q '"status":"ok"' && break
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8080/api/healthz
+          TOKEN="$(docker compose logs collection-manager | grep -oE '"setupToken":"[0-9a-f]+"' | tail -n1 | sed -E 's/.*:"([0-9a-f]+)"/\1/')"
+          test -n "$TOKEN"
+          curl -fsS -o /dev/null -X POST http://127.0.0.1:8080/api/auth/bootstrap -H 'Content-Type: application/json' \
+            -d "{\"setupToken\":\"$TOKEN\",\"fullName\":\"CI Admin\",\"email\":\"admin@example.org\",\"password\":\"StrongPassword!2026\"}"
+      - name: Scan the application and database images for known vulnerabilities
+        run: bash scripts/scan-images.sh "$RUNNER_TEMP/scans" mondoir-collection-manager:self-hosted mondoir-postgres:16-local
+      - name: Remove the test installation
+        if: always()
+        run: docker compose down -v

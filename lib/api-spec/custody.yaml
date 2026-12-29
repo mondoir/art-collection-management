@@ -1,0 +1,50 @@
+openapi: 3.1.0
+info: {title: Custody, version: 1.0.0}
+servers: [{url: /api}]
+paths:
+  /artworks/{id}/custody:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: integer, minimum: 1, maximum: 2147483647}
+    get:
+      operationId: getDisposalCustody
+      responses:
+        '200':
+          description: Physical custody separate from legal approval
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DisposalCustody'}
+    post:
+      operationId: verifyHandover
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/HandoverEvidence'}
+      responses:
+        '200':
+          description: Verified physical disposition
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DisposalCustody'}
+components:
+  schemas:
+    DisposalCustody:
+      type: object
+      required: [state]
+      properties:
+        state: {type: string, enum: [pending, completed, unverified, conflict]}
+        registerId: {type: string, format: uuid}
+        approvalDate: {type: string, format: date}
+        method: {type: string, enum: [sale, transfer, return, destruction]}
+        completedOn: {type: string, format: date}
+    HandoverEvidence:
+      type: object
+      required: [date, reference, verifiedBy, registerId]
+      properties:
+        registerId: {type: string, format: uuid}
+        date: {type: string, format: date}
+        verifiedBy: {type: string, minLength: 2, maxLength: 200}
+        reference: {type: string, minLength: 2, maxLength: 300}

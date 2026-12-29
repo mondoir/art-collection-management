@@ -1,0 +1,2954 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Mondoir Collection Manager API for institutional registrar and collection management workflows
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: system
+    description: Instance metadata and local archive export
+  - name: settings
+    description: Organization currency, region, and portal settings
+  - name: auth
+    description: Local operator session and role management
+  - name: users
+    description: Organization user and role management
+  - name: publishing
+    description: Scoped API keys and web publishing
+  - name: dashboard
+    description: Dashboard summaries and registrar procedure readiness
+  - name: artworks
+    description: Institutional Cataloguing and Accessioning
+  - name: locations
+    description: Institutional Location and Movement Control
+  - name: entry-exit
+    description: Institutional Object Entry and Object Exit
+  - name: condition
+    description: Institutional Condition Checking and Conservation
+  - name: loans
+    description: Institutional Loans In and Loans Out
+  - name: valuations
+    description: Institutional Valuation and Insurance
+  - name: audit
+    description: Immutable local user-attributed audit trail
+paths:
+  /livez:
+    get:
+      operationId: livenessCheck
+      tags: [health]
+      summary: The process answers. Does not check the database.
+      responses:
+        "200":
+          description: Alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Ready for work. The database answers and no recovery is running.
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+        "503":
+          description: Database unavailable, or maintenance in progress (status maintenance)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /instance-info:
+    get:
+      operationId: getInstanceInfo
+      tags: [system]
+      summary: Get current self-hosted instance metadata (version, edition, organization name)
+      responses:
+        "200":
+          description: Current instance metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InstanceInfo"
+
+  /system/export:
+    get:
+      operationId: exportCollectionData
+      tags: [system]
+      summary: Stream collection metadata, portable JSON with checksummed files, or complete audit and rights evidence
+      parameters:
+        - name: mode
+          in: query
+          schema: { type: string, enum: [metadata, portable, evidence], default: metadata }
+      responses:
+        "200":
+          description: Complete collection export. Only portable includes file contents. Only evidence includes the audit, rights, register and receipt histories.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/CollectionExport"
+                  - $ref: "#/components/schemas/EvidenceExport"
+
+  /settings:
+    get:
+      operationId: getOrgSettings
+      tags: [settings]
+      summary: Get organization regional, currency, and portal settings
+      responses:
+        "200":
+          description: Current organization settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrgSettings"
+    patch:
+      operationId: updateOrgSettings
+      tags: [settings]
+      summary: Update organization currency, region, tax, and portal settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrgSettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrgSettings"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get active local operator profile and permissions
+      responses:
+        "200":
+          description: Active operator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentOperator"
+
+  /auth/switch:
+    post:
+      operationId: switchOperator
+      tags: [auth]
+      summary: Switch active local operator session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SwitchOperatorInput"
+      responses:
+        "200":
+          description: Switched operator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentOperator"
+        "400":
+          description: Invalid or suspended user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users:
+    get:
+      operationId: listOrgUsers
+      tags: [users]
+      summary: List one page of organization users (total in X-Total-Count)
+      parameters:
+        - { name: search, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 250 } }
+        - { name: offset, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrgUser"
+    post:
+      operationId: createOrgUser
+      tags: [users]
+      summary: Add a new organization user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrgUserInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrgUser"
+        "400":
+          description: Domain mismatch or validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users/{id}:
+    patch:
+      operationId: updateOrgUser
+      tags: [users]
+      summary: Update organization user role, department, or status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrgUserUpdate"
+      responses:
+        "403":
+          description: The administrator's password was missing or wrong
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: The account changed since it was read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrgUser"
+    delete:
+      operationId: deleteOrgUser
+      tags: [users]
+      summary: Remove an organization user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountConfirmation"
+      responses:
+        "403":
+          description: The administrator's password was missing or wrong
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: The account changed since it was read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "200":
+          description: User removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /api-keys:
+    get:
+      operationId: listApiKeys
+      tags: [publishing]
+      summary: List scoped API keys for web publishing and integrations
+      responses:
+        "200":
+          description: List of API keys (hashed, prefix only)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApiKeyRecord"
+    post:
+      operationId: createApiKey
+      tags: [publishing]
+      summary: Create a new scoped API key (plaintext key returned once)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApiKeyInput"
+      responses:
+        "201":
+          description: Created API key with one-time plaintext token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiKeyCreated"
+
+  /api-keys/{id}:
+    delete:
+      operationId: revokeApiKey
+      tags: [publishing]
+      summary: Revoke an API key immediately
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: API key revoked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get collection KPIs, valuation totals, and registrar procedure readiness
+      responses:
+        "200":
+          description: Dashboard summary metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /artworks:
+    get:
+      operationId: listArtworks
+      tags: [artworks]
+      summary: List and filter catalogued artworks
+      parameters:
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 2000 } }
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: classification
+          in: query
+          schema:
+            type: string
+        - name: conditionGrade
+          in: query
+          schema:
+            type: string
+        - name: locationId
+          in: query
+          schema:
+            type: integer
+        - { in: query, name: show, schema: { type: string, enum: [all, accessioned, on_display, in_storage, loaned_out, loaned_in, conservation, published, unlocated, unverified, incomplete] } }
+      responses:
+        "200":
+          description: List of artworks
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+            X-Published-Count: { schema: { type: integer, minimum: 0 } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Artwork"
+    post:
+      operationId: createArtwork
+      tags: [artworks]
+      summary: Accession and catalogue a new artwork
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArtworkInput"
+      responses:
+        "201":
+          description: Artwork created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Artwork"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /artworks/{id}:
+    get:
+      operationId: getArtwork
+      tags: [artworks]
+      summary: Get full institutional artwork dossier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Full artwork detail with linked collection records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArtworkDetail"
+        "404":
+          description: Artwork not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateArtwork
+      tags: [artworks]
+      summary: Update artwork catalogue record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArtworkUpdate"
+      responses:
+        "200":
+          description: Artwork updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Artwork"
+        "404":
+          description: Artwork not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteArtwork
+      tags: [artworks]
+      summary: Archive or remove an artwork record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Artwork archived
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /locations:
+    get:
+      operationId: listLocations
+      tags: [locations]
+      summary: List storage vaults, galleries, and conservation labs
+      responses:
+        "200":
+          description: List of locations with current object counts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LocationItem"
+    post:
+      operationId: createLocation
+      tags: [locations]
+      summary: Create a new institutional location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationInput"
+      responses:
+        "201":
+          description: Location created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocationItem"
+
+  /movements:
+    get:
+      operationId: listMovements
+      tags: [locations]
+      summary: List institutional movement log entries
+      parameters:
+        - name: artworkId
+          in: query
+          schema:
+            type: integer
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 250 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+        - { in: query, name: search, schema: { type: string, maxLength: 200 } }
+      responses:
+        "200":
+          description: List of movements
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MovementRecord"
+    post:
+      operationId: createMovement
+      tags: [locations]
+      summary: Record a location movement and update artwork current location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MovementInput"
+      responses:
+        "201":
+          description: Movement recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MovementRecord"
+
+  /entry-exits/next-reference:
+    get:
+      operationId: getNextEntryExitReference
+      tags: [procedures]
+      summary: Generate the next sequential Entry (E) or Exit (X) receipt number
+      parameters:
+        - name: recordType
+          in: query
+          schema:
+            type: string
+            enum: [entry, exit]
+      responses:
+        "200":
+          description: Next sequential receipt number
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [referenceNumber]
+                properties:
+                  referenceNumber: { type: string }
+
+  /entry-exits:
+    get:
+      operationId: listEntryExits
+      tags: [entry-exit]
+      summary: List Object Entry and Object Exit register records
+      parameters:
+        - name: recordType
+          in: query
+          schema:
+            type: string
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 250 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+        - { in: query, name: search, schema: { type: string, maxLength: 200 } }
+      responses:
+        "200":
+          description: List of entry and exit records
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EntryExitRecord"
+    post:
+      operationId: createEntryExit
+      tags: [entry-exit]
+      summary: Record an Object Entry or Object Exit receipt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EntryExitInput"
+      responses:
+        "201":
+          description: Entry or exit recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntryExitRecord"
+
+  /condition-reports:
+    get:
+      operationId: listConditionReports
+      tags: [condition]
+      summary: List condition checking and conservation reports
+      parameters:
+        - name: artworkId
+          in: query
+          schema:
+            type: integer
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 250 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+        - { in: query, name: view, schema: { type: string, enum: [treatment, due] } }
+        - { in: query, name: search, schema: { type: string, maxLength: 200 } }
+      responses:
+        "200":
+          description: List of condition reports
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConditionReport"
+    post:
+      operationId: createConditionReport
+      tags: [condition]
+      summary: Log a new condition assessment and update artwork condition grade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConditionReportInput"
+      responses:
+        "201":
+          description: Condition report created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConditionReport"
+
+  /loans:
+    get:
+      operationId: listLoans
+      tags: [loans]
+      summary: List Loans In and Loans Out agreements
+      parameters:
+        - { in: query, name: view, schema: { type: string, enum: [overdue] } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 500 } }
+        - { in: query, name: search, schema: { type: string } }
+        - name: loanType
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of loan agreements
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LoanRecord"
+    post:
+      operationId: createLoan
+      tags: [loans]
+      summary: Create a Loan In or Loan Out record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoanInput"
+      responses:
+        "201":
+          description: Loan created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoanRecord"
+
+  /loans/{id}:
+    patch:
+      operationId: updateLoan
+      tags: [loans]
+      summary: Update loan status or terms
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoanUpdate"
+      responses:
+        "200":
+          description: Loan updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoanRecord"
+
+  /counterparties:
+    get:
+      operationId: listCounterparties
+      tags: [loans]
+      summary: List lenders and borrowers
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Counterparty"
+    post:
+      operationId: createCounterparty
+      tags: [loans]
+      summary: Record a party
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CounterpartyInput"
+      responses:
+        "201":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Counterparty"
+
+  /counterparties/{id}:
+    patch:
+      operationId: updateCounterparty
+      tags: [loans]
+      summary: Correct or archive a party
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CounterpartyUpdate"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Counterparty"
+
+  /loans/{id}/counterparty:
+    post:
+      operationId: identifyLoanCounterparty
+      tags: [loans]
+      summary: Say which party a loan is with
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoanCounterpartyInput"
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoanCounterpartyResult"
+
+  /entry-exits/{id}/confirm-party:
+    post:
+      operationId: confirmReceiptParty
+      tags: [loans]
+      summary: Confirm that an open receipt is with the party of its loan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReceiptDecisionInput"
+      responses:
+        "200":
+          description: Done
+        "409":
+          description: The receipt or loan changed since it was read (STALE_RECORD), or the decision does not apply
+        "428":
+          description: What was reviewed is not named (REVISION_REQUIRED)
+
+  /entry-exits/{id}/loan-candidates:
+    get:
+      operationId: listReceiptLoanCandidates
+      tags: [loans]
+      summary: The loans an unlinked arrival could be linked to
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Loans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReceiptLoanCandidate"
+
+  /entry-exits/{id}/link-loan:
+    post:
+      operationId: linkReceiptToLoan
+      tags: [loans]
+      summary: Link an open arrival to the loan it is the arrival of
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReceiptDecisionInput"
+      responses:
+        "200":
+          description: Done
+        "409":
+          description: The receipt or loan changed since it was read (STALE_RECORD), or the decision does not apply
+        "428":
+          description: What was reviewed is not named (REVISION_REQUIRED)
+
+  /entry-exits/{id}/unlink-loan:
+    post:
+      operationId: unlinkReceiptFromLoan
+      tags: [loans]
+      summary: Take an open receipt off a loan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReceiptDecisionInput"
+      responses:
+        "200":
+          description: Done
+        "409":
+          description: The receipt or loan changed since it was read (STALE_RECORD), or the decision does not apply
+        "428":
+          description: What was reviewed is not named (REVISION_REQUIRED)
+
+  /valuations:
+    get:
+      operationId: listValuations
+      tags: [valuations]
+      summary: List institutional valuation and insurance appraisals
+      parameters:
+        - name: artworkId
+          in: query
+          schema:
+            type: integer
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 250 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+        - { in: query, name: valuationType, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: search, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: scope, schema: { type: string, enum: [accession, inventory, all] } }
+        - { in: query, name: status, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: locationId, schema: { type: integer } }
+      responses:
+        "200":
+          description: List of valuations
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ValuationRecord"
+    post:
+      operationId: createValuation
+      tags: [valuations]
+      summary: Record a new valuation and update artwork insured value
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValuationInput"
+      responses:
+        "201":
+          description: Valuation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValuationRecord"
+
+  /valuations/totals:
+    get:
+      operationId: getValuationTotals
+      tags: [valuations]
+      summary: Exact appraisal totals by type and currency
+      responses:
+        "200":
+          description: Totals of the whole appraisal ledger
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [valuationType, currency, total]
+                  properties:
+                    valuationType: { type: string }
+                    currency: { type: string }
+                    total: { type: string }
+
+  /reports/register:
+    get:
+      operationId: getRegisterReport
+      tags: [reports]
+      summary: One page of the register report. The complete report has its own route
+      parameters:
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 250 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+        - { in: query, name: scope, schema: { type: string, enum: [accession, inventory, all], default: inventory } }
+        - { in: query, name: status, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: locationId, schema: { type: integer } }
+      responses:
+        "200":
+          description: A page of at most 250 records and the total of the same snapshot
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [generatedAt, totalCount, items]
+                properties:
+                  scope: { type: string }
+                  asOf: { type: string }
+                  generatedAt: { type: string }
+                  totalCount: { type: integer }
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Artwork"
+
+  /reports/loans:
+    get:
+      operationId: getLoansReport
+      tags: [reports]
+      summary: One page of the loans report. The complete report has its own route
+      parameters:
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 250 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+      responses:
+        "200":
+          description: A page of at most 250 records and the total of the same snapshot
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [generatedAt, totalCount, items]
+                properties:
+                  generatedAt: { type: string }
+                  totalCount: { type: integer }
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/LoanRecord"
+
+  /reports/audit-logs:
+    get:
+      operationId: getAuditReport
+      tags: [reports]
+      summary: One page of the audit-logs report. The complete report has its own route
+      parameters:
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 250 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+        - { in: query, name: procedure, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: actorEmail, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: search, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: from, schema: { type: string, format: date } }
+        - { in: query, name: to, schema: { type: string, format: date } }
+      responses:
+        "200":
+          description: A page of at most 250 records and the total of the same snapshot
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [generatedAt, totalCount, items]
+                properties:
+                  generatedAt: { type: string }
+                  totalCount: { type: integer }
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AuditLogEntry"
+
+  /reports/{name}/complete:
+    get:
+      operationId: getCompleteReport
+      tags: [reports]
+      summary: The complete official report from one database snapshot
+      description: >-
+        One JSON value a line. The first line has the expected count, then one line for each record,
+        and the last line has complete, count and the SHA-256 of the record lines. A reply without
+        that last line is an interrupted report. The list filters of the ledger apply.
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema: { type: string, enum: [register, loans, audit-logs, valuations, condition-reports, entry-exits, movements] }
+      responses:
+        "200":
+          description: Newline-delimited JSON
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+          content:
+            application/x-ndjson:
+              schema: { type: string }
+
+  /artworks/next-accession:
+    get:
+      operationId: getNextAccessionNumber
+      tags: [artworks]
+      summary: Generate the next sequential accession number
+      responses:
+        "200":
+          description: Next accession number
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accessionNumber]
+                properties:
+                  accessionNumber: { type: string }
+
+  /documents:
+    get:
+      operationId: listVault
+      tags: [artworks]
+      parameters:
+        - { in: query, name: artworkId, schema: { type: integer, minimum: 1 } }
+        - { in: query, name: q, schema: { type: string, maxLength: 150 } }
+        - { in: query, name: after, schema: { type: integer, minimum: 0 } }
+        - { in: query, name: review, schema: { type: string, enum: [pending] } }
+      responses:
+        "200":
+          description: Up to 50 visible records. Pass the final id as after to continue.
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/VaultItem" } }
+  /documents/{id}/review:
+    post:
+      operationId: reviewVault
+      tags: [artworks]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VaultClassification"
+      responses:
+        "204": { description: Classified by Super Admin }
+  /documents/upload:
+    post:
+      operationId: uploadDocumentAsset
+      tags: [artworks]
+      summary: Upload a PDF document (valuation appraisal or condition report) to local vault
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentUploadInput"
+      responses:
+        "201":
+          description: PDF document stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentAsset"
+        "400":
+          description: Invalid PDF payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /media:
+    get:
+      operationId: listMediaAssets
+      tags: [artworks]
+      summary: List locally processed artwork media derivatives
+      parameters:
+        - name: artworkId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of processed media assets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MediaAsset"
+
+  /media/upload:
+    post:
+      operationId: uploadMediaAsset
+      tags: [artworks]
+      summary: Store locally processed image derivatives and compute SHA-256 archival checksum
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MediaUploadInput"
+      responses:
+        "201":
+          description: Processed media stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaAsset"
+        "400":
+          description: Invalid image payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /audit-logs:
+    get:
+      operationId: listAuditLogs
+      tags: [audit]
+      summary: List local institutional procedure audit events with user attribution
+      parameters:
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+        - { in: query, name: from, schema: { type: string, format: date } }
+        - { in: query, name: to, schema: { type: string, format: date } }
+        - name: procedure
+          in: query
+          schema:
+            type: string
+        - name: actorEmail
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Audit log entries
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLogEntry"
+
+  /artworks/{id}/deaccession:
+    post:
+      operationId: deaccessionArtwork
+      tags: [artworks]
+      summary: Formally deaccession an accessioned artwork (Super Admin / Registrar)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeaccessionArtworkInput"
+      responses:
+        "200":
+          description: Annotated deaccessioned artwork
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Artwork"
+
+  /artworks/{id}/renumber:
+    post:
+      operationId: renumberArtwork
+      tags: [artworks]
+      summary: Renumber an object while preserving its prior number in otherNumbers (Super Admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenumberArtworkInput"
+      responses:
+        "200":
+          description: Updated artwork record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Artwork"
+
+  /locations/{id}/artworks:
+    get:
+      operationId: listLocationArtworks
+      tags: [locations]
+      summary: List all active objects currently assigned to a specific location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 250 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+      responses:
+        "200":
+          description: Objects in this location
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Artwork"
+
+  /entry-exits/{id}:
+    patch:
+      operationId: updateEntryExit
+      tags: [procedures]
+      summary: Update or close an Object Entry / Exit receipt
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEntryExitInput"
+      responses:
+        "200":
+          description: Updated entry/exit record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntryExitRecord"
+
+  /acquisitions:
+    get:
+      operationId: listAcquisitions
+      tags: [governance]
+      summary: List acquisition proposals and proof-of-title records
+      parameters:
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 250 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+      responses:
+        "200":
+          description: Acquisition proposals
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AcquisitionRecord"
+    post:
+      operationId: createAcquisition
+      tags: [governance]
+      summary: Create an acquisition proposal before accessioning
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAcquisitionInput"
+      responses:
+        "201":
+          description: Created acquisition proposal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcquisitionRecord"
+
+  /acquisitions/{id}:
+    patch:
+      operationId: updateAcquisition
+      tags: [governance]
+      summary: Record approval and written proof of title on an acquisition proposal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAcquisitionInput"
+      responses:
+        "200":
+          description: Updated acquisition proposal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcquisitionRecord"
+
+  /acquisitions/{id}/accession:
+    post:
+      operationId: accessionFromAcquisition
+      tags: [governance]
+      summary: Allocate a permanent YYYY.N accession number once approval and title evidence are recorded
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccessionFromAcquisitionInput"
+      responses:
+        "201":
+          description: Permanent accession created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessionFromAcquisitionResult"
+
+  /location-audits:
+    get:
+      operationId: listLocationAudits
+      tags: [governance]
+      summary: List physical location audit sessions
+      parameters:
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 250 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+      responses:
+        "200":
+          description: Location audits
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LocationAuditRecord"
+    post:
+      operationId: createLocationAudit
+      tags: [governance]
+      summary: Record a physical location audit session with optional second-person verification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLocationAuditInput"
+      responses:
+        "201":
+          description: Created location audit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocationAuditRecord"
+
+  /location-audits/{id}:
+    patch:
+      operationId: updateLocationAudit
+      tags: [governance]
+      summary: Add second-person verification or discrepancy resolution to a location audit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLocationAuditInput"
+      responses:
+        "200":
+          description: Updated location audit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocationAuditRecord"
+
+  /documentation-plans:
+    get:
+      operationId: listDocumentationPlans
+      tags: [governance]
+      summary: List documentation plan objectives
+      parameters:
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 250 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+      responses:
+        "200":
+          description: Documentation plans
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DocumentationPlanRecord"
+    post:
+      operationId: createDocumentationPlan
+      tags: [governance]
+      summary: Create a documentation plan objective
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDocumentationPlanInput"
+      responses:
+        "201":
+          description: Created documentation plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentationPlanRecord"
+
+  /documentation-plans/{id}:
+    patch:
+      operationId: updateDocumentationPlan
+      tags: [governance]
+      summary: Update progress or review notes on a documentation plan objective
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDocumentationPlanInput"
+      responses:
+        "200":
+          description: Updated documentation plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentationPlanRecord"
+
+  /incidents:
+    get:
+      operationId: listIncidents
+      tags: [governance]
+      summary: List damage and loss incidents
+      parameters:
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 250 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+      responses:
+        "200":
+          description: Incident register
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IncidentRecord"
+    post:
+      operationId: createIncident
+      tags: [governance]
+      summary: Log a damage, loss, theft, or environmental incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateIncidentInput"
+      responses:
+        "201":
+          description: Created incident
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncidentRecord"
+
+  /incidents/{id}:
+    patch:
+      operationId: updateIncident
+      tags: [governance]
+      summary: Update status or claim references on an incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateIncidentInput"
+      responses:
+        "200":
+          description: Updated incident
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IncidentRecord"
+
+  /checklists/progress:
+    get:
+      operationId: listChecklistProgress
+      tags: [governance]
+      summary: List persisted guided workflow checklist completions
+      parameters:
+        - name: workflowKey
+          in: query
+          required: false
+          schema: { type: string }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 250 } }
+        - { in: query, name: offset, schema: { type: integer, minimum: 0, maximum: 2147483647 } }
+      responses:
+        "200":
+          description: Checklist progress rows
+          headers:
+            X-Total-Count: { required: true, schema: { type: integer, minimum: 0 } }
+            X-Has-More: { required: true, schema: { type: boolean } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChecklistProgressRecord"
+    post:
+      operationId: saveChecklistProgress
+      tags: [governance]
+      summary: Persist completion state for a guided workflow step
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveChecklistProgressInput"
+      responses:
+        "201":
+          description: Saved checklist step
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChecklistProgressRecord"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [ok, maintenance, error] }
+        code: { type: string }
+        version: { type: string, description: Local probes only }
+        lanes: { type: object, description: "Local probes only. Requests admitted and waiting.", additionalProperties: true }
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        code: { type: ["string", "null"] }
+
+    DeleteResult:
+      type: object
+      required: [deleted, id]
+      properties:
+        deleted: { type: boolean }
+        id: { type: integer }
+
+    InstanceInfo:
+      type: object
+      required:
+        - appVersion
+        - edition
+        - organizationName
+        - serverMode
+      properties:
+        appVersion: { type: string }
+        edition: { type: string }
+        organizationName: { type: string }
+        serverMode: { type: string }
+
+    OrgSettings:
+      type: object
+      required:
+        - id
+        - organizationName
+        - language
+        - currencyCode
+        - currencySymbol
+        - regionCountry
+        - locale
+        - timezone
+        - dateFormat
+        - taxLabel
+        - taxRatePct
+        - publicPortalTitle
+        - publicPortalDescription
+        - updatedAt
+      properties:
+        id: { type: integer }
+        organizationName: { type: string }
+        language: { type: string }
+        currencyCode: { type: string }
+        currencySymbol: { type: string }
+        regionCountry: { type: string }
+        locale: { type: string }
+        timezone: { type: string }
+        dateFormat: { type: string }
+        taxLabel: { type: string }
+        taxRatePct: { type: number }
+        publicPortalTitle: { type: string }
+        publicPortalDescription: { type: string }
+        publicBaseUrl: { type: ["string", "null"] }
+        updatedAt: { type: string }
+        revision: { type: integer }
+
+    OrgSettingsUpdate:
+      type: object
+      properties:
+        revision: { type: integer, description: "Revision that was read. Required; a stale value is refused with 409." }
+        organizationName: { type: string }
+        language: { type: string }
+        currencyCode: { type: string }
+        currencySymbol: { type: string }
+        regionCountry: { type: string }
+        locale: { type: string }
+        timezone: { type: string }
+        dateFormat: { type: string }
+        taxLabel: { type: string }
+        taxRatePct: { type: number }
+        publicPortalTitle: { type: string }
+        publicPortalDescription: { type: string }
+        publicBaseUrl: { type: ["string", "null"] }
+
+    OrgUser:
+      type: object
+      required: [id, email, fullName, role, status, securityRevision, createdAt]
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        fullName: { type: string }
+        role:
+          type: string
+          enum: [super_admin, registrar, curator, conservator, viewer]
+        department: { type: ["string", "null"] }
+        status:
+          type: string
+          enum: [active, suspended]
+        securityRevision:
+          type: integer
+          description: Advances with every role, status or credential change
+        lastLoginAt: { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    OrgUserInput:
+      type: object
+      required: [email, fullName, role]
+      properties:
+        email: { type: string, minLength: 5 }
+        fullName: { type: string, minLength: 2 }
+        role:
+          type: string
+          enum: [super_admin, registrar, curator, conservator, viewer]
+        department: { type: ["string", "null"] }
+        currentPassword:
+          type: string
+          description: The administrator's own password, required to create a Super Admin
+
+    OrgUserUpdate:
+      type: object
+      properties:
+        fullName: { type: string }
+        role:
+          type: string
+          enum: [super_admin, registrar, curator, conservator, viewer]
+        department: { type: ["string", "null"] }
+        status:
+          type: string
+          enum: [active, suspended]
+        expectedRevision:
+          type: integer
+          description: Required with role or status. The securityRevision shown when the change was prepared.
+        currentPassword:
+          type: string
+          description: The administrator's own password, required with role or status
+
+    AccountConfirmation:
+      type: object
+      required: [expectedRevision, currentPassword]
+      properties:
+        expectedRevision: { type: integer }
+        currentPassword: { type: string }
+
+    CurrentOperator:
+      type: object
+      required: [user, permissions]
+      properties:
+        collectionGeneration:
+          type: integer
+          description: Advances when a backup replaces the collection. Browser pages send it back as X-Collection-Generation.
+        draftScope:
+          type: string
+          description: Names unsaved work of this person in this collection.
+        user:
+          $ref: "#/components/schemas/OrgUser"
+        permissions:
+          type: object
+          required: [canManageUsers, canManageSettings, canManageApiKeys, canMutateCatalogue, canLogCondition, canManageLoans, canViewValuations, canViewAuditLogs]
+          properties:
+            canManageUsers: { type: boolean }
+            canManageSettings: { type: boolean }
+            canManageApiKeys: { type: boolean }
+            canMutateCatalogue: { type: boolean }
+            canLogCondition: { type: boolean }
+            canManageLoans: { type: boolean }
+            canViewValuations: { type: boolean }
+            canViewAuditLogs: { type: boolean }
+
+    SwitchOperatorInput:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, minLength: 5 }
+
+    ApiKeyRecord:
+      type: object
+      required: [id, name, keyPrefix, scopes, requestCount, isRevoked, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        keyPrefix: { type: string }
+        scopes: { type: string }
+        createdByEmail: { type: ["string", "null"] }
+        expiresAt: { type: ["string", "null"] }
+        lastUsedAt: { type: ["string", "null"] }
+        requestCount: { type: integer }
+        isRevoked: { type: boolean }
+        createdAt: { type: string }
+
+    ApiKeyInput:
+      type: object
+      required: [name, scopes]
+      properties:
+        name: { type: string, minLength: 2 }
+        scopes: { type: string }
+        expiresAt: { type: ["string", "null"] }
+
+    ApiKeyCreated:
+      allOf:
+        - $ref: "#/components/schemas/ApiKeyRecord"
+        - type: object
+          required: [plaintextKey]
+          properties:
+            plaintextKey: { type: string }
+
+    EvidenceExport:
+      type: object
+      description: Institutional history. Not restorable and grants no permission.
+      required: [exportedAt, schema, organizationName, restorable, withheldFields, data, integrity, complete]
+      properties:
+        exportedAt: { type: string }
+        schema: { type: string, enum: [mondoir-evidence-v1] }
+        organizationName: { type: string }
+        restorable: { type: boolean, enum: [false] }
+        withheldFields: { type: array, items: { type: string } }
+        data:
+          type: object
+          required: [auditEvents, rightsDecisions, permanentRegister, sealedReceipts]
+          properties:
+            auditEvents: { type: array, items: { type: object, additionalProperties: true } }
+            rightsDecisions: { type: array, items: { type: object, additionalProperties: true } }
+            permanentRegister: { type: array, items: { type: object, additionalProperties: true } }
+            sealedReceipts: { type: array, items: { type: object, additionalProperties: true } }
+        integrity:
+          type: object
+          description: Row count and SHA-256 of each dataset, one JSON line per row.
+          additionalProperties:
+            type: object
+            required: [count, sha256]
+            properties:
+              count: { type: integer }
+              sha256: { type: string }
+        complete: { type: boolean, enum: [true] }
+
+    CollectionExport:
+      type: object
+      required: [exportedAt, schema, organizationName, counts, data, complete]
+      properties:
+        exportedAt: { type: string }
+        schema: { type: string, enum: [mondoir-metadata-v1, mondoir-portable-v1] }
+        complete: { type: boolean }
+        fileCount: { type: integer }
+        files:
+          type: array
+          items:
+            type: object
+            required: [assetId, variant, bytes, sha256, dataBase64]
+            properties:
+              assetId: { type: integer }
+              variant: { type: string, enum: [display, thumb, pdf] }
+              bytes: { type: integer }
+              sha256: { type: string }
+              dataBase64: { type: string }
+        organizationName: { type: string }
+        counts:
+          type: object
+          required: [artworks, locations, movements, conditionReports, loans, valuations, entryExits, auditLogs]
+          properties:
+            artworks: { type: integer }
+            locations: { type: integer }
+            movements: { type: integer }
+            conditionReports: { type: integer }
+            loans: { type: integer }
+            valuations: { type: integer }
+            entryExits: { type: integer }
+            auditLogs: { type: integer }
+        data:
+          type: object
+          additionalProperties: true
+
+    GradeCount:
+      type: object
+      required: [grade, count]
+      properties:
+        grade: { type: string }
+        count: { type: integer }
+
+    ClassificationCount:
+      type: object
+      required: [classification, count]
+      properties:
+        classification: { type: string }
+        count: { type: integer }
+
+    RecordCheckStatus:
+      type: object
+      required: [procedureNumber, procedureName, showsProgress, completionPercent, status, recordCount, notes]
+      properties:
+        procedureNumber: { type: integer }
+        procedureName: { type: string }
+        showsProgress: { type: boolean }
+        completionPercent: { type: integer }
+        status: { type: string }
+        recordCount: { type: integer }
+        notes: { type: string }
+
+    DashboardSummary:
+      type: object
+      required:
+        - totalArtworks
+        - accessionedCount
+        - onDisplayCount
+        - inStorageCount
+        - onLoanOutCount
+        - onLoanInCount
+        - inConservationCount
+        - publishedCount
+        - totalValuationAed
+        - overdueLoansCount
+        - upcomingConditionChecksCount
+        - conditionBreakdown
+        - classificationBreakdown
+        - recordChecks
+        - recentActivity
+      properties:
+        totalArtworks: { type: integer }
+        accessionedCount: { type: integer }
+        onDisplayCount: { type: integer }
+        inStorageCount: { type: integer }
+        onLoanOutCount: { type: integer }
+        onLoanInCount: { type: integer }
+        inConservationCount: { type: integer }
+        publishedCount: { type: integer }
+        totalValuationAed: { type: ["string", "null"] }
+        valuationTotalsByCurrency:
+          type: array
+          items:
+            type: object
+            required: [currency, total, count]
+            properties:
+              currency: { type: string }
+              total: { type: string }
+              count: { type: integer }
+        overdueLoansCount: { type: integer }
+        upcomingConditionChecksCount: { type: integer }
+        conditionBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/GradeCount"
+        classificationBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassificationCount"
+        recordChecks:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecordCheckStatus"
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditLogEntry"
+
+    Artwork:
+      type: object
+      required:
+        - id
+        - accessionNumber
+        - title
+        - artistMaker
+        - classification
+        - mediumMaterials
+        - legalStatus
+        - status
+        - conditionGrade
+        - inventoryVerified
+        - isPublished
+        - createdAt
+        - updatedAt
+      properties:
+        revision: { type: integer }
+        id: { type: integer }
+        accessionNumber: { type: ["string", "null"] }
+        objectNumber: { type: string }
+        numberType: { type: string }
+        collectionType: { type: string }
+        itemCount: { type: integer }
+        isAccessioned: { type: boolean }
+        title: { type: string }
+        artistMaker: { type: string }
+        creationDate: { type: ["string", "null"] }
+        productionPlace: { type: ["string", "null"] }
+        periodCulture: { type: ["string", "null"] }
+        otherNumbers: { type: ["string", "null"] }
+        classification: { type: string }
+        mediumMaterials: { type: string }
+        dimensions: { type: ["string", "null"] }
+        weightKg: { type: ["number", "null"] }
+        inscriptionsMarks: { type: ["string", "null"] }
+        briefDescription: { type: ["string", "null"] }
+        curatorialNotes: { type: ["string", "null"] }
+        provenance: { type: ["string", "null"] }
+        creditLine: { type: ["string", "null"] }
+        acquisitionMethod: { type: ["string", "null"] }
+        acquisitionDate: { type: ["string", "null"] }
+        acquisitionSource: { type: ["string", "null"] }
+        legalStatus: { type: string }
+        status: { type: string }
+        conditionGrade: { type: string }
+        normalLocationId: { type: ["integer", "null"] }
+        currentLocationId: { type: ["integer", "null"] }
+        normalLocationName: { type: ["string", "null"] }
+        currentLocationName: { type: ["string", "null"] }
+        valuationAed: { type: ["string", "null"] }
+        valuationCurrency: { type: string }
+        insurancePolicyRef: { type: ["string", "null"] }
+        imageUrl: { type: ["string", "null"] }
+        lastInventoryDate: { type: ["string", "null"] }
+        inventoryVerified: { type: boolean }
+        isPublished: { type: boolean }
+        publicSlug: { type: ["string", "null"] }
+        rightsStatement: { type: ["string", "null"] }
+        rightsHolder: { type: ["string", "null"] }
+        rightsExpiryDate: { type: ["string", "null"] }
+        salvagePriority: { type: string }
+        publicCaption: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    ArtworkDetail:
+      allOf:
+        - $ref: "#/components/schemas/Artwork"
+        - type: object
+          required: [movements, conditionReports, valuations, loans, entryExits]
+          properties:
+            historyTotals:
+              type: object
+              description: "Full count of each history. The arrays hold the newest 50; read older ones from /artworks/{id}/history/{kind}."
+              additionalProperties: { type: integer }
+            documents:
+              type: array
+              items: { $ref: "#/components/schemas/VaultItem" }
+            movements:
+              type: array
+              items:
+                $ref: "#/components/schemas/MovementRecord"
+            conditionReports:
+              type: array
+              items:
+                $ref: "#/components/schemas/ConditionReport"
+            valuations:
+              type: array
+              items:
+                $ref: "#/components/schemas/ValuationRecord"
+            loans:
+              type: array
+              items:
+                $ref: "#/components/schemas/LoanRecord"
+            entryExits:
+              type: array
+              items:
+                $ref: "#/components/schemas/EntryExitRecord"
+
+    ArtworkInput:
+      type: object
+      required: [title, artistMaker, classification, mediumMaterials]
+      properties:
+        accessionNumber: { type: ["string", "null"] }
+        objectNumber: { type: ["string", "null"] }
+        numberType:
+          type: string
+          enum: [accession, loan, entry, temporary]
+        collectionType:
+          type: string
+          enum: [permanent_collection, loan_in, temporary_deposit, handling, archive]
+        itemCount: { type: integer, minimum: 1 }
+        retrospectiveReason: { type: ["string", "null"] }
+        title: { type: string, minLength: 1 }
+        artistMaker: { type: string, minLength: 1 }
+        creationDate: { type: ["string", "null"] }
+        productionPlace: { type: ["string", "null"] }
+        periodCulture: { type: ["string", "null"] }
+        otherNumbers: { type: ["string", "null"] }
+        classification: { type: string }
+        mediumMaterials: { type: string }
+        dimensions: { type: ["string", "null"] }
+        weightKg: { type: ["number", "null"] }
+        inscriptionsMarks: { type: ["string", "null"] }
+        briefDescription: { type: ["string", "null"] }
+        curatorialNotes: { type: ["string", "null"] }
+        provenance: { type: ["string", "null"] }
+        creditLine: { type: ["string", "null"] }
+        acquisitionMethod: { type: ["string", "null"] }
+        acquisitionDate: { type: ["string", "null"] }
+        acquisitionSource: { type: ["string", "null"] }
+        legalStatus: { type: string }
+        status: { type: string }
+        conditionGrade: { type: string }
+        normalLocationId: { type: ["integer", "null"] }
+        currentLocationId: { type: ["integer", "null"] }
+        valuationAed: { type: ["string", "number", "null"] }
+        valuationCurrency: { type: ["string", "null"] }
+        insurancePolicyRef: { type: ["string", "null"] }
+        imageUrl: { type: ["string", "null"] }
+        inventoryVerified: { type: boolean }
+        isPublished: { type: boolean }
+        publicSlug: { type: ["string", "null"] }
+        rightsStatement: { type: ["string", "null"] }
+        rightsHolder: { type: ["string", "null"] }
+        rightsExpiryDate: { type: ["string", "null"] }
+        salvagePriority:
+          type: string
+          enum: [priority_1, priority_2, normal]
+        publicCaption: { type: ["string", "null"] }
+
+    ArtworkUpdate:
+      type: object
+      properties:
+        revision: { type: integer, description: "Revision that was read. Required; a stale value is refused with 409." }
+        accessionNumber: { type: string }
+        collectionType:
+          type: string
+          enum: [permanent_collection, loan_in, temporary_deposit, handling, archive]
+        itemCount: { type: integer, minimum: 1 }
+        title: { type: string }
+        artistMaker: { type: string }
+        creationDate: { type: ["string", "null"] }
+        productionPlace: { type: ["string", "null"] }
+        periodCulture: { type: ["string", "null"] }
+        otherNumbers: { type: ["string", "null"] }
+        classification: { type: string }
+        mediumMaterials: { type: string }
+        dimensions: { type: ["string", "null"] }
+        weightKg: { type: ["number", "null"] }
+        inscriptionsMarks: { type: ["string", "null"] }
+        briefDescription: { type: ["string", "null"] }
+        curatorialNotes: { type: ["string", "null"] }
+        provenance: { type: ["string", "null"] }
+        creditLine: { type: ["string", "null"] }
+        acquisitionMethod: { type: ["string", "null"] }
+        acquisitionDate: { type: ["string", "null"] }
+        acquisitionSource: { type: ["string", "null"] }
+        legalStatus: { type: string }
+        status: { type: string }
+        conditionGrade: { type: string }
+        normalLocationId: { type: ["integer", "null"] }
+        currentLocationId: { type: ["integer", "null"] }
+        valuationAed: { type: ["string", "number", "null"] }
+        valuationCurrency: { type: ["string", "null"] }
+        confirmSameAmounts: { type: boolean, description: The same figure applies in the new currency }
+        insurancePolicyRef: { type: ["string", "null"] }
+        imageUrl: { type: ["string", "null"] }
+        lastInventoryDate: { type: ["string", "null"] }
+        inventoryVerified: { type: boolean }
+        isPublished: { type: boolean }
+        publicSlug: { type: ["string", "null"] }
+        rightsStatement: { type: ["string", "null"] }
+        rightsHolder: { type: ["string", "null"] }
+        rightsExpiryDate: { type: ["string", "null"] }
+        salvagePriority:
+          type: string
+          enum: [priority_1, priority_2, normal]
+        publicCaption: { type: ["string", "null"] }
+
+    LocationItem:
+      type: object
+      required: [id, code, name, locationType, building, securityTier, objectCount, createdAt]
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        name: { type: string }
+        locationType: { type: string }
+        building: { type: string }
+        floor: { type: ["string", "null"] }
+        room: { type: ["string", "null"] }
+        storageUnit: { type: ["string", "null"] }
+        temperatureTargetC: { type: ["number", "null"] }
+        humidityTargetPct: { type: ["number", "null"] }
+        securityTier: { type: string }
+        notes: { type: ["string", "null"] }
+        objectCount: { type: integer }
+        createdAt: { type: string }
+
+    LocationInput:
+      type: object
+      required: [code, name, locationType, building, securityTier]
+      properties:
+        code: { type: string, minLength: 2 }
+        name: { type: string, minLength: 2 }
+        locationType: { type: string }
+        building: { type: string }
+        floor: { type: ["string", "null"] }
+        room: { type: ["string", "null"] }
+        storageUnit: { type: ["string", "null"] }
+        temperatureTargetC: { type: ["number", "null"] }
+        humidityTargetPct: { type: ["number", "null"] }
+        securityTier: { type: string }
+        notes: { type: ["string", "null"] }
+
+    MovementRecord:
+      type: object
+      required: [id, artworkId, toLocationId, movedAt, reason, authorizedBy, createdAt]
+      properties:
+        id: { type: integer }
+        artworkId: { type: integer }
+        artworkTitle: { type: ["string", "null"] }
+        accessionNumber: { type: ["string", "null"] }
+        fromLocationId: { type: ["integer", "null"] }
+        fromLocationName: { type: ["string", "null"] }
+        toLocationId: { type: integer }
+        toLocationName: { type: ["string", "null"] }
+        movedAt: { type: string }
+        reason: { type: string }
+        authorizedBy: { type: string }
+        handlerName: { type: ["string", "null"] }
+        plannedReturnDate: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    Counterparty:
+      type: object
+      required: [id, name, archived]
+      properties:
+        updatedAt: { type: string }
+        id: { type: integer }
+        name: { type: string }
+        locality: { type: ["string", "null"] }
+        reference: { type: ["string", "null"] }
+        archived: { type: boolean }
+
+    CounterpartyInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 2 }
+        locality: { type: ["string", "null"] }
+        reference: { type: ["string", "null"] }
+        separate: { type: boolean }
+
+    CounterpartyUpdate:
+      type: object
+      properties:
+        expectedUpdatedAt: { type: string }
+        name: { type: string, minLength: 2 }
+        locality: { type: ["string", "null"] }
+        reference: { type: ["string", "null"] }
+        archived: { type: boolean }
+
+    LoanCounterpartyInput:
+      type: object
+      required: [reason]
+      properties:
+        expectedUpdatedAt: { type: string }
+        counterpartyId: { type: ["integer", "null"] }
+        name: { type: string }
+        locality: { type: ["string", "null"] }
+        reference: { type: ["string", "null"] }
+        separate: { type: boolean }
+        site: { type: ["string", "null"] }
+        reason: { type: string, minLength: 10 }
+
+    LoanCounterpartyResult:
+      type: object
+      required: [receiptsToReview, unassignedLocations]
+      properties:
+        receiptsToReview:
+          type: array
+          items: { type: string }
+        unassignedLocations:
+          type: array
+          items: { type: string }
+
+    ReceiptLoanCandidate:
+      type: object
+      required: [id, loanNumber, institutionName, status, updatedAt]
+      properties:
+        id: { type: integer }
+        loanNumber: { type: string }
+        institutionName: { type: string }
+        status: { type: string }
+        updatedAt: { type: string }
+
+    ReceiptDecisionInput:
+      type: object
+      description: A decision applies only to the receipt and loan as they were read.
+      required: [loanId, expectedUpdatedAt, expectedLoanUpdatedAt, reason]
+      properties:
+        loanId: { type: integer, description: The loan reviewed, linked or chosen }
+        expectedUpdatedAt: { type: string, description: updatedAt of the receipt as read }
+        expectedLoanUpdatedAt: { type: string, description: updatedAt of that loan as read }
+        reason: { type: string, minLength: 10 }
+
+    LinkedLoan:
+      type: object
+      required: [id, loanNumber, institutionName, updatedAt]
+      properties:
+        id: { type: integer }
+        loanNumber: { type: string }
+        institutionName: { type: string }
+        updatedAt: { type: string }
+
+    MovementInput:
+      type: object
+      required: [artworkId, toLocationId, reason, authorizedBy]
+      properties:
+        artworkId: { type: integer }
+        toLocationId: { type: integer }
+        movedAt: { type: ["string", "null"] }
+        reason: { type: string, minLength: 2 }
+        authorizedBy: { type: string, minLength: 2 }
+        handlerName: { type: ["string", "null"] }
+        plannedReturnDate: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+
+    EntryExitRecord:
+      type: object
+      required: [id, recordType, referenceNumber, objectSummary, counterpartyName, reason, recordedDate, authorizedBy, status, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        recordType: { type: string }
+        referenceNumber: { type: string }
+        artworkId: { type: ["integer", "null"] }
+        artworkTitle: { type: ["string", "null"] }
+        accessionNumber: { type: ["string", "null"] }
+        objectSummary: { type: string }
+        counterpartyName: { type: string }
+        counterpartyId: { type: ["integer", "null"] }
+        counterpartyBasis: { type: ["string", "null"], enum: [recorded, confirmed, null] }
+        discrepancy: { type: ["string", "null"], enum: [purpose, objects, party, unconfirmed, unlinked, null] }
+        sourceLoanId: { type: ["integer", "null"] }
+        linkedLoan:
+          oneOf:
+            - $ref: "#/components/schemas/LinkedLoan"
+            - type: "null"
+        updatedAt: { type: string }
+        counterpartyContact: { type: ["string", "null"] }
+        ownerName: { type: ["string", "null"] }
+        depositorName: { type: ["string", "null"] }
+        reason: { type: string }
+        recordedDate: { type: string }
+        returnDate: { type: ["string", "null"] }
+        authorizedBy: { type: string }
+        status: { type: string }
+        termsAccepted: { type: boolean }
+        liabilityTerms: { type: ["string", "null"] }
+        riskNotes: { type: ["string", "null"] }
+        signedByCounterparty: { type: ["string", "null"] }
+        signedByStaff: { type: ["string", "null"] }
+        signedAt: { type: ["string", "null"] }
+        documentUrl: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    EntryExitInput:
+      type: object
+      required: [recordType, referenceNumber, objectSummary, counterpartyName, reason, recordedDate, authorizedBy]
+      properties:
+        recordType: { type: string, enum: [entry, exit] }
+        referenceNumber: { type: string, minLength: 2 }
+        artworkId: { type: ["integer", "null"] }
+        artworkIds:
+          type: array
+          items: { type: integer }
+        createObjectRecord: { type: boolean }
+        itemCount: { type: integer, minimum: 1 }
+        objectSummary: { type: string, minLength: 2 }
+        counterpartyName: { type: string, minLength: 2 }
+        counterpartyId: { type: ["integer", "null"] }
+        counterpartyLocality: { type: ["string", "null"] }
+        counterpartyReference: { type: ["string", "null"] }
+        separateCounterparty: { type: boolean }
+        counterpartyContact: { type: ["string", "null"] }
+        ownerName: { type: ["string", "null"] }
+        depositorName: { type: ["string", "null"] }
+        reason: { type: string }
+        recordedDate: { type: string }
+        returnDate: { type: ["string", "null"] }
+        authorizedBy: { type: string }
+        status: { type: string }
+        termsAccepted: { type: boolean }
+        liabilityTerms: { type: ["string", "null"] }
+        riskNotes: { type: ["string", "null"] }
+        signedByCounterparty: { type: ["string", "null"] }
+        signedByStaff: { type: ["string", "null"] }
+        signedAt: { type: ["string", "null"] }
+        documentUrl: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+
+    ConditionReport:
+      type: object
+      required: [id, artworkId, inspectionDate, inspectorName, conditionGrade, summary, treatmentRecommended, treatmentStatus, priority, createdAt]
+      properties:
+        id: { type: integer }
+        artworkId: { type: integer }
+        artworkTitle: { type: ["string", "null"] }
+        accessionNumber: { type: ["string", "null"] }
+        inspectionDate: { type: string }
+        inspectorName: { type: string }
+        conditionGrade: { type: string }
+        summary: { type: string }
+        structuralNotes: { type: ["string", "null"] }
+        surfaceNotes: { type: ["string", "null"] }
+        environmentalNotes: { type: ["string", "null"] }
+        treatmentRecommended: { type: boolean }
+        treatmentStatus: { type: string }
+        isDue: { type: boolean, description: Latest effective check due through 60 days from today UTC including overdue checks }
+        nextCheckDue: { type: ["string", "null"] }
+        priority: { type: string }
+        documentUrl: { type: ["string", "null"] }
+        documentFilename: { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    ConditionReportInput:
+      type: object
+      required: [artworkId, inspectionDate, inspectorName, conditionGrade, summary]
+      properties:
+        artworkId: { type: integer }
+        inspectionDate: { type: string }
+        inspectorName: { type: string, minLength: 2 }
+        conditionGrade: { type: string }
+        summary: { type: string, minLength: 2 }
+        structuralNotes: { type: ["string", "null"] }
+        surfaceNotes: { type: ["string", "null"] }
+        environmentalNotes: { type: ["string", "null"] }
+        treatmentRecommended: { type: boolean }
+        treatmentStatus: { type: string }
+        nextCheckDue: { type: ["string", "null"] }
+        priority: { type: string }
+        documentUrl: { type: ["string", "null"] }
+        documentFilename: { type: ["string", "null"] }
+
+    LoanRecord:
+      type: object
+      required: [id, loanNumber, loanType, artworkId, institutionName, startDate, endDate, status, courierRequired, createdAt]
+      properties:
+        updatedAt: { type: string }
+        id: { type: integer }
+        loanNumber: { type: string }
+        loanType: { type: string }
+        artworkId: { type: integer }
+        artworkTitle: { type: ["string", "null"] }
+        accessionNumber: { type: ["string", "null"] }
+        institutionName: { type: string }
+        counterpartyId: { type: ["integer", "null"] }
+        counterpartySite: { type: ["string", "null"] }
+        unassignedLocation: { type: ["string", "null"] }
+        receiptsToReview:
+          type: array
+          items: { type: string }
+        contactName: { type: ["string", "null"] }
+        contactEmail: { type: ["string", "null"] }
+        exhibitionTitle: { type: ["string", "null"] }
+        purpose: { type: ["string", "null"] }
+        startDate: { type: string }
+        endDate: { type: string }
+        status: { type: string }
+        approvedBy: { type: ["string", "null"] }
+        approvedAt: { type: ["string", "null"] }
+        agreementSignedByStaff: { type: ["string", "null"] }
+        agreementSignedByCounterparty: { type: ["string", "null"] }
+        agreementSignedAt: { type: ["string", "null"] }
+        agreementDocumentUrl: { type: ["string", "null"] }
+        insuranceCertificateUrl: { type: ["string", "null"] }
+        facilityReportUrl: { type: ["string", "null"] }
+        insuranceValueAed: { type: ["string", "null"] }
+        currency: { type: string }
+        courierRequired: { type: boolean }
+        specialConditions: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    LoanInput:
+      type: object
+      required: [loanNumber, loanType, artworkId, institutionName, startDate, endDate]
+      properties:
+        loanNumber: { type: string, minLength: 2 }
+        loanType: { type: string, enum: [loan_in, loan_out] }
+        artworkId: { type: integer }
+        artworkIds:
+          type: array
+          items: { type: integer }
+        institutionName: { type: string, minLength: 2 }
+        counterpartyId: { type: ["integer", "null"] }
+        counterpartyLocality: { type: ["string", "null"] }
+        counterpartyReference: { type: ["string", "null"] }
+        separateCounterparty: { type: boolean }
+        counterpartySite: { type: ["string", "null"] }
+        contactName: { type: ["string", "null"] }
+        contactEmail: { type: ["string", "null"] }
+        exhibitionTitle: { type: ["string", "null"] }
+        purpose: { type: ["string", "null"] }
+        startDate: { type: string }
+        endDate: { type: string }
+        status: { type: string }
+        agreementSignedByStaff: { type: ["string", "null"] }
+        agreementSignedByCounterparty: { type: ["string", "null"] }
+        agreementSignedAt: { type: ["string", "null"] }
+        agreementDocumentUrl: { type: ["string", "null"] }
+        insuranceCertificateUrl: { type: ["string", "null"] }
+        facilityReportUrl: { type: ["string", "null"] }
+        insuranceValueAed: { type: ["string", "number", "null"] }
+        currency: { type: ["string", "null"] }
+        courierRequired: { type: boolean }
+        specialConditions: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+
+    LoanUpdate:
+      type: object
+      properties:
+        status: { type: string }
+        startDate: { type: string }
+        endDate: { type: string }
+        agreementSignedByStaff: { type: ["string", "null"] }
+        agreementSignedByCounterparty: { type: ["string", "null"] }
+        agreementSignedAt: { type: ["string", "null"] }
+        agreementDocumentUrl: { type: ["string", "null"] }
+        insuranceCertificateUrl: { type: ["string", "null"] }
+        facilityReportUrl: { type: ["string", "null"] }
+        insuranceValueAed: { type: ["string", "number", "null"] }
+        currency: { type: ["string", "null"] }
+        confirmSameAmounts: { type: boolean, description: The same figure applies in the new currency }
+        courierRequired: { type: boolean }
+        specialConditions: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+
+    ValuationRecord:
+      type: object
+      required: [id, artworkId, valuationType, amountAed, currency, valuerName, valuationDate, createdAt]
+      properties:
+        id: { type: integer }
+        artworkId: { type: integer }
+        artworkTitle: { type: ["string", "null"] }
+        accessionNumber: { type: ["string", "null"] }
+        valuationType: { type: string }
+        amountAed: { type: string }
+        currency: { type: string }
+        valuerName: { type: string }
+        valuerOrganization: { type: ["string", "null"] }
+        valuationDate: { type: string }
+        renewalDueDate: { type: ["string", "null"] }
+        vatTreatment: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        documentUrl: { type: ["string", "null"] }
+        documentFilename: { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    ValuationInput:
+      type: object
+      required: [artworkId, valuationType, amountAed, valuerName, valuationDate]
+      properties:
+        artworkId: { type: integer }
+        valuationType: { type: string }
+        amountAed: { type: ["string", "number"] }
+        currency: { type: ["string", "null"] }
+        valuerName: { type: string, minLength: 2 }
+        valuerOrganization: { type: ["string", "null"] }
+        valuationDate: { type: string }
+        renewalDueDate: { type: ["string", "null"] }
+        vatTreatment: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+        documentUrl: { type: ["string", "null"] }
+        documentFilename: { type: ["string", "null"] }
+
+    VaultClassification:
+      type: object
+      required: [artworkId, documentType]
+      properties:
+        artworkId: { type: integer, minimum: 1 }
+        documentType: { $ref: "#/components/schemas/VaultType" }
+    VaultType:
+      type: string
+      enum: [valuation, condition, entry_receipt, exit_receipt, loan_agreement, title_transfer, deaccession, insurance, general]
+    VaultItem:
+      type: object
+      required: [id, documentUrl, filename, documentType, reviewed]
+      properties:
+        id: { type: integer }
+        documentUrl: { type: string }
+        filename: { type: string }
+        documentType: { type: string }
+        reviewed: { type: boolean }
+    DocumentAsset:
+      type: object
+      required: [id, filename, byteSize, checksumSha256, documentUrl, createdAt]
+      properties:
+        id: { type: integer }
+        filename: { type: string }
+        byteSize: { type: integer }
+        checksumSha256: { type: string }
+        documentUrl: { type: string }
+        uploadedByEmail: { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    DocumentUploadInput:
+      type: object
+      required: [filename, dataBase64, documentType]
+      properties:
+        documentType: { $ref: "#/components/schemas/VaultType" }
+        artworkId: { type: integer, minimum: 1, maximum: 2147483647 }
+        filename: { type: string, minLength: 1 }
+        dataBase64: { type: string, minLength: 10 }
+
+    MediaAsset:
+      type: object
+      required:
+        - id
+        - filename
+        - mimeType
+        - width
+        - height
+        - originalBytes
+        - displayBytes
+        - thumbBytes
+        - checksumSha256
+        - displayUrl
+        - thumbUrl
+        - createdAt
+      properties:
+        id: { type: integer }
+        artworkId: { type: ["integer", "null"] }
+        filename: { type: string }
+        mimeType: { type: string }
+        width: { type: integer }
+        height: { type: integer }
+        originalBytes: { type: integer }
+        displayBytes: { type: integer }
+        thumbBytes: { type: integer }
+        checksumSha256: { type: string }
+        displayUrl: { type: string }
+        thumbUrl: { type: string }
+        uploadedByEmail: { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    MediaUploadInput:
+      type: object
+      required:
+        - filename
+        - mimeType
+        - width
+        - height
+        - originalBytes
+        - displayDataBase64
+        - thumbDataBase64
+      properties:
+        artworkId: { type: ["integer", "null"] }
+        filename: { type: string, minLength: 1 }
+        mimeType: { type: string }
+        width: { type: integer, minimum: 1 }
+        height: { type: integer, minimum: 1 }
+        originalBytes: { type: integer, minimum: 1 }
+        displayDataBase64: { type: string, minLength: 10 }
+        thumbDataBase64: { type: string, minLength: 10 }
+
+    AuditLogEntry:
+      type: object
+      required: [id, procedure, action, entityType, summary, actorName, createdAt]
+      properties:
+        id: { type: integer }
+        procedure: { type: string }
+        action: { type: string }
+        entityType: { type: string }
+        entityId: { type: ["integer", "null"] }
+        summary: { type: string }
+        actorUserId: { type: ["integer", "null"] }
+        actorName: { type: string }
+        actorEmail: { type: ["string", "null"] }
+        actorRole: { type: ["string", "null"] }
+        detailsJson: { type: ["string", "null"] }
+        ipAddress: { type: ["string", "null"] }
+        createdAt: { type: string }
+        eventKey: { type: string, format: uuid }
+        sourceInstallation: { type: ["string", "null"], format: uuid }
+        sourceId: { type: ["integer", "null"], description: Number of the event in the installation it came from. Null when recorded here. }
+        identityConflict: { type: boolean }
+
+    AcquisitionRecord:
+      type: object
+      required: [id, proposalNumber, objectSummary, proposedBy, acquisitionMethod, status, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        proposalNumber: { type: string }
+        entryExitId: { type: ["integer", "null"] }
+        artworkId: { type: ["integer", "null"] }
+        objectSummary: { type: string }
+        proposedBy: { type: string }
+        acquisitionMethod: { type: string }
+        status: { type: string }
+        approvedBy: { type: ["string", "null"] }
+        approvalDate: { type: ["string", "null"] }
+        titleDocumentType: { type: ["string", "null"] }
+        titleDocumentUrl: { type: ["string", "null"] }
+        titleTransferDate: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    LocationAuditRecord:
+      type: object
+      required: [id, auditNumber, locationId, conductedBy, auditDate, expectedCount, foundCount, discrepancyStatus, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        auditNumber: { type: string }
+        locationId: { type: integer }
+        locationName: { type: ["string", "null"] }
+        conductedBy: { type: string }
+        verifiedBy: { type: ["string", "null"] }
+        auditDate: { type: string }
+        expectedCount: { type: integer }
+        foundCount: { type: integer }
+        discrepancyStatus: { type: string }
+        unexpectedNotes: { type: ["string", "null"] }
+        resolutionNotes: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    DocumentationPlanRecord:
+      type: object
+      required: [id, title, objective, targetProcedure, ownerName, status, progressPercent, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        objective: { type: string }
+        targetProcedure: { type: string }
+        targetDate: { type: ["string", "null"] }
+        ownerName: { type: string }
+        status: { type: string }
+        progressPercent: { type: integer }
+        lastReviewDate: { type: ["string", "null"] }
+        reviewNotes: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    IncidentRecord:
+      type: object
+      required: [id, incidentNumber, incidentType, discoveredDate, discoveredBy, circumstances, status, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        incidentNumber: { type: string }
+        artworkId: { type: ["integer", "null"] }
+        incidentType: { type: string }
+        discoveredDate: { type: string }
+        discoveredBy: { type: string }
+        circumstances: { type: string }
+        immediateAction: { type: ["string", "null"] }
+        ownerNotifiedAt: { type: ["string", "null"] }
+        policeRef: { type: ["string", "null"] }
+        insuranceClaimRef: { type: ["string", "null"] }
+        status: { type: string }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    ChecklistProgressRecord:
+      type: object
+      required: [id, workflowKey, stepKey, completedBy, completedAt]
+      properties:
+        id: { type: integer }
+        workflowKey: { type: string }
+        artworkId: { type: ["integer", "null"] }
+        stepKey: { type: string }
+        completedBy: { type: string }
+        completedAt: { type: string }
+
+    DeaccessionArtworkInput:
+      type: object
+      required: [reason, approvedBy, approvalDate, minuteReference, disposalMethod]
+      properties:
+        reason: { type: string }
+        approvedBy: { type: string }
+        approvalDate: { type: string }
+        minuteReference: { type: string }
+        disposalMethod:
+          type: string
+          enum: [transfer, sale, destruction, return]
+        recipient: { type: string }
+
+    RenumberArtworkInput:
+      type: object
+      required: [newNumber, reason]
+      properties:
+        newNumber: { type: string }
+        reason: { type: string }
+
+    UpdateEntryExitInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [received, dispatched, returned, acquired, closed]
+        returnDate: { type: ["string", "null"] }
+        notes: { type: ["string", "null"] }
+
+    CreateAcquisitionInput:
+      type: object
+      required: [objectSummary]
+      properties:
+        objectSummary: { type: string }
+        acquisitionMethod: { type: string }
+        entryExitId: { type: integer }
+        artworkId: { type: integer }
+        policyFitNotes: { type: string }
+        dueDiligenceNotes: { type: string }
+
+    UpdateAcquisitionInput:
+      type: object
+      properties:
+        status: { type: string }
+        approvedBy: { type: string }
+        approvalDate: { type: string }
+        titleDocumentType: { type: string }
+        titleDocumentUrl: { type: string }
+        titleTransferDate: { type: string }
+
+    AccessionFromAcquisitionInput:
+      type: object
+      properties:
+        title: { type: string }
+        artistMaker: { type: string }
+        classification: { type: string }
+        mediumMaterials: { type: string }
+
+    AccessionFromAcquisitionResult:
+      type: object
+      required: [artworkId, accessionNumber]
+      properties:
+        artworkId: { type: integer }
+        accessionNumber: { type: string }
+
+    CreateLocationAuditInput:
+      type: object
+      required: [locationId]
+      properties:
+        locationId: { type: integer }
+        verifiedBy: { type: string }
+        auditDate: { type: string }
+        foundArtworkIds:
+          type: array
+          items: { type: integer }
+        unexpectedNotes: { type: string }
+
+    UpdateLocationAuditInput:
+      type: object
+      properties:
+        verifiedBy: { type: string }
+        discrepancyStatus: { type: string }
+        resolutionNotes: { type: string }
+
+    CreateDocumentationPlanInput:
+      type: object
+      required: [title, objective]
+      properties:
+        title: { type: string }
+        objective: { type: string }
+        targetProcedure: { type: string }
+        targetDate: { type: string }
+        ownerName: { type: string }
+
+    UpdateDocumentationPlanInput:
+      type: object
+      properties:
+        status: { type: string }
+        progressPercent: { type: integer }
+        lastReviewDate: { type: string }
+        reviewNotes: { type: string }
+
+    CreateIncidentInput:
+      type: object
+      required: [incidentType, circumstances]
+      properties:
+        artworkId: { type: integer }
+        incidentType: { type: string }
+        discoveredDate: { type: string }
+        circumstances: { type: string }
+        immediateAction: { type: string }
+        policeRef: { type: string }
+        insuranceClaimRef: { type: string }
+
+    UpdateIncidentInput:
+      type: object
+      properties:
+        status: { type: string }
+        immediateAction: { type: string }
+        ownerNotifiedAt: { type: string }
+        policeRef: { type: string }
+        insuranceClaimRef: { type: string }
+
+    SaveChecklistProgressInput:
+      type: object
+      required: [workflowKey, stepKey]
+      properties:
+        workflowKey: { type: string }
+        stepKey: { type: string }
+        artworkId: { type: ["integer", "null"] }
+        completed: { type: boolean }

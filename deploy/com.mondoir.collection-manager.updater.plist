@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>Label</key><string>com.mondoir.collection-manager.verifier</string>
+<key>ProgramArguments</key><array><string>/usr/local/libexec/mondoir-v7</string><string>stage</string></array>
+<key>RunAtLoad</key><false/>
+<key>KeepAlive</key><false/>
+</dict></plist>

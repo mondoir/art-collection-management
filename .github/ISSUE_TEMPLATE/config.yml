@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability privately
+    url: https://github.com/mondoir/art-collection-management/blob/main/SECURITY.md
+    about: Follow the private reporting instructions. Do not open an issue.
+  - name: Setup and usage questions
+    url: https://github.com/mondoir/art-collection-management/discussions
+    about: Ask for help without sharing confidential data.

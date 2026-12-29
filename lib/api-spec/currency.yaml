@@ -1,0 +1,52 @@
+openapi: 3.1.0
+info: {title: Currency repair, version: 1.0.0}
+servers: [{url: /api}]
+paths:
+  /settings/currency-repair:
+    get:
+      operationId: getCurrencyReview
+      responses:
+        '200':
+          description: Current settings and counts by stored denomination, without amounts
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CurrencyReview'}
+    post:
+      operationId: repairCurrency
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CurrencyCorrection'}
+      responses:
+        '200':
+          description: Corrected setting and unchanged stored denominations
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CurrencyReview'}
+components:
+  schemas:
+    CurrencyCorrection:
+      type: object
+      required: [revision, code, reason, currentPassword, preserveRecords]
+      properties:
+        revision: {type: string, minLength: 64, maxLength: 64}
+        code: {type: string, minLength: 3, maxLength: 3}
+        reason: {type: string, minLength: 10, maxLength: 500}
+        currentPassword: {type: string, minLength: 1, maxLength: 256}
+        preserveRecords: {type: boolean}
+    CurrencyReview:
+      type: object
+      required: [revision, current, breakdown]
+      properties:
+        revision: {type: string}
+        current: {type: string}
+        breakdown:
+          type: array
+          items:
+            type: object
+            required: [category, code, records]
+            properties:
+              category: {type: string}
+              code: {type: string}
+              records: {type: integer}

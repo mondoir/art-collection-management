@@ -1,0 +1,62 @@
+openapi: 3.1.0
+info: {title: Receipts, version: 1.0.0}
+servers: [{url: /api}]
+paths:
+  /entry-exits/{id}/evidence:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: integer, minimum: 1, maximum: 2147483647}
+    get:
+      operationId: getReceiptEvidence
+      responses:
+        '200':
+          description: Reconciled receipt and per-work procedure links
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReceiptEvidence'}
+    post:
+      operationId: returnDeposit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DepositReturn'}
+      responses:
+        '200':
+          description: Physical release recorded
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReceiptEvidence'}
+components:
+  schemas:
+    DepositReturn:
+      type: object
+      required: [receiptKey, registerId, date, recipient, reference]
+      properties:
+        receiptKey: {type: string, format: uuid}
+        registerId: {type: string, format: uuid}
+        date: {type: string, format: date}
+        recipient: {type: string, minLength: 2, maxLength: 200}
+        reference: {type: string, minLength: 2, maxLength: 300}
+    ReceiptEvidence:
+      type: object
+      required: [receiptKey, message, items]
+      properties:
+        receiptKey: {type: string, format: uuid}
+        message: {type: string}
+        outcome: {type: string, enum: [acquired, returned, closed]}
+        date: {type: string}
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/ReceiptWork'}
+    ReceiptWork:
+      type: object
+      required: [id, registerId, title, description, canReturn]
+      properties:
+        id: {type: integer}
+        registerId: {type: string}
+        title: {type: string}
+        description: {type: string}
+        canReturn: {type: boolean}

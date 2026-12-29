@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: "@DB@"
+@DB_LIMIT@
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mondoir
+      POSTGRES_DB: mondoir_cm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing database password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  collection-manager:
+    image: "@IMAGE@"
+@APP_LIMIT@
+    pull_policy: never
+    restart: unless-stopped
+    env_file: runtime.env
+    environment:
+      DATABASE_URL: postgres://mondoir:${POSTGRES_PASSWORD:?missing database password}@postgres:5432/mondoir_cm
+      SESSION_SECRET: ${SESSION_SECRET:?missing session secret}
+      MONDOIR_CM_DATA_DIR: /app/data
+      DATA_DIR: /app/data
+      NODE_ENV: production
+      PORT: '8080'
+    volumes:
+      - app_data:/app/data
+      - type: bind
+        source: "@HOST@/status"
+        target: /app/updater-status-v7
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "@HOST@/inbox"
+        target: /app/updater-inbox-v7
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=256m"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+volumes:
+  pgdata:
+  app_data:

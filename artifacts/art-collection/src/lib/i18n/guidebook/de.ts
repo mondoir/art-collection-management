@@ -1,0 +1,135 @@
+import type { GuidebookContent } from "./types";
+
+const ALL_ROLES = ["super_admin", "registrar", "curator", "conservator", "viewer"] as const;
+
+export const deGuidebook: GuidebookContent = {
+  permissionLabels: {
+    canMutateCatalogue: "Katalogeinträge erstellen & bearbeiten",
+    canLogCondition: "Zustands- & Restaurierungsberichte erfassen",
+    canManageLoans: "Leihgaben, Bewegungen & Ein-/Ausgänge verwalten",
+    canViewValuations: "Bewertungen & Versicherungen einsehen",
+    canViewAuditLogs: "Revisionsprotokoll einsehen",
+    canManageUsers: "Benutzerkonten & Rollen verwalten",
+    canManageSettings: "Systemeinstellungen, Sprachen & Backups verwalten",
+    canManageApiKeys: "Öffentliche API-Schlüssel ausstellen & widerrufen",
+  },
+  roles: [
+    { role: "super_admin", summary: "Vollständige Kontrolle über Benutzer, Systemeinstellungen, Basiswährung, verschlüsselte Backups, Updates und alle Sammlungs- und Museumsverfahren.", responsibilities: ["Region, Basiswährung, Sprache und benutzerdefinierte Terminologie konfigurieren.", "Konten und Rollen unter Benutzer & Rollen verwalten.", "AES-256-GCM-Backups, S3/R2-Offsite-Sync und signierte Updates steuern."] },
+    { role: "registrar", summary: "Operative Hauptverantwortung für Inventar, rechtliche Bewegungen, Leihgaben, Bewertungen, Migrationen und Dokumentationskonformität.", responsibilities: ["Eingang, Erwerbung, Standorte, Bewegungen und Leihverkehr steuern.", "Bewertungen, Versicherungen, Audits und Massenimporte (CSV/XLSX) durchführen.", "Kein Zugriff auf Systemeinstellungen, Benutzerkonten oder Server-Backups."] },
+    { role: "curator", summary: "Wissenschaftliche Betreuung für Katalogisierung, Provenienz, Künstler und Ausstellungen.", responsibilities: ["Werkdaten, Biografien, Technik, Maße und Provenienz pflegen.", "Kein Zugriff auf finanzielle Bewertungen, Leihgaben oder Systemeinstellungen."] },
+    { role: "conservator", summary: "Restaurierung und Prävention: Zustandsprüfungen, Behandlungsprotokolle und Klimahinweise.", responsibilities: ["Zustandsberichte und Behandlungen dokumentieren.", "Kein Zugriff auf Bewertungen, Leihgaben oder Systemeinstellungen."] },
+    { role: "viewer", summary: "Schreibgeschützter Lesezugriff für Leitung, Prüfer oder Berater.", responsibilities: ["Übersicht, Katalog, Standorte und freigegebene Berichte ansehen.", "Keine Änderungen und kein Zugriff auf Bewertungen oder Systemeinstellungen."] },
+  ],
+  workflows: [
+    { id: "wf-intake", title: "1. Objekteingang, Erwerbung & Inventarisierung", roles: ["super_admin", "registrar", "curator"], steps: ["Ankunft unter Eingang / Ausgang (01) erfassen.", "Aufnahme-Workflow (WF) für Inventarnummer, Erwerbungsart und Provenienz abschließen.", "Anfangsstandort unter Standorte (03) zuweisen."], approvalChain: "Kurator/Registrar erstellt -> Registrar prüft Inventarnummer & Eigentum -> Super-Admin genehmigt Großerwerbungen." },
+    { id: "wf-condition", title: "2. Zustandsprüfung & Restaurierung", roles: ["super_admin", "registrar", "conservator"], steps: ["Zustand & Konservierung (05) öffnen und Werk auswählen.", "Zustandsnote, Beobachtungen und Behandlungsvorschläge speichern."], approvalChain: "Restaurator dokumentiert -> Registrar prüft Transport-/Leihfähigkeit -> Super-Admin bei kritischen Eingriffen." },
+    { id: "wf-loans", title: "3. Leihverkehr & Standortbewegungen", roles: ["super_admin", "registrar"], steps: ["Leihgabe unter Leihgaben (07) anlegen.", "Aktuellen Zustandsbericht (05) und Versicherung prüfen.", "Bewegung (03) und Ausgangsbeleg (01) erfassen."], approvalChain: "Registrar prüft Versicherung & Zustand -> Super-Admin erteilt Endfreigabe." },
+    { id: "wf-admin", title: "4. Systemverwaltung, Sprachen, Backups & Updates", roles: ["super_admin"], steps: ["Einstellungen & Terminologie konfigurieren.", "Benutzerrollen nach Minimalprinzip vergeben.", "Verschlüsselte Backups und signierte Updates in Systembetrieb steuern."], approvalChain: "Ausschließlich Super-Admin (mit Passwort-Bestätigung für sensible Änderungen)." },
+    {
+      id: "backup-restore",
+      title: "Verschlüsselte Sicherung, Prüfung und Wiederherstellung",
+      roles: ["super_admin"],
+      steps: [
+        "Vor größeren Änderungen einen lokal mit AES-256-GCM verschlüsselten Snapshot unter Systembetrieb (/system) erstellen.",
+        "Tägliche Off-Site-Replikation (S3/R2/B2/Wasabi) konfigurieren und Verbindung testen.",
+        "SHA-256-Prüfsumme und Datensatzzahlen regelmäßig vor einer Wiederherstellung auf einem isolierten System prüfen.",
+      ],
+      approvalChain: "Nur Super-Administrator (Passwort-Bestätigung für Off-Site-Ziele; automatischer Sicherheits-Snapshot vor jeder Wiederherstellung).",
+    },
+  ],
+  pages: [
+    { id: "page-overview", route: "/", code: "00", menuName: "Übersicht", roles: [...ALL_ROLES], summary: "Dashboard mit Sammlungskennzahlen, aktiven Leihgaben und Aktivitäten.", whatIsHere: ["KPI-Karten", "Aktivitätsverlauf"], formsAndElements: ["Schreibgeschützte Kennzahlen und Direktlinks"] },
+    { id: "page-intake", route: "/intake", code: "WF", menuName: "Aufnahme-Workflow", roles: ["super_admin", "registrar", "curator"], summary: "Geführter Assistent zur vollständigen Erstinventarisierung.", whatIsHere: ["Mehrstufiges Formular"], formsAndElements: ["Titel, Inventarnummer, Künstler, Technik, Maße, Erwerbung, Standort"] },
+    { id: "page-catalogue", route: "/catalogue", code: "02", menuName: "Katalog", roles: [...ALL_ROLES], summary: "Hauptregister aller Werke mit Suche, Filtern, Dossier und Medien.", whatIsHere: ["Werkliste", "Detaildossier", "Bilder & Dokumente"], formsAndElements: ["Suche, Filter, Werk-Formular, Medien-Upload"] },
+    { id: "page-locations", route: "/locations", code: "03", menuName: "Standorte", roles: [...ALL_ROLES], summary: "Depot-, Galerie- und Bewegungskontrolle nach institutionellen Registrierungsverfahren.", whatIsHere: ["Standortverzeichnis", "Bewegungsprotokoll"], formsAndElements: ["Standort anlegen, Bewegung buchen"] },
+    { id: "page-entry-exit", route: "/entry-exit", code: "01", menuName: "Eingang / Ausgang", roles: ["super_admin", "registrar", "curator", "viewer"], summary: "Rechtsverbindliche Ein- und Ausgangsbelege.", whatIsHere: ["Eingangs- & Ausgangsbelege"], formsAndElements: ["Belegformular (Richtung, Nummer, Partner, Werk, Datum)"] },
+    { id: "page-condition", route: "/condition", code: "05", menuName: "Zustand & Konservierung", roles: ["super_admin", "registrar", "conservator", "curator", "viewer"], summary: "Zustandsnoten, Behandlungsprotokolle und Präventionshinweise.", whatIsHere: ["Zustandsprotokoll", "Schweregrad-Badges"], formsAndElements: ["Zustandsbericht-Formular"] },
+    { id: "page-loans", route: "/loans", code: "07", menuName: "Leihgaben", roles: ["super_admin", "registrar", "curator", "viewer"], summary: "Verwaltung eingehender und ausgehender Leihgaben.", whatIsHere: ["Leihgabentabelle", "Fristwarnungen"], formsAndElements: ["Leihgaben-Formular (Richtung, Institution, Termine, Versicherungswert)"] },
+    { id: "page-valuations", route: "/valuations", code: "08", menuName: "Bewertungen", roles: ["super_admin", "registrar"], summary: "Vertrauliche Schätzungen und Versicherungswerte in Basiswährung.", whatIsHere: ["Bewertungsregister", "Gesamtwert"], formsAndElements: ["Bewertungsformular"], approvalsAndRules: "Nur Registrar und Super-Admin." },
+    { id: "page-audit", route: "/audit", code: "09", menuName: "Prüfprotokoll", roles: ["super_admin", "registrar"], summary: "Die dauerhafte Aufzeichnung, wer wann was getan hat.", whatIsHere: ["Ereignisse mit Person, Zeit und Zusammenfassung","Filter nach Text, Benutzer, Verfahren und Datum","CSV-Export"], formsAndElements: ["Suche, Filter für Benutzer, Verfahren und Datum; CSV-Export"], approvalsAndRules: "Nur für Registrar und Super-Admin. Einträge können nicht geändert oder gelöscht werden." },
+    { id: "page-governance", route: "/governance", code: "10", menuName: "Governance & Bestandsprüfung", roles: [...ALL_ROLES], summary: "Erwerbungsvorschläge, Standortinventuren, Dokumentationspläne sowie Schadens- und Verlustfälle.", whatIsHere: ["Erwerbungsvorschläge mit Genehmigung und Eigentumsnachweis","Standortinventuren, von einer zweiten Person bestätigt","Dokumentationspläne und Schadens- oder Verlustfälle"], formsAndElements: ["Formulare für Vorschlag, Inventur, Ziel und Vorfall"] , approvalsAndRules: "Vorschlag oder Inventur genehmigt eine andere Person als die, die sie erstellt hat." },
+    { id: "page-registers", route: "/registers", code: "11", menuName: "Nutzung, Pflege & Richtlinien", roles: [...ALL_ROLES], summary: "Sammlungsnutzung, Überprüfungen, Restaurierungen, Versicherungspolicen, Notfallpläne und Reproduktionen.", whatIsHere: ["Sechs Register als Reiter, jedes mit eigenen Schritten"], formsAndElements: ["Eintrag anlegen und mit den Schaltflächen in seiner Zeile weiterführen"] , approvalsAndRules: "Schaltflächen erscheinen nur für berechtigte Rollen. Versicherungen sehen nur Personen mit Zugriff auf Bewertungen." },
+    { id: "page-reports", route: "/reports", code: "12", menuName: "Berichte", roles: [...ALL_ROLES], summary: "Druckbare Berichte und CSV/JSON-Exporte.", whatIsHere: ["Sammlungs- & Leihberichte"], formsAndElements: ["Berichtsauswahl & Export"] },
+    { id: "page-migrations", route: "/migrations", code: "AD", menuName: "Datenmigration", roles: ["super_admin", "registrar"], summary: "Transaktionaler CSV/XLSX-Import mit Währungsprüfung und Rollback.", whatIsHere: ["Import-Assistent", "Historie"], formsAndElements: ["Datei-Upload, Auswahl von Register und Quelle, Spaltenzuordnung, Testlauf- und Import-Schaltflächen"] },
+    { id: "page-publishing", route: "/publishing", code: "AD", menuName: "Veröffentlichung & API", roles: ["super_admin"], adminOnly: true, summary: "Prüfen Sie, welche Objekte in der öffentlichen API erscheinen. API-Schlüssel liegen im Bereich API-Zugriff und erfordern einen Super-Admin.", whatIsHere: ["Veröffentlichungsprüfung mit Nachweisen","Widerrufbare API-Schlüssel mit begrenztem Umfang"], formsAndElements: ["Prüfschaltflächen, Rechteauswahl und Bereich API-Zugriff"], approvalsAndRules: "Registrar oder Super-Admin prüfen die Veröffentlichung. Schlüssel verwaltet nur der Super-Admin." },
+    { id: "page-users", route: "/users", code: "AD", menuName: "Benutzer & Rollen", roles: ["super_admin"], adminOnly: true, summary: "Konten erstellen, Rollen zuweisen und Konten sperren.", whatIsHere: ["Benutzerliste"], formsAndElements: ["Benutzerformular & Rollenauswahl"], approvalsAndRules: "Nur Super-Admin." },
+    { id: "page-settings", route: "/settings", code: "AD", menuName: "Einstellungen & Sprachen", roles: ["super_admin"], adminOnly: true, summary: "Organisation, Region, Währung, Sprache und Terminologie-Editor inkl. eigener Sprachen.", whatIsHere: ["Regionale Einstellungen", "Übersetzungs-Editor", "JSON-Sprachimport"], formsAndElements: ["Einstellungsformular, Wörterbuch-Tabelle, Sprache hinzufügen"], approvalsAndRules: "Nur Super-Admin." },
+    { id: "page-system", route: "/system", code: "AD", menuName: "Backups & Updates", roles: ["super_admin"], adminOnly: true, summary: "Verschlüsselte Backups, Offsite-Sync und signierte Software-Updates.", whatIsHere: ["Backup-Status", "Snapshots", "Updates"], formsAndElements: ["Snapshot erstellen, prüfen, wiederherstellen, Update anwenden"], approvalsAndRules: "Nur Super-Admin." },
+  ],
+  howTos: [
+    {
+      id: "ht-backups",
+      title: "Einrichtung von Backups und einer externen Kopie",
+      roles: ["super_admin"],
+      adminOnly: true,
+      steps: [
+        "Öffnen Sie Backups & Updates und erstellen Sie einen Wiederherstellungsschlüssel. Bewahren Sie den heruntergeladenen Schlüssel außerhalb dieses Servers auf: Ohne ihn kann ein verschlüsseltes Backup nicht geöffnet werden.",
+        "Schalten Sie das tägliche Backup ein, wählen Sie die Uhrzeit und die Anzahl der Tage, für die lokale Kopien aufbewahrt werden, und speichern Sie anschließend.",
+        "Erstellen Sie in der Konsole Ihres Speicheranbieters einen privaten Bucket, schalten Sie die Versionierung ein und fügen Sie eine Lebenszyklusregel für einen Ordner hinzu, die aktuelle und frühere Versionen nach der Anzahl der Tage löscht, für die Sie diese aufbewahren möchten.",
+        "Erstellen Sie einen Zugriffsschlüssel, der diesen Bucket lesen und schreiben sowie dessen Versionierungs- und Lebenszyklusregeln lesen kann. Er benötigt keine Berechtigung zum Löschen.",
+        "Geben Sie den Anbieter, den Bucket, die Region, den Ordner und die Anzahl der Tage ein, schalten Sie die externe Kopie ein, speichern Sie und speichern Sie anschließend die Zugriffsschlüssel.",
+        "Führen Sie Schreiben und Lesen für eine Testdatei aus. Wiederholen Sie dies nach dem Ändern des Ziels oder der Schlüssel. Überprüfen Sie von Zeit zu Zeit eine Backup-Datei und üben Sie eine Wiederherstellung auf einer separaten Installation.",
+      ],
+    },
+    {
+      id: "ht-email",
+      title: "Einrichtung von E-Mail",
+      roles: ["super_admin"],
+      adminOnly: true,
+      steps: [
+        "Öffnen Sie die Anwendung unter der Adresse, die von den Benutzern verwendet wird, und öffnen Sie dann die E-Mail-Seite.",
+        "Geben Sie den Mailserver, Port, Verschlüsselung, Benutzernamen, Passwort und Absenderadresse ein. Verwenden Sie Diese Einstellungen testen, bevor Sie speichern.",
+        "Speichern. Die Servereinstellungen und die in Links verwendete Adresse werden zusammen oder gar nicht gespeichert.",
+        "Schalten Sie E-Mail aus, um das Senden anzuhalten, während die Einstellungen beibehalten werden. Entfernen löscht diese.",
+      ],
+    },
+    {
+      id: "ht-arrivals",
+      title: "Durchführung eines Zugangs und Zählung eines Standorts",
+      roles: ["super_admin","registrar"],
+      steps: [
+        "Erfassen Sie einen Zugang. Während dieser geöffnet ist, zählen der Zustandsbericht und die Bewegung, die Sie für jedes Objekt erfassen, für diesen Zugang.",
+        "Schließen Sie den offenen Zugang ab, bevor Sie einen weiteren für dasselbe Objekt ausstellen.",
+        "Markieren Sie bei einer physischen Zählung jedes Objekt als gesehen oder fehlend. Nicht markierte Objekte gelten als nicht überprüft, niemals als fehlend, und erfordern einen Grund für eine Teilzählung.",
+        "Eine zweite Person verifiziert die Zählung.",
+      ],
+    },
+    { id: "ht-add-artwork", title: "Neues Werk vollständig erfassen", roles: ["super_admin", "registrar", "curator"], steps: ["Aufnahme-Workflow (WF) öffnen.", "Inventarnummer, Titel, Künstler, Technik und Maße eintragen.", "Erwerbungsart und Startstandort wählen und speichern.", "Im Katalog (02) Bilder und Dokumente hochladen."] },
+    { id: "ht-custom-lang", title: "Eigene Sprache per JSON-Vorlage hinzufügen", roles: ["super_admin"], adminOnly: true, steps: ["Einstellungen -> Editor für Sprache & Terminologie öffnen.", "JSON-Vorlage herunterladen und Werte in 'strings' übersetzen.", "Auf Sprache hinzufügen klicken, Datei hochladen und importieren.", "Die neue Sprache unter Einstellungen -> Sprache auswählen."] },
+    {
+      id: "record-movement",
+      title: "Sicheren Standortwechsel zwischen Depot und Galerie erfassen",
+      roles: ["super_admin", "registrar"],
+      steps: [
+        "Bewegungen (/movements) öffnen und Objekt sowie Zielstandort auswählen.",
+        "Grund, verantwortliche Person und Datum eintragen.",
+        "Speichern: Der aktuelle Standort und das Audit-Protokoll werden atomar aktualisiert.",
+      ],
+    },
+    {
+      id: "import-spreadsheet",
+      title: "Sammlungsdaten sicher aus Excel oder CSV importieren",
+      roles: ["super_admin", "registrar"],
+      steps: [
+        "Migrationen (/migrations) öffnen und die offizielle Vorlage herunterladen.",
+        "Datei hochladen, Spalten zuordnen und explizite Währungsangaben in Finanzspalten prüfen.",
+        "Trockenlauf-Prüfung ausführen, Fehler beheben und Batch bestätigen.",
+      ],
+    },
+    {
+      id: "custom-language",
+      title: "Eigene institutionelle Sprache per JSON-Vorlage hinzufügen",
+      roles: ["super_admin"],
+      adminOnly: true,
+      steps: [
+        "Einstellungen (/settings) -> Sprach- & Terminologie-Editor öffnen und Vorlage JSON laden.",
+        "Code, Name, Richtung (ltr/rtl) anpassen und strings, enums, errors sowie guidebook übersetzen.",
+        "Sprache hinzufügen wählen, JSON importieren und die Sprache in den Einstellungen aktivieren.",
+      ],
+    },
+  
+    {"id":"ht-backup","title":"Backups einrichten und prüfen","roles":["super_admin"],"adminOnly":true,"steps":["Backups & Updates öffnen und Backups wählen.","Eine Backup-Passphrase festlegen und sicher und getrennt aufbewahren. Ohne sie lässt sich ein Backup nicht öffnen.","Zeitplan und bei Bedarf eine externe Kopie einstellen, dann ein Backup erstellen.","Backup prüfen. Die Prüfung kontrolliert die Unversehrtheit und ersetzt keine Wiederherstellungsprobe."]},
+    {"id":"ht-restore","title":"Aus einem Backup wiederherstellen","roles":["super_admin"],"adminOnly":true,"steps":["Backups & Updates öffnen und Wiederherstellen wählen.","Backup wählen oder hochladen und dessen Passphrase eingeben.","Lesen, was ersetzt wird. Eine Wiederherstellung ersetzt die aktuellen Datensätze.","Wie verlangt bestätigen und danach neu anmelden."]},
+    {"id":"ht-roles","title":"Person hinzufügen und Rolle wählen","roles":["super_admin"],"adminOnly":true,"steps":["Benutzer & Zugriff öffnen.","Name und E-Mail eingeben und eine Rolle wählen. Die Rollenliste erklärt die Rechte.","Das Einmalpasswort übergeben. Es muss bei der ersten Anmeldung geändert werden.","Zum Ändern einer Rolle oder Sperren eines Kontos die Schaltflächen der Zeile nutzen und bestätigen."]},
+  ],
+};

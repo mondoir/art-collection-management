@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Install Mondoir Collection Manager
+Comment=Install or start Mondoir Collection Manager on this computer
+Exec=bash -c 'exec bash "$(dirname "$1")/Install-Mac.command"' _ %k
+Terminal=true
+Categories=Office;

@@ -1,0 +1,13 @@
+[Unit]
+Description=Mondoir host release verifier (operator initiated only)
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/mondoir-v7 stage
+Restart=no
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/mondoir-v7/private /var/lib/mondoir-v7/status
+ProtectHome=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+UMask=0022

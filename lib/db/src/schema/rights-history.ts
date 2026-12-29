@@ -1,0 +1,36 @@
+import { boolean, date, index, integer, pgTable, serial, text, timestamp, uuid } from "drizzle-orm/pg-core";
+// Append-only, written by triggers. The current decision is publication_clearance.
+export const rightsHistoryTable = pgTable(
+  "rights_history",
+  {
+    id: serial("id").primaryKey(),
+    eventKey: uuid("event_key").defaultRandom().notNull().unique(),
+    sourceInstallation: uuid("source_installation"),
+    sourceId: integer("source_id"),
+    identityConflict: boolean("identity_conflict").default(false).notNull(),
+    registerId: uuid("register_id").notNull(),
+    artworkId: integer("artwork_id").notNull(),
+    objectNumber: text("object_number").notNull(),
+    title: text("title").notNull(),
+    decision: text("decision").notNull(),
+    channel: text("channel").notNull(),
+    purpose: text("purpose").notNull(),
+    reviewerId: integer("reviewer_id").notNull(),
+    reviewer: text("reviewer").notNull(),
+    holder: text("holder").notNull(),
+    evidence: text("evidence").notNull(),
+    begins: date("begins").notNull(),
+    expires: date("expires").notNull(),
+    mediaId: integer("media_id"),
+    mediaChecksum: text("media_checksum"),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    // Who caused this event. The reviewer above is who examined the permission.
+    actorKind: text("actor_kind").default("unknown").notNull(),
+    actorId: integer("actor_id"),
+    actor: text("actor"),
+    reason: text("reason"),
+    actorEvidence: uuid("actor_evidence"),
+  },
+  (t) => [index("rights_history_work").on(t.registerId, t.createdAt)],
+);

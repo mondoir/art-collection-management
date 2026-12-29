@@ -70,6 +70,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/binaries"; cp mondoir-v7-* "$RUNNER_TEMP/binaries/"
           bash scripts/scan-images.sh "$RUNNER_TEMP/scans" "dir:$RUNNER_TEMP/binaries"
       - name: Sign, verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           node scripts/sign-release.mjs

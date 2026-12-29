@@ -1,0 +1,15 @@
+# Optional operator-only staging. Never expose private state to the app.
+services:
+  collection-manager:
+    volumes:
+      - type: bind
+        source: ${MONDOIR_V7_ROOT:-/var/lib/mondoir-v7}/status
+        target: /app/updater-status-v7
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MONDOIR_V7_ROOT:-/var/lib/mondoir-v7}/inbox
+        target: /app/updater-inbox-v7
+        bind:
+          create_host_path: false

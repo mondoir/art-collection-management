@@ -1,0 +1,94 @@
+name: Signed GitHub release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag on the verified main commit
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency: signed-release
+jobs:
+  publish:
+    if: github.repository == 'mondoir/art-collection-management' && github.repository_id == '1514740170' && github.ref == 'refs/heads/main' && github.ref_protected
+    runs-on: ubuntu-24.04
+    environment: release
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+      # Proves to the signing service that this approved workflow is asking.
+      id-token: write
+    env:
+      TAG: ${{ inputs.tag }}
+      COMMIT: ${{ github.sha }}
+      RELEASE_PUBLIC_KEY: ${{ vars.RELEASE_PUBLIC_KEY }}
+      RELEASE_SIGNER_URL: https://release-signer.mondoir.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - name: Require protected main, exact tag, matching version and successful push CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ $TAG =~ ^v(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2}$ ]]
+          [[ $RELEASE_PUBLIC_KEY =~ ^[0-9a-f]{64}$ ]]
+          test "v$(cat VERSION)" = "$TAG"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$COMMIT"
+          # Never a published version again. A failed run leaves a draft: delete it first.
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "::error::A release or draft for $TAG exists."; exit 1; fi
+          # Never an older or repeated version.
+          test "$(git tag --list 'v[0-9]*' | sort -V | tail -1)" = "$TAG"
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$COMMIT"
+          test "$(gh run list -w ci.yml --event push --branch main --commit "$COMMIT" -L 1 --json conclusion --jq '.[0].conclusion')" = success
+          git archive --prefix="collection-manager-${TAG#v}/" "$COMMIT" | gzip -n -9 > "$TAG-release.tar.gz"
+          gh api "repos/$GITHUB_REPOSITORY/tarball/refs/tags/$TAG" > "$TAG.tar.gz"
+          mkdir -p "$RUNNER_TEMP/a" "$RUNNER_TEMP/b"
+          tar xf "$TAG-release.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/a"
+          tar xf "$TAG.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/b"
+          diff -rq "$RUNNER_TEMP/a" "$RUNNER_TEMP/b"
+      - name: Compile host helpers with embedded verifier and inventory the clean release tree
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$RUNNER_TEMP/a:/source:ro" aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 fs --format cyclonedx /source > sbom.cdx.json
+          for system in linux darwin; do for arch in amd64 arm64; do
+            (cd host-updater; CGO_ENABLED=0 GOOS=$system GOARCH=$arch go build -trimpath -ldflags "-X main.anchor=$RELEASE_PUBLIC_KEY" -o "../mondoir-v7-$system-$arch" .)
+          done; done
+      - name: Audit and scan the host executables before signing
+        run: |
+          set -euo pipefail
+          (cd host-updater && go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...)
+          mkdir -p "$RUNNER_TEMP/binaries"; cp mondoir-v7-* "$RUNNER_TEMP/binaries/"
+          bash scripts/scan-images.sh "$RUNNER_TEMP/scans" "dir:$RUNNER_TEMP/binaries"
+      - name: Sign, verify and publish
+        run: |
+          set -euo pipefail
+          node scripts/sign-release.mjs
+          node scripts/request-signature.mjs
+          files=("$TAG.tar.gz" "$TAG-release.tar.gz" release.json release.sig SHA256SUMS SHA256SUMS.sig sbom.cdx.json mondoir-v7-{linux,darwin}-{amd64,arm64})
+          # The signatures, the checksum list, the commit and the expiry, against the pinned public key.
+          fingerprint=$(node -e 'console.log(require("crypto").createHash("sha256").update(Buffer.from(process.argv[1],"hex")).digest("hex"))' "$RELEASE_PUBLIC_KEY")
+          node scripts/verify-bootstrap.mjs "$RELEASE_PUBLIC_KEY" "$fingerprint" "$COMMIT" "${TAG#v}"
+          gh release create "$TAG" --draft --verify-tag --generate-notes "${files[@]}"
+          # What the draft holds is what was verified.
+          draft="$RUNNER_TEMP/downloaded"
+          gh release download "$TAG" --dir "$draft"
+          test "$(find "$draft" -mindepth 1 -printf . | wc -c)" -eq "${#files[@]}"
+          for f in "${files[@]}"; do cmp "$f" "$draft/$f"; done
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$COMMIT"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$COMMIT"
+          gh release edit "$TAG" --draft=false
+          # The owner verifies repository settings before approval. This checks the result only.
+          if ! test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq .immutable)" = true; then
+            echo '::error::Already published. Immutability unconfirmed. Stop distribution and notify the owner.'
+            exit 1
+          fi

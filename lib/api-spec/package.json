@@ -1,0 +1,11 @@
+{
+  "name": "@workspace/api-spec",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "codegen": "orval --config ./orval.config.ts && pnpm -w exec prettier --write lib/api-client-react/src/quarantine lib/api-zod/src/quarantine lib/api-client-react/src/register lib/api-zod/src/register lib/api-client-react/src/custody lib/api-zod/src/custody lib/api-client-react/src/receipts lib/api-zod/src/receipts lib/api-client-react/src/currency lib/api-zod/src/currency lib/api-client-react/src/clearance lib/api-zod/src/clearance && pnpm -w run typecheck:libs"
+  },
+  "devDependencies": {
+    "orval": "^8.55.0"
+  }
+}

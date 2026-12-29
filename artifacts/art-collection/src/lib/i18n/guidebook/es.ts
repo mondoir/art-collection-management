@@ -1,0 +1,135 @@
+import type { GuidebookContent } from "./types";
+
+const ALL_ROLES = ["super_admin", "registrar", "curator", "conservator", "viewer"] as const;
+
+export const esGuidebook: GuidebookContent = {
+  permissionLabels: {
+    canMutateCatalogue: "Crear y editar fichas del catálogo",
+    canLogCondition: "Registrar informes de estado y conservación",
+    canManageLoans: "Gestionar préstamos, movimientos y entradas/salidas",
+    canViewValuations: "Consultar y gestionar tasaciones y seguros",
+    canViewAuditLogs: "Inspeccionar el registro de auditoría",
+    canManageUsers: "Gestionar cuentas y roles del personal",
+    canManageSettings: "Editar configuración, idiomas y copias de seguridad",
+    canManageApiKeys: "Emitir y revocar claves API públicas",
+  },
+  roles: [
+    { role: "super_admin", summary: "Control institucional total sobre cuentas, configuración regional, moneda base, copias cifradas, actualizaciones y procedimientos institucionales de registro.", responsibilities: ["Configurar región, moneda, idioma y terminología personalizada.", "Crear, editar y asignar roles en Usuarios y roles.", "Ejecutar copias AES-256-GCM, sincronización S3/R2 y actualizaciones firmadas."] },
+    { role: "registrar", summary: "Responsable operativo principal del inventario, movimientos legales, préstamos, tasaciones, migraciones y gobernanza de procedimientos de registro.", responsibilities: ["Gestionar altas, actas de entrada/salida, ubicaciones y préstamos.", "Gestionar tasaciones, seguros, auditorías e importaciones CSV/XLSX.", "No tiene acceso a configuración del sistema, usuarios ni copias del servidor."] },
+    { role: "curator", summary: "Especialista académico y de exposiciones a cargo de catalogación, procedencia, artistas y exposiciones.", responsibilities: ["Crear y editar fichas de obras, biografías y procedencia.", "No puede modificar tasaciones financieras, préstamos ni configuración del sistema."] },
+    { role: "conservator", summary: "Restaurador responsable de diagnósticos de estado, tratamientos y conservación preventiva.", responsibilities: ["Registrar controles de estado y tratamientos.", "No puede modificar tasaciones, préstamos ni configuración del sistema."] },
+    { role: "viewer", summary: "Cuenta de solo lectura para dirección, auditores o asesores.", responsibilities: ["Consultar resumen, catálogo, ubicaciones e informes permitidos.", "Sin edición ni acceso a tasaciones confidenciales o configuración."] },
+  ],
+  workflows: [
+    { id: "wf-intake", title: "1. Entrada de obra, adquisición y registro", roles: ["super_admin", "registrar", "curator"], steps: ["Registra la llegada en Entrada / Salida (01).", "Completa el Flujo de ingreso (WF) con número de inventario y procedencia.", "Asigna una ubicación inicial en Ubicaciones (03)."], approvalChain: "Curador/Registrador prepara -> Registrador verifica título y número -> Super Admin aprueba adquisiciones mayores." },
+    { id: "wf-condition", title: "2. Control de estado y conservación", roles: ["super_admin", "registrar", "conservator"], steps: ["Abre Estado y conservación (05) y selecciona la obra.", "Registra grado de conservación, notas y tratamiento."], approvalChain: "Restaurador documenta -> Registrador valida aptitud para traslado o préstamo." },
+    { id: "wf-loans", title: "3. Préstamos y movimientos", roles: ["super_admin", "registrar"], steps: ["Crea el préstamo en Préstamos (07).", "Verifica control de estado reciente (05) y póliza de seguro.", "Registra el movimiento (03) y el acta de salida (01)."], approvalChain: "Registrador verifica seguro y estado -> Super Admin otorga aprobación final." },
+    { id: "wf-admin", title: "4. Configuración, idiomas, copias y actualizaciones", roles: ["super_admin"], steps: ["Configura idioma, moneda y terminología en Configuración.", "Gestiona roles en Usuarios y roles.", "Administra copias cifradas y actualizaciones firmadas en Operaciones del sistema."], approvalChain: "Exclusivamente Super Admin (con confirmación de contraseña para políticas sensibles)." },
+    {
+      id: "backup-restore",
+      title: "Copia cifrada, verificación y restauración",
+      roles: ["super_admin"],
+      steps: [
+        "Crear una instantánea local cifrada AES-256-GCM en Operaciones del Sistema (/system) antes de cambios mayores.",
+        "Configurar la replicación diaria externa (S3/R2/B2/Wasabi) y probar la conexión.",
+        "Verificar periódicamente la suma SHA-256 y los recuentos en un entorno aislado antes de restaurar.",
+      ],
+      approvalChain: "Solo Super Administrador (reautenticación para destinos externos; instantánea de seguridad automática antes de restaurar).",
+    },
+  ],
+  pages: [
+    { id: "page-overview", route: "/", code: "00", menuName: "Resumen", roles: [...ALL_ROLES], summary: "Panel ejecutivo con indicadores de la colección, préstamos activos y actividad reciente.", whatIsHere: ["Indicadores clave", "Actividad reciente"], formsAndElements: ["Métricas de solo lectura y enlaces directos"] },
+    { id: "page-intake", route: "/intake", code: "WF", menuName: "Flujo de ingreso", roles: ["super_admin", "registrar", "curator"], summary: "Asistente guiado para dar de alta nuevas obras en un solo paso.", whatIsHere: ["Formulario guiado"], formsAndElements: ["Título, inventario, artista, técnica, dimensiones, adquisición, ubicación"] },
+    { id: "page-catalogue", route: "/catalogue", code: "02", menuName: "Catálogo", roles: [...ALL_ROLES], summary: "Registro maestro de obras con búsqueda, filtros, ficha completa y medios.", whatIsHere: ["Tabla buscable", "Ficha de obra", "Imágenes y documentos"], formsAndElements: ["Búsqueda, filtros, formulario de obra, subida de archivos"] },
+    { id: "page-locations", route: "/locations", code: "03", menuName: "Ubicaciones", roles: [...ALL_ROLES], summary: "Control de almacenes, salas y movimientos físicos institucionales.", whatIsHere: ["Lista de ubicaciones", "Registro de movimientos"], formsAndElements: ["Añadir ubicación, registrar movimiento"] },
+    { id: "page-entry-exit", route: "/entry-exit", code: "01", menuName: "Entrada / Salida", roles: ["super_admin", "registrar", "curator", "viewer"], summary: "Actas legales de recepción y salida de obras.", whatIsHere: ["Recibos de entrada y salida"], formsAndElements: ["Formulario de entrada/salida"] },
+    { id: "page-condition", route: "/condition", code: "05", menuName: "Estado y conservación", roles: ["super_admin", "registrar", "conservator", "curator", "viewer"], summary: "Calificación física e historial de restauraciones.", whatIsHere: ["Registro de estado"], formsAndElements: ["Formulario de control de estado"] },
+    { id: "page-loans", route: "/loans", code: "07", menuName: "Préstamos", roles: ["super_admin", "registrar", "curator", "viewer"], summary: "Gestión de préstamos entrantes y salientes con plazos.", whatIsHere: ["Tabla de préstamos"], formsAndElements: ["Formulario de préstamo"] },
+    { id: "page-valuations", route: "/valuations", code: "08", menuName: "Tasaciones", roles: ["super_admin", "registrar"], summary: "Historial confidencial de tasaciones y valores asegurados.", whatIsHere: ["Registro de tasaciones"], formsAndElements: ["Formulario de tasación"], approvalsAndRules: "Solo Registrador y Super Admin." },
+    { id: "page-audit", route: "/audit", code: "09", menuName: "Registro de auditoría", roles: ["super_admin", "registrar"], summary: "El registro permanente de quién hizo qué y cuándo.", whatIsHere: ["Sucesos con autor, hora y resumen","Filtros por texto, usuario, procedimiento y fecha","Exportación CSV"], formsAndElements: ["Búsqueda, filtros de usuario, procedimiento y fecha; exportar CSV"], approvalsAndRules: "Restringido a registrador y superadministrador. Las entradas no se pueden editar ni borrar." },
+    { id: "page-governance", route: "/governance", code: "10", menuName: "Gobernanza y auditorías", roles: [...ALL_ROLES], summary: "Propuestas de adquisición, recuentos de ubicaciones, planes de documentación e incidentes de daño o pérdida.", whatIsHere: ["Propuestas de adquisición con aprobación y título de propiedad","Recuentos verificados por una segunda persona","Planes de documentación e incidentes"], formsAndElements: ["Formularios de propuesta, recuento, objetivo e incidente"] , approvalsAndRules: "Una propuesta o recuento lo aprueba una persona distinta de quien lo hizo." },
+    { id: "page-registers", route: "/registers", code: "11", menuName: "Usos, cuidado y políticas", roles: [...ALL_ROLES], summary: "Uso de las colecciones, revisiones, tratamientos de conservación, pólizas de seguro, planes de emergencia y reproducciones.", whatIsHere: ["Seis registros en pestañas, cada uno con sus pasos"], formsAndElements: ["Añada un registro y avance sus pasos con los botones de la fila"] , approvalsAndRules: "Los botones solo aparecen para los roles autorizados. El seguro solo lo ve quien puede ver las valoraciones." },
+    { id: "page-reports", route: "/reports", code: "12", menuName: "Informes", roles: [...ALL_ROLES], summary: "Informes imprimibles y exportación CSV/JSON.", whatIsHere: ["Resúmenes y exportación"], formsAndElements: ["Selector de informe y exportación"] },
+    { id: "page-migrations", route: "/migrations", code: "AD", menuName: "Migración de datos", roles: ["super_admin", "registrar"], summary: "Importación CSV/XLSX con validación de moneda, prueba y reversión.", whatIsHere: ["Asistente de importación", "Historial"], formsAndElements: ["Carga del archivo, elección de registro y origen, asignación de columnas, botones de ensayo e importación"] },
+    { id: "page-publishing", route: "/publishing", code: "AD", menuName: "Publicación y API", roles: ["super_admin"], adminOnly: true, summary: "Revise qué objetos aparecen en la API pública. Las claves están en el apartado de acceso API y requieren un superadministrador.", whatIsHere: ["Revisión de publicación con justificantes","Claves API de alcance limitado y revocables"], formsAndElements: ["Botones de revisión, selector de derechos y apartado de acceso API"], approvalsAndRules: "La publicación la revisa el registrador o el superadministrador. Solo el superadministrador gestiona las claves." },
+    { id: "page-users", route: "/users", code: "AD", menuName: "Usuarios y roles", roles: ["super_admin"], adminOnly: true, summary: "Creación de cuentas, asignación de roles y desactivación.", whatIsHere: ["Lista de personal"], formsAndElements: ["Formulario de usuario"], approvalsAndRules: "Solo Super Admin." },
+    { id: "page-settings", route: "/settings", code: "AD", menuName: "Configuración e idiomas", roles: ["super_admin"], adminOnly: true, summary: "Organización, región, moneda, idioma y editor de terminología/idiomas personalizados.", whatIsHere: ["Configuración regional", "Editor de traducciones", "Importar idioma JSON"], formsAndElements: ["Ajustes, tabla de términos, añadir idioma"], approvalsAndRules: "Solo Super Admin." },
+    { id: "page-system", route: "/system", code: "AD", menuName: "Copias y actualizaciones", roles: ["super_admin"], adminOnly: true, summary: "Copias cifradas, sincronización S3/R2 y actualizaciones firmadas.", whatIsHere: ["Estado de copias", "Instantáneas", "Actualizaciones"], formsAndElements: ["Crear, verificar, restaurar copia, aplicar actualización"], approvalsAndRules: "Solo Super Admin." },
+  ],
+  howTos: [
+    {
+      id: "ht-backups",
+      title: "Cómo configurar copias de seguridad y una copia externa",
+      roles: ["super_admin"],
+      adminOnly: true,
+      steps: [
+        "Abra Copias de seguridad y actualizaciones y cree una clave de recuperación. Guarde la clave descargada lejos de este servidor: sin ella, no se puede abrir una copia de seguridad cifrada.",
+        "Active la copia de seguridad diaria, elija la hora y el número de días que se conservarán las copias locales, luego guarde.",
+        "En la consola de su proveedor de almacenamiento, cree un bucket privado, active el control de versiones y añada una regla de ciclo de vida para una carpeta que elimine las versiones actuales y anteriores después del número de días que desee conservarlas.",
+        "Cree una clave de acceso que pueda leer y escribir en ese bucket y leer sus reglas de ciclo de vida y control de versiones. No necesita permiso para eliminar.",
+        "Introduzca el proveedor, el bucket, la región, la carpeta y el número de días, active la copia externa, guarde y luego guarde las claves de acceso.",
+        "Ejecute Escribir y leer para probar un archivo. Repítalo después de cambiar el destino o las claves. De vez en cuando, verifique un archivo de copia de seguridad y practique una restauración en una instalación separada.",
+      ],
+    },
+    {
+      id: "ht-email",
+      title: "Cómo configurar el correo electrónico",
+      roles: ["super_admin"],
+      adminOnly: true,
+      steps: [
+        "Abra la aplicación en la dirección que utilizarán las personas, luego abra la página de correo electrónico.",
+        "Introduzca el servidor de correo, el puerto, el cifrado, el nombre de usuario, la contraseña y la dirección del remitente. Utilice Probar esta configuración antes de guardar.",
+        "Guarde. La configuración del servidor y la dirección utilizada en los enlaces se guardan juntas o no se guardan en absoluto.",
+        "Desactive el correo electrónico para pausar el envío mientras mantiene la configuración. Eliminar los borra.",
+      ],
+    },
+    {
+      id: "ht-arrivals",
+      title: "Cómo completar una llegada y realizar un recuento de ubicación",
+      roles: ["super_admin","registrar"],
+      steps: [
+        "Registre un recibo de entrada. Mientras esté abierto, el informe de estado y el movimiento que registre para cada objeto cuentan para ese recibo.",
+        "Complete el recibo abierto antes de emitir otro para el mismo objeto.",
+        "Para un recuento físico, marque cada objeto como visto o desaparecido. Los objetos no marcados no se revisan, nunca faltan y requieren un motivo para un recuento parcial.",
+        "Una segunda persona verifica el recuento.",
+      ],
+    },
+    { id: "ht-add-artwork", title: "Registrar una nueva obra de principio a fin", roles: ["super_admin", "registrar", "curator"], steps: ["Abre Flujo de ingreso (WF).", "Introduce número de inventario, título, artista, técnica y dimensiones.", "Elige forma de adquisición y ubicación inicial y guarda.", "Sube imágenes y documentos en Catálogo (02)."] },
+    { id: "ht-custom-lang", title: "Añadir un idioma personalizado con plantilla JSON", roles: ["super_admin"], adminOnly: true, steps: ["Abre Configuración -> Editor de idioma y terminología.", "Descarga la Plantilla JSON y traduce los valores dentro de 'strings'.", "Haz clic en Añadir idioma, sube el archivo e impórtalo.", "Selecciona el nuevo idioma en Configuración -> Idioma de la interfaz."] },
+    {
+      id: "record-movement",
+      title: "Registrar un movimiento seguro entre almacén y galería",
+      roles: ["super_admin", "registrar"],
+      steps: [
+        "Abrir Movimientos (/movements) y seleccionar la obra y la ubicación de destino.",
+        "Indicar motivo, responsable y fecha del traslado.",
+        "Guardar: la ubicación actual y el registro de auditoría se actualizan automáticamente.",
+      ],
+    },
+    {
+      id: "import-spreadsheet",
+      title: "Importar datos de colección desde Excel o CSV con seguridad",
+      roles: ["super_admin", "registrar"],
+      steps: [
+        "Abrir Migraciones (/migrations) y descargar la plantilla oficial.",
+        "Subir el archivo, asignar columnas y verificar la divisa explícita en columnas financieras.",
+        "Ejecutar la validación previa, resolver errores y confirmar el lote.",
+      ],
+    },
+    {
+      id: "custom-language",
+      title: "Añadir un idioma institucional personalizado mediante JSON",
+      roles: ["super_admin"],
+      adminOnly: true,
+      steps: [
+        "Abrir Configuración (/settings) -> Editor de idioma y pulsar Plantilla JSON.",
+        "Definir código, nombre, dirección (ltr/rtl) y traducir strings, enums, errors y guidebook.",
+        "Pulsar Añadir idioma, importar el JSON y seleccionar el nuevo idioma en Configuración.",
+      ],
+    },
+  
+    {"id":"ht-backup","title":"Configurar y comprobar las copias de seguridad","roles":["super_admin"],"adminOnly":true,"steps":["Abra Copias y actualizaciones y elija Copias de seguridad.","Defina una frase de paso y guárdela en un lugar seguro y separado. Sin ella la copia no se puede abrir.","Configure la programación y, si quiere, una copia externa, y cree una copia.","Verifique la copia. La verificación comprueba la integridad y no es un ensayo de restauración."]},
+    {"id":"ht-restore","title":"Restaurar desde una copia","roles":["super_admin"],"adminOnly":true,"steps":["Abra Copias y actualizaciones y elija Restaurar.","Elija o suba una copia e introduzca su frase de paso.","Lea lo que se va a sustituir. Restaurar sustituye los registros actuales.","Confirme como se le pida y vuelva a iniciar sesión al terminar."]},
+    {"id":"ht-roles","title":"Añadir una persona y elegir su rol","roles":["super_admin"],"adminOnly":true,"steps":["Abra Usuarios y acceso.","Introduzca nombre y correo y elija un rol. La lista de roles explica los permisos.","Entregue la contraseña de un solo uso. Debe cambiarla al iniciar sesión por primera vez.","Para cambiar un rol o suspender una cuenta use los botones de su fila y confirme."]},
+  ],
+};

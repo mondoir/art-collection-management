@@ -1,0 +1,3 @@
+# Every checkout must have the committed bytes. A Windows checkout that changes line
+# endings would break the shell scripts inside the container image.
+* -text

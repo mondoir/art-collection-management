@@ -1,0 +1,60 @@
+services:
+  postgres:
+    build:
+      context: .
+      dockerfile: deploy/Postgres.Dockerfile
+    image: mondoir-postgres:16-local
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mondoir
+      POSTGRES_DB: mondoir_cm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run ./scripts/init-self-hosted.sh to generate .env first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mondoir -d mondoir_cm"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  collection-manager:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    image: mondoir-collection-manager:self-hosted
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "8080"
+      DATABASE_URL: postgres://mondoir:${POSTGRES_PASSWORD:?Run ./scripts/init-self-hosted.sh to generate .env first}@postgres:5432/mondoir_cm
+      SESSION_SECRET: ${SESSION_SECRET:?Run ./scripts/init-self-hosted.sh to generate .env first}
+      DATA_DIR: /app/data
+      MONDOIR_CM_DATA_DIR: /app/data
+      DEFAULT_CURRENCY: ${DEFAULT_CURRENCY:-}
+      DEFAULT_LANGUAGE: ${DEFAULT_LANGUAGE:-en}
+    ports:
+      - "127.0.0.1:${MONDOIR_CM_PORT:-8080}:8080"
+    volumes:
+      - app_data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/healthz | grep -q '\"status\":\"ok\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  pgdata:
+  app_data:

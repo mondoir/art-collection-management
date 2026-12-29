@@ -1,0 +1,46 @@
+openapi: 3.1.0
+info: {title: Register, version: 1.0.0}
+servers: [{url: /api}]
+paths:
+  /system/permanent-register:
+    get:
+      operationId: listPermanentRegister
+      parameters:
+        - name: before
+          in: query
+          schema: {type: string, pattern: '^[1-9][0-9]{0,8}$'}
+        - name: number
+          in: query
+          schema: {type: string, minLength: 1, maxLength: 200}
+        - name: conflicts
+          in: query
+          schema: {type: string, enum: ['true']}
+      responses:
+        '200':
+          description: Up to twenty permanent register entries in reverse insertion order
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/RegisterEntry'}
+components:
+  schemas:
+    RegisterEntry:
+      type: object
+      required: [id, registerId, revision, title, artistMaker, objectNumber, accessionNumber, previousNumber, otherNumbers, legalStatus, deaccessioned, annotation, event, createdAt, state]
+      properties:
+        id: {type: integer}
+        registerId: {type: string, format: uuid}
+        revision: {type: integer}
+        title: {type: string}
+        artistMaker: {type: string}
+        objectNumber: {type: string}
+        accessionNumber: {type: [string, 'null']}
+        previousNumber: {type: [string, 'null']}
+        otherNumbers: {type: [string, 'null']}
+        legalStatus: {type: string}
+        deaccessioned: {type: boolean}
+        annotation: {type: [string, 'null']}
+        event: {type: string}
+        createdAt: {type: string}
+        state: {type: string, enum: [current, historical, missing, conflict]}

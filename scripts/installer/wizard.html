@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Mondoir Collection Manager setup</title>
+    <style nonce="{{nonce}}">
+      :root {
+        --page: #faf6ef;
+        --card: #fff;
+        --brand: #4a1525;
+        --gold: #b89047;
+        --ink: #1c1917;
+        --muted: #57534e;
+        --border: #ddd4c6;
+        --good: #166534;
+        --bad: #991b1b;
+        --notice: #fef9c3;
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--page); color: var(--ink); }
+      header { background: var(--brand); color: var(--card); padding: 24px 32px; border-bottom: 3px solid var(--gold); }
+      h1 { margin: 0; font-size: 22px; }
+      header p { margin: 4px 0 0; }
+      h2 { margin: 0 0 12px; font-size: 17px; color: var(--brand); }
+      main { max-width: 760px; margin: 28px auto; padding: 0 20px 48px; }
+      section { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 22px; margin-bottom: 18px; }
+      ul { list-style: none; margin: 0; padding: 0; }
+      li { padding: 6px 0; }
+      li strong { margin-inline-end: 8px; }
+      .good { color: var(--good); }
+      .bad, [role="alert"] { color: var(--bad); }
+      .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+      label { display: block; font-weight: 600; margin-bottom: 4px; }
+      input, select { width: 100%; min-height: 44px; padding: 9px 10px; border: 1px solid var(--muted); border-radius: 6px; font: inherit; background: var(--card); }
+      button, a.button { display: inline-block; min-height: 44px; padding: 10px 18px; margin: 12px 8px 0 0; border: 1px solid var(--brand); border-radius: 6px; font: inherit; font-weight: 600; background: var(--brand); color: var(--card); text-decoration: none; cursor: pointer; }
+      button.secondary { background: var(--card); color: var(--brand); }
+      button:disabled { opacity: 0.55; cursor: not-allowed; }
+      :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      pre { background: var(--ink); color: var(--page); padding: 14px; border-radius: 6px; font-size: 12px; max-height: 220px; overflow: auto; white-space: pre-wrap; }
+      .secret { background: var(--notice); border: 1px solid var(--gold); border-radius: 6px; padding: 14px; margin-bottom: 12px; }
+      .secret p { margin: 4px 0; }
+      code { font-weight: 700; overflow-wrap: anywhere; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Mondoir Collection Manager</h1>
+      <p>Setup on this computer. Free, source-available, self-hosted (Elastic License 2.0).</p>
+    </header>
+    <main id="wizard">
+      <noscript><p role="alert">This wizard needs JavaScript. Close it and run install.sh or install.ps1 instead.</p></noscript>
+      <section>
+        <h2>1. System check</h2>
+        <ul id="checks" aria-live="polite"><li>Checking Docker...</li></ul>
+        <div id="dockerHelp" hidden>
+          <p>Docker with Compose v2 must be installed and running.</p>
+          <a class="button" href="https://docs.docker.com/get-started/get-docker/" target="_blank" rel="noreferrer">Get Docker</a>
+          <button id="recheck" class="secondary" type="button">Check again</button>
+        </div>
+      </section>
+      <section>
+        <h2>2. Collection preferences</h2>
+        <form id="settings">
+          <div class="fields">
+            <div>
+              <label for="port">Port on this computer</label>
+              <input id="port" type="number" min="1024" max="65535" value="8080" required />
+            </div>
+            <div>
+              <label for="currency">Default currency</label>
+              <select id="currency" required><option value="">Choose a currency</option></select>
+            </div>
+            <div>
+              <label for="language">Interface language</label>
+              <select id="language">
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+                <option value="fa">فارسی</option>
+                <option value="fr">Français</option>
+                <option value="de">Deutsch</option>
+                <option value="es">Español</option>
+                <option value="it">Italiano</option>
+                <option value="nl">Nederlands</option>
+              </select>
+            </div>
+          </div>
+          <button id="install" type="submit" disabled>Install and start</button>
+        </form>
+      </section>
+      <section id="progress" hidden>
+        <h2>3. Installation</h2>
+        <p id="step" role="status"></p>
+        <p id="problem" role="alert" hidden></p>
+        <div id="result" hidden>
+          <div id="tokenBox" class="secret">
+            <p>One-time setup token. Paste it into the application to create the first administrator.</p>
+            <p><code id="token"></code></p>
+            <button class="secondary" type="button" data-copy="token">Copy setup token</button>
+          </div>
+          <p id="initialised" hidden>This collection already has an administrator. Sign in as usual.</p>
+          <div id="recoveryBox" class="secret" hidden>
+            <p><strong>Save this backup recovery passphrase now.</strong> Without it nobody can open the encrypted backups of this installation. Keep it in a password manager or on paper, not only on this computer. It is also stored in the .env file.</p>
+            <p><code id="recovery"></code></p>
+            <button class="secondary" type="button" data-copy="recovery">Copy recovery passphrase</button>
+          </div>
+          <p id="blocked" role="alert" hidden>No backup recovery key is set on the server. Create one in the application and keep your own copy: first-run setup asks for it, and it is under Backups. Until then, backups are blocked.</p>
+          <a id="open" class="button" target="_blank" rel="noreferrer">Open Mondoir Collection Manager</a>
+          <button id="close" class="secondary" type="button">Close setup</button>
+        </div>
+        <pre id="log" tabindex="0" aria-label="Installation messages"></pre>
+      </section>
+    </main>
+    <script nonce="{{nonce}}">
+      const $ = (id) => document.getElementById(id);
+      const show = (id, visible) => ($(id).hidden = !visible);
+      const LOST = "The setup wizard no longer answers. Look at its window, then start it again.";
+
+      async function call(path, body) {
+        const res = await fetch(path, body && {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }).catch(() => { throw new Error(LOST); });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        return data;
+      }
+      function fail(err) {
+        show("progress", true);
+        show("problem", true);
+        $("problem").textContent = err.message;
+        $("install").disabled = false;
+      }
+      async function check() {
+        const c = await call("/api/check");
+        const rows = [
+          ["Docker installed", c.dockerInstalled, c.dockerVersion],
+          ["Docker running", c.dockerRunning, c.dockerServerVersion],
+          ["Docker Compose v2", c.composeAvailable, c.composeVersion],
+          ["Application files", c.hasComposeFile, ""],
+        ];
+        $("checks").replaceChildren(...rows.map(([label, ok, detail]) => {
+          const li = document.createElement("li");
+          const state = document.createElement("strong");
+          state.className = ok ? "good" : "bad";
+          state.textContent = ok ? "Ready" : "Missing";
+          li.append(state, ok && detail ? `${label} (${detail})` : label);
+          return li;
+        }));
+        const ready = rows.every(([, ok]) => ok);
+        show("dockerHelp", !ready);
+        $("install").disabled = !ready;
+        if ($("currency").options.length === 1) {
+          const names = new Intl.DisplayNames("en", { type: "currency" });
+          for (const code of c.currencies)
+            $("currency").add(new Option(`${code} - ${names.of(code)}`, code));
+        }
+      }
+      async function poll() {
+        const s = await call("/api/status");
+        $("step").textContent = s.failed ? "Installation stopped." : s.step;
+        $("log").textContent = s.logs.join("\n");
+        $("log").scrollTop = $("log").scrollHeight;
+        if (s.failed) return fail(new Error(s.step));
+        if (!s.done) return setTimeout(() => poll().catch(fail), 1000);
+        $("token").textContent = s.setupToken ?? "";
+        show("tokenBox", s.setupToken);
+        show("initialised", !s.setupToken);
+        $("recovery").textContent = s.recoveryPassphrase ?? "";
+        show("recoveryBox", s.recoveryPassphrase);
+        show("blocked", s.backupsBlocked);
+        $("open").href = s.appUrl;
+        show("result", true);
+      }
+      $("settings").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        $("install").disabled = true;
+        show("progress", true);
+        show("problem", false);
+        try {
+          await call("/api/install", {
+            port: Number($("port").value),
+            currency: $("currency").value,
+            language: $("language").value,
+          });
+          await poll();
+        } catch (err) {
+          fail(err);
+        }
+      });
+      $("recheck").addEventListener("click", () => check().catch(fail));
+      $("close").addEventListener("click", async () => {
+        try {
+          await call("/api/close", {});
+          $("wizard").textContent = "Setup is closed. You can close this tab.";
+        } catch (err) {
+          fail(err);
+        }
+      });
+      for (const button of document.querySelectorAll("[data-copy]"))
+        button.addEventListener("click", async () => {
+          await navigator.clipboard.writeText($(button.dataset.copy).textContent);
+          button.textContent = "Copied";
+        });
+      check().catch(fail);
+    </script>
+  </body>
+</html>

@@ -46,7 +46,7 @@ The demo runs in your browser with sample data and may show an earlier version t
 | --- | --- |
 | ![An artwork record with its picture, details and history tabs](docs/screenshots/artwork-detail.webp) | ![Outward loan agreements with dates and insured values](docs/screenshots/loans-custody.webp) |
 | **Valuations and insurance** | **Reports and exports** |
-| ![Valuations in several original currencies](docs/screenshots/insurance-valuation.webp) | ![Official reports and export choices](docs/screenshots/reports.webp) |
+| ![Valuation history with amounts, valuers and renewal dates](docs/screenshots/insurance-valuation.webp) | ![Official reports and export choices](docs/screenshots/reports.webp) |
 | **Intake** | **Backups** |
 | ![Intake of an arriving object with the receipt and condition steps](docs/screenshots/intake-inventory.webp) | ![Encrypted backups kept on the server](docs/screenshots/system-backups.webp) |
 

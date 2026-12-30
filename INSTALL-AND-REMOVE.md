@@ -15,7 +15,7 @@ This covers an installation built from source, the only route available today. N
 2. Note the current commit: `git rev-parse HEAD`.
 3. Fetch and check out the new reviewed commit, then run `bash ./install.sh`.
 
-On Linux, the [host updater](HOST-UPDATER.md) will do this for signed releases, with a checked recovery point and automatic rollback. It cannot be used before the first signed release.
+On Linux, the [host updater](HOST-UPDATER.md) will do this for signed releases, with a checked recovery point and automatic rollback. It needs an installation that is already trusted; see [release controls](RELEASE-SAFETY.md). Upgrading from a published release on a real server has not been independently checked.
 
 ## Go back
 

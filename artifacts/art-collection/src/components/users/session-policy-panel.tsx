@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { DemoPasswordHint } from "@/components/demo-server-notice";
 import { useState } from "react";
 import { Panel, Field, SkeletonRows, ErrorState } from "@/components/kit";
 import { Button } from "@/components/ui/button";
@@ -92,6 +93,7 @@ function PolicyForm({ saved }: { saved: SessionPolicy }) {
         <Field label={t("usrYourPassword")}>
           <input className="inp" type="password" autoComplete="current-password" required maxLength={200} value={password} onChange={(e) => setPassword(e.target.value)} data-testid="input-policy-password" />
         </Field>
+        <DemoPasswordHint />
         {error && <div role="alert" className="text-xs text-destructive">{error}</div>}
         <Button type="submit" className="w-full" disabled={busy || !password} data-testid="button-save-policy">{t("sesSave")}</Button>
       </fieldset>

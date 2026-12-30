@@ -1,4 +1,5 @@
 import { say, serverText } from "@/lib/i18n/phrase";
+import { ServerOnly } from "@/components/demo-server-notice";
 import { useState } from "react";
 import { Link } from "wouter";
 import { ShieldCheck, Trash2, KeyRound } from "lucide-react";
@@ -28,8 +29,6 @@ import { useToast } from "@/hooks/use-toast";
 import { useAppRuntime } from "@/lib/settings-context";
 import { usePages } from "@/features/paging/use-pages";
 import { errMsg, fmtDate, human } from "@/lib/format";
-
-const IS_DEMO = import.meta.env.VITE_DEMO_MODE === "true";
 
 export default function Users() {
   const { operator, t, tEnum } = useAppRuntime();
@@ -64,7 +63,7 @@ export default function Users() {
   const { data: presence } = useQuery({
     queryKey: ["presence"],
     queryFn: () => sessionApi<PresenceSummary[]>("/users/presence"),
-    enabled: canManage && !IS_DEMO,
+    enabled: canManage,
     refetchInterval: 30_000,
   });
   const [viewing, setViewing] = useState<{ id: number; fullName: string } | null>(null);
@@ -312,8 +311,8 @@ export default function Users() {
         </Panel>
 
         <div className="grid items-start gap-5 lg:grid-cols-2 xl:grid-cols-3">
-          {canManage && !IS_DEMO && <SessionPolicyPanel />}
-          {operator.permissions.canManageSettings && !IS_DEMO && <NetworkPolicyPanel />}
+          {canManage && <SessionPolicyPanel />}
+          {operator.permissions.canManageSettings && <ServerOnly><NetworkPolicyPanel /></ServerOnly>}
           <AddUserForm
             disabled={!canManage}
             pending={createUser.isPending}

@@ -32,7 +32,7 @@ export default function Reports() {
         eyebrow={t("repEyebrow")}
         title={t("repTitle")}
         desc={t("repDesc")}
-        actions={operator?.permissions.canManageSettings && import.meta.env.VITE_DEMO_MODE !== 'true' ? <CollectionDownloads api={API} /> : undefined}
+        actions={operator?.permissions.canManageSettings ? <CollectionDownloads api={API} /> : undefined}
       />
 
       <Panel className="mb-6" eyebrow={say("Scope Filters (Applies to Accession & Inventory Reports)")} title={say("Filter report scope")}>

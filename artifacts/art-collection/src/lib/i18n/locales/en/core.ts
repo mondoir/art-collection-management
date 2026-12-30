@@ -192,7 +192,7 @@ export const enCore = {
   // Dashboard
   dashEyebrow: "Executive overview",
   dashTitle: "State of the collection",
-  dashDesc: "Holdings, insured value and documentation health indicators, computed from this server's register.",
+  dashDesc: "Holdings, loans, condition checks and documentation health, computed from this server's register.",
   dashTotalVal: "Current valuation",
   dashObjects: "Objects",
   dashOverdueLoans: "Overdue loans",
@@ -214,7 +214,7 @@ export const enCore = {
   // Catalogue
   catEyebrow: "Registrar : Acquisition, accessioning and cataloguing",
   catTitle: "Accession Register",
-  catDesc: "The authoritative list of every object formally accepted into the collection.",
+  catDesc: "Every object in your care, whether accessioned or held temporarily.",
   catAddBtn: "Accession object",
   catSearchPlaceholder: "Title, maker or accession number",
   catAllStatuses: "All statuses",

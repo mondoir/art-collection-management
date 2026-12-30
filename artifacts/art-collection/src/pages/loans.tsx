@@ -202,7 +202,7 @@ function LoanRow({
                 }}
                 data-testid={`button-advance-loan-${l.id}`}
               >
-                {tEnum(next)}
+                {next === "approved" ? say("Approve") : next === "active" ? say("Start loan") : say("Record return")}
                 <ChevronRight className="ms-0.5 h-3 w-3 rtl:rotate-180" />
               </Button>
             )}

@@ -6,7 +6,7 @@ import { given, useAction } from "@/features/actions/action-dialog";
 import { RegisterPanel, RegisterRow } from "@/features/actions/register-panel";
 import type { Lists } from "@/features/paging/pages";
 import type { usePages } from "@/features/paging/use-pages";
-import { today } from "@/lib/format";
+import { fmtDate, today } from "@/lib/format";
 import { useAppRuntime } from "@/lib/settings-context";
 
 type Acquisition = Lists["acquisitions"];
@@ -21,7 +21,7 @@ const stage = (a: Acquisition) =>
   : say("Accessioned");
 
 export function Acquisitions({ list }: { list: ReturnType<typeof usePages<"acquisitions">> }) {
-  const { operator } = useAppRuntime();
+  const { operator, tEnum } = useAppRuntime();
   const may = Boolean(operator?.permissions.canManageLoans);
   const mayDecide = operator?.user.role === "super_admin" || operator?.user.role === "registrar";
   const { ask, dialog } = useAction();
@@ -43,8 +43,8 @@ export function Acquisitions({ list }: { list: ReturnType<typeof usePages<"acqui
         }) : undefined}
       >
         {list.pageItems.map((a) => (
-          <RegisterRow key={a.id} status={a.status} meta={<bdi>{a.proposalNumber} · {a.acquisitionMethod}</bdi>} title={a.objectSummary}
-            detail={[stage(a), a.approvedBy && say("Approved by {approvedBy} on {approvalDate}", { approvedBy: a.approvedBy, approvalDate: a.approvalDate }), a.titleDocumentType && `${a.titleDocumentType} ${(a as { titleDocumentRef?: string }).titleDocumentRef ?? ""} dated ${a.titleTransferDate}`].filter(Boolean).join("\n")}>
+          <RegisterRow key={a.id} status={a.status} meta={<bdi>{a.proposalNumber} · {tEnum(a.acquisitionMethod)}</bdi>} title={a.objectSummary}
+            detail={[stage(a), a.approvedBy && say("Approved by {approvedBy} on {approvalDate}", { approvedBy: a.approvedBy, approvalDate: fmtDate(a.approvalDate) }), a.titleDocumentType && `${a.titleDocumentType} ${(a as { titleDocumentRef?: string }).titleDocumentRef ?? ""} dated ${fmtDate(a.titleTransferDate)}`].filter(Boolean).join("\n")}>
             {may && mayDecide && a.status === "proposed" && (
               <Button size="sm" variant="outline" onClick={() => ask({ title: say("Approve {proposalNumber}", { proposalNumber: a.proposalNumber }), desc: say("You confirm that \"{objectSummary}\" may be acquired. Your name is recorded.", { objectSummary: a.objectSummary }), submit: say("Approve"), path: path(a), body: () => ({ status: "approved" }), done: say("Approved {proposalNumber}", { proposalNumber: a.proposalNumber }) })}>{say("Approve")}</Button>
             )}

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { given, useAction, type ActionField } from "@/features/actions/action-dialog";
 import { RegisterPanel, RegisterRow } from "@/features/actions/register-panel";
 import type { usePages } from "@/features/paging/use-pages";
-import { today } from "@/lib/format";
+import { fmtDate, today } from "@/lib/format";
 import { ALL_CURRENCIES } from "@/lib/geo-data";
 import { safeHref } from "@/lib/safe-url";
 import { useAppRuntime } from "@/lib/settings-context";
@@ -111,7 +111,7 @@ export function InsurancePanel({ list }: { list: ReturnType<typeof usePages<"ins
           const later = current && start > today() && !unreadable && !problems.includes("order");
           return (
             <RegisterRow key={id} status={current && end < today() ? "expired" : status} statusLabel={current && end < today() ? say("Past expiry date") : undefined}
-              meta={<bdi>{say("{number} · {start} to {end} ·", { number: number, start: start, end: end })}{" "}{coverName(p.coverageType)}</bdi>}
+              meta={<bdi>{say("{number} · {start} to {end} ·", { number: number, start: fmtDate(start), end: fmtDate(end) })}{" "}{coverName(p.coverageType)}</bdi>}
               title={<>{String(p.insurerName)} ({String(p.insuredParty)}) · <bdi className="font-mono">{formatMoney(String(p.coverageAmount ?? ""), money)}</bdi></>}
               detail={
                 <>
@@ -127,7 +127,7 @@ export function InsurancePanel({ list }: { list: ReturnType<typeof usePages<"ins
                       <ul className="space-y-1">
                         {earlier.map((e, i) => (
                           <li key={i}>
-                            <bdi>{say("{startDate} to {endDate}", { startDate: e.startDate, endDate: e.endDate })}</bdi> · {coverName(e.coverageType)} · <bdi>{formatMoney(e.coverageAmount, e.currency)}</bdi> ·{" "}
+                            <bdi>{say("{startDate} to {endDate}", { startDate: fmtDate(e.startDate), endDate: fmtDate(e.endDate) })}</bdi> · {coverName(e.coverageType)} · <bdi>{formatMoney(e.coverageAmount, e.currency)}</bdi> ·{" "}
                             {e.kind === "renewal" ? say("Replaced by a renewal, recorded by {replacedBy}", { replacedBy: e.replacedBy }) : say("Corrected by {replacedBy}: {reason}", { replacedBy: e.replacedBy, reason: e.reason })}
                             {e.before && Object.keys(e.before).length > 0 && <span className="block">{say("Recorded before: {values}", { values: recordedBefore(e.before) })}</span>}
                             {e.amendments?.map((made, n) => (

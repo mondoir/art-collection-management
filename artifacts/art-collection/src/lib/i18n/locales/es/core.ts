@@ -187,7 +187,7 @@ export const esCore: Record<EnCoreKey, string> = {
 
   dashEyebrow: "Resumen ejecutivo",
   dashTitle: "Estado de la colección",
-  dashDesc: "Fondos, valor asegurado e indicadores de documentación calculados desde el registro de este servidor.",
+  dashDesc: "Fondos, préstamos, revisiones de estado e indicadores de documentación calculados desde el registro de este servidor.",
   dashTotalVal: "Valoración actual",
   dashObjects: "Obras",
   dashOverdueLoans: "Préstamos vencidos",
@@ -208,7 +208,7 @@ export const esCore: Record<EnCoreKey, string> = {
 
   catEyebrow: "Registro : Adquisición, inventario y catalogación",
   catTitle: "Registro de inventario",
-  catDesc: "La lista oficial de cada obra aceptada formalmente en la colección.",
+  catDesc: "Todos los objetos a su cargo, inventariados o en custodia temporal.",
   catAddBtn: "Inventariar obra",
   catSearchPlaceholder: "Título, artista o número de inventario",
   catAllStatuses: "Todos los estados",

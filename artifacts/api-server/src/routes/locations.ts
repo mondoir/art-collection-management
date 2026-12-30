@@ -237,7 +237,7 @@ router.post("/movements", requirePermission("canMutateCatalogue"), async (req, r
     });
 
     const locations = await db.select().from(locationsTable);
-    const locMap = new Map(locations.map((l) => [l.id, `${l.code} - ${l.name}`]));
+    const locMap = new Map(locations.map((l) => [l.id, l.locationType === "external_loan" ? l.name : `${l.code} - ${l.name}`]));
 
     res.status(201).json({
       ...created,

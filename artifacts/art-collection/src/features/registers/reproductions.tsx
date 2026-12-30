@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/format";
 import { say } from "@/lib/i18n/phrase";
 import { Link } from "wouter";
 import { Camera } from "lucide-react";
@@ -30,7 +31,7 @@ export function Reproductions({ list }: { list: ReturnType<typeof usePages<"repr
         {list.pageItems.map((r) => {
           const id = String(r.id), number = String(r.reproductionNumber), status = String(r.status), path = `/reproductions/${id}`;
           return (
-            <RegisterRow key={id} status={status} meta={<bdi>{number} · {String(r.creationDate)} · {String(r.masterFilename)}{r.expiryDate ? say(" · Expires {value}", { value: String(r.expiryDate) }) : ""}</bdi>}
+            <RegisterRow key={id} status={status} meta={<bdi>{number} · {fmtDate(String(r.creationDate))} · {String(r.masterFilename)}{r.expiryDate ? say(" · Expires {value}", { value: fmtDate(String(r.expiryDate)) }) : ""}</bdi>}
               title={<>{say("Photographer:")}{" "}{String(r.creatorPhotographer)}{" "}{say("· Rights:")}{" "}{String(r.rightsOwner)}</>}
               detail={<><Link href={`/catalogue/${r.artworkId}`} className="text-accent underline">{String(r.artworkLabel ?? say("Open object"))}</Link>{r.licenseTerms ? say("\nTerms: {licenseTerms}", { licenseTerms: r.licenseTerms }) : ""}{r.permittedUses ? say("\nPermitted: {permittedUses}", { permittedUses: r.permittedUses }) : ""}</>}>
               {may && status === "master_archived" && (

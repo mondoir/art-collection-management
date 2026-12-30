@@ -187,7 +187,7 @@ export const deCore: Record<EnCoreKey, string> = {
 
   dashEyebrow: "Gesamtübersicht",
   dashTitle: "Zustand der Sammlung",
-  dashDesc: "Bestände, Versicherungswert und Dokumentationskennzahlen aus dem Register dieses Servers.",
+  dashDesc: "Bestände, Leihen, Zustandsprüfungen und Dokumentationskennzahlen aus dem Register dieses Servers.",
   dashTotalVal: "Aktueller Schätzwert",
   dashObjects: "Objekte",
   dashOverdueLoans: "Überfällige Leihgaben",
@@ -208,7 +208,7 @@ export const deCore: Record<EnCoreKey, string> = {
 
   catEyebrow: "Registrar : Erwerbung, Inventarisierung & Katalogisierung",
   catTitle: "Inventarbuch",
-  catDesc: "Das maßgebliche Verzeichnis aller formell in die Sammlung aufgenommenen Objekte.",
+  catDesc: "Alle Objekte in Ihrer Obhut, ob inventarisiert oder nur vorübergehend verwahrt.",
   catAddBtn: "Objekt inventarisieren",
   catSearchPlaceholder: "Titel, Künstler oder Inventarnummer",
   catAllStatuses: "Alle Status",

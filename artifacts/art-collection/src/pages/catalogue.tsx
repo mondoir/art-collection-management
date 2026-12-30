@@ -69,7 +69,7 @@ export default function Catalogue() {
       </div>
       {filtered && (
         <div className="mb-3 flex flex-wrap items-center gap-3 text-sm" role="status" data-testid="text-active-filter">
-          {show && <span>{t(SHOW_LABEL[show])}</span>}
+          {show && show !== "all" && <span>{t(SHOW_LABEL[show])}</span>}
           {!isLoading && !isError && <span className="text-muted-foreground">{t("catResults", { count: pg.totalItems })}</span>}
           <Button type="button" variant="outline" size="sm" onClick={clearFilters} data-testid="button-reset-filters">{t("catClearFilters")}</Button>
         </div>
@@ -101,7 +101,7 @@ export default function Catalogue() {
               <tbody className="divide-y divide-border">
                 {pg.pageItems.map((a) => (
                   <tr key={a.id} onClick={() => nav(`/catalogue/${a.id}`)} className="row-link cursor-pointer" data-testid={`row-artwork-${a.id}`}>
-                    <Td className="whitespace-nowrap font-mono text-xs text-accent" dir="ltr">{a.accessionNumber}</Td>
+                    <Td className="whitespace-nowrap font-mono text-xs text-accent" dir="ltr">{a.accessionNumber ?? a.objectNumber}</Td>
                     <Td className="min-w-[200px]">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 shrink-0 overflow-hidden rounded-sm border border-border bg-muted">{a.imageUrl ? <img src={a.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" /> : <ImageOff className="m-3 h-4 w-4 text-muted-foreground" />}</div>

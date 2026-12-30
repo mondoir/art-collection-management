@@ -194,7 +194,7 @@ export const faCore: Record<EnCoreKey, string> = {
   // Dashboard
   dashEyebrow: "نمای کلی مدیریتی",
   dashTitle: "وضعیت مجموعه",
-  dashDesc: "دارایی‌ها، ارزش بیمه‌شده و شاخص‌های سلامت مستندسازی محاسبه‌شده از دفتر ثبت این سرور.",
+  dashDesc: "دارایی‌ها، امانت‌ها، بررسی‌های وضعیت و سلامت مستندسازی، محاسبه‌شده از دفتر ثبت این سرور.",
   dashTotalVal: "ارزش‌گذاری فعلی",
   dashObjects: "آثار",
   dashOverdueLoans: "امانت‌های معوق",
@@ -216,7 +216,7 @@ export const faCore: Record<EnCoreKey, string> = {
   // Catalogue
   catEyebrow: "ثبت : تملک، شماره‌گذاری و فهرست‌نویسی",
   catTitle: "دفتر ثبت آثار",
-  catDesc: "فهرست رسمی تمام آثاری که به‌طور رسمی در مجموعه پذیرفته شده‌اند.",
+  catDesc: "همهٔ اشیای تحت نگهداری شما، چه ثبت‌شده در مجموعه و چه موقت.",
   catAddBtn: "ثبت اثر جدید",
   catSearchPlaceholder: "عنوان، هنرمند یا شماره ثبت",
   catAllStatuses: "همه وضعیت‌ها",

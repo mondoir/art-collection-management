@@ -1,4 +1,7 @@
-{"\nApproved by {approvedBy}":"تمت الموافقة من قبل {approvedBy}",
+{"Temporary number":"رقم مؤقت",
+"Start loan":"بدء الإعارة",
+"Record return":"تسجيل الإرجاع",
+"\nApproved by {approvedBy}":"تمت الموافقة من قبل {approvedBy}",
 "\nPermitted: {permittedUses}":"مسموح به: {permittedUses}",
 "\nTerms: {licenseTerms}":"الشروط: {licenseTerms}",
 " (Custom)":" (مخصص)",

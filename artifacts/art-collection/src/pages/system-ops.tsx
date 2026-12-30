@@ -1,4 +1,5 @@
 import { say, serverText } from "@/lib/i18n/phrase";
+import { ServerOnly } from "@/components/demo-server-notice";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
@@ -218,6 +219,7 @@ export default function SystemOps() {
       )}
 
       {section === "backups" && (
+        <ServerOnly>
         <div className="space-y-5">
           <SnapshotPanel
             settings={settings.data}
@@ -232,12 +234,13 @@ export default function SystemOps() {
             <PolicyPanel policy={policy} status={status.data} />
           </Loaded>
         </div>
+        </ServerOnly>
       )}
 
-      {section === "restore" && <RestorePanel flow={restoreFlow} currentVersion={updates.data?.currentVersion} hasServerKey={status.data?.passphraseOnServer} />}
+      {section === "restore" && <ServerOnly><RestorePanel flow={restoreFlow} currentVersion={updates.data?.currentVersion} hasServerKey={status.data?.passphraseOnServer} /></ServerOnly>}
 
       {section === "updates" && (
-        <Loaded query={updates}>
+        <ServerOnly><Loaded query={updates}>
           <UpdatesPanel
             updates={updates.data ?? null}
             loading={updates.isPending}
@@ -247,7 +250,7 @@ export default function SystemOps() {
             onApplyUpdate={applyUpdate}
             onCancelQueuedUpdate={cancelUpdate}
           />
-        </Loaded>
+        </Loaded></ServerOnly>
       )}
 
       {section === "advanced" && (

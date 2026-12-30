@@ -2,6 +2,7 @@ import { say } from "@/lib/i18n/phrase";
 import { FileSpreadsheet } from "lucide-react";
 import { Page, PageHeader, Panel, EmptyState } from "@/components/kit";
 import { Button } from "@/components/ui/button";
+import { DemoSamples } from "@/components/demo-server-notice";
 import { BatchHistory } from "@/features/imports/history";
 import { MappingStep } from "@/features/imports/mapping-step";
 import { ResultStep } from "@/features/imports/result-step";
@@ -24,6 +25,7 @@ function Importer() {
       )}
       {/* Nothing can be changed while the file is being read, checked or imported. */}
       <fieldset disabled={flow.busy !== null} className="min-w-0 space-y-6" aria-busy={flow.busy !== null}>
+        <DemoSamples />
         <SourceStep flow={flow} />
         {flow.loaded && <MappingStep flow={flow} parsed={flow.loaded.parsed} />}
         {flow.loaded && flow.validation && <ResultStep key={flow.validation.validationToken} flow={flow} parsed={flow.loaded.parsed} validation={flow.validation} />}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { DemoPasswordHint } from "@/components/demo-server-notice";
 import { Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -98,6 +99,7 @@ export function AccountChangeDialog({
               data-testid="input-confirm-password"
             />
           </label>
+          <DemoPasswordHint />
           {error && (
             <div role="alert" className="rounded border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
               {error}

@@ -12,7 +12,7 @@ import { useAction } from "@/features/actions/action-dialog";
 import { RegisterPanel, RegisterRow } from "@/features/actions/register-panel";
 import { usePages } from "@/features/paging/use-pages";
 import { purgeDrafts, readDraft, writeDraft } from "@/lib/drafts";
-import { errMsg } from "@/lib/format";
+import { fmtDate, errMsg } from "@/lib/format";
 import { useAppRuntime } from "@/lib/settings-context";
 
 type Mark = "found" | "missing";
@@ -132,7 +132,7 @@ export function LocationAudits({ list }: { list: ReturnType<typeof usePages<"loc
           return (
             <RegisterRow key={u.id} status={u.discrepancyStatus === "none" ? "healthy" : u.discrepancyStatus === "resolved" ? "resolved" : "attention"}
               statusLabel={u.discrepancyStatus === "none" ? say("No discrepancies") : say("Discrepancy {discrepancyStatus}", { discrepancyStatus: u.discrepancyStatus })}
-              meta={<bdi>{u.auditNumber} · {u.auditDate}</bdi>} title={u.locationName}
+              meta={<bdi>{u.auditNumber} · {fmtDate(u.auditDate)}</bdi>} title={u.locationName}
               detail={[say("Counted by {conductedBy}. {value}. {foundCount} of {expectedCount} reviewed objects found.", { conductedBy: u.conductedBy, value: u.verifiedBy ? say("Verified by {verifiedBy}", { verifiedBy: u.verifiedBy }) : say("Awaiting a second person"), foundCount: u.foundCount, expectedCount: u.expectedCount }), more.unexpectedNotes, more.resolutionNotes && say("Resolution: {resolutionNotes}", { resolutionNotes: more.resolutionNotes })].filter(Boolean).join("\n")}>
               {may && !u.verifiedBy && own(u) && <p className="text-xs text-muted-foreground">{say("You made this count, so someone else has to verify it.")}</p>}
               {may && !u.verifiedBy && !own(u) && (

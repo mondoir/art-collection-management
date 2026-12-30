@@ -1,4 +1,7 @@
-{"\nApproved by {approvedBy}":"تایید شده توسط {approvedBy}",
+{"Temporary number":"شمارهٔ موقت",
+"Start loan":"آغاز امانت",
+"Record return":"ثبت بازگشت",
+"\nApproved by {approvedBy}":"تایید شده توسط {approvedBy}",
 "\nPermitted: {permittedUses}":"مجاز: {permittedUses}",
 "\nTerms: {licenseTerms}":"شرایط: {licenseTerms}",
 " (Custom)":"(سفارشی)",

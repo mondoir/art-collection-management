@@ -1,5 +1,16 @@
 # Mondoir Collection Manager
 
+## 1.0.81 - 30 December 2026
+
+- The overview and the Valuations page no longer add up the value of the collection. Each object keeps its value and history, and the reports are unchanged.
+- Registers name a temporarily held or borrowed object by its receipt or loan number instead of leaving the number empty.
+- Loan buttons say what they do: Approve, Start loan, Record return.
+- Dates read the same on every register.
+- Borrower locations show their name without a generated code, and locations without climate targets no longer show empty readings.
+- Entry and Exit now comes before the Accession Register in the menu, in procedure order.
+- Entry and exit receipts no longer repeat the object's title underneath itself.
+- Acquisition method, use type and incident type are shown translated.
+
 ## 1.0.80 - 29 December 2026
 
 - 29 December 2026: the dashboard panel is now "Record completeness", and the guide describes the collection workflows in plain terms without reference to an external standard.

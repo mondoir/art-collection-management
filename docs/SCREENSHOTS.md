@@ -1,6 +1,6 @@
 # Screenshots
 
-Taken from the running application, version 1.0.80, with invented records and generated pictures. [Back to the overview](../README.md).
+Taken from the running application, version 1.0.81, with invented records and generated pictures. [Back to the overview](../README.md).
 
 ## Overview
 

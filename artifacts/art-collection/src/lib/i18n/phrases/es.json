@@ -1,4 +1,7 @@
-{"\nApproved by {approvedBy}":"Aprobado por {approvedBy}",
+{"Temporary number":"Número temporal",
+"Start loan":"Iniciar préstamo",
+"Record return":"Registrar devolución",
+"\nApproved by {approvedBy}":"Aprobado por {approvedBy}",
 "\nPermitted: {permittedUses}":"Permitido: {permittedUses}",
 "\nTerms: {licenseTerms}":"Términos: {licenseTerms}",
 " (Custom)":" (Personalizado)",

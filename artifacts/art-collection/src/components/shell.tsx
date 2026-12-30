@@ -41,9 +41,9 @@ import type { TranslationKey } from "@/lib/i18n";
 const NAV: Array<{ href: string; key: TranslationKey; icon: typeof LayoutDashboard; proc: string }> = [
   { href: "/", key: "navOverview", icon: LayoutDashboard, proc: "00" },
   { href: "/intake", key: "navIntake", icon: ClipboardCheck, proc: "WF" },
+  { href: "/entry-exit", key: "navEntryExit", icon: ArrowLeftRight, proc: "01" },
   { href: "/catalogue", key: "navCatalogue", icon: Library, proc: "02" },
   { href: "/locations", key: "navLocations", icon: MapPin, proc: "03" },
-  { href: "/entry-exit", key: "navEntryExit", icon: ArrowLeftRight, proc: "01" },
   { href: "/condition", key: "navCondition", icon: Stethoscope, proc: "05" },
   { href: "/loans", key: "navLoans", icon: Handshake, proc: "07" },
   { href: "/valuations", key: "navValuations", icon: Coins, proc: "08" },
@@ -63,7 +63,7 @@ const ADMIN_NAV: Array<{
   { href: "/users", key: "navUsers", icon: Users },
   { href: "/settings", key: "navSettings", icon: Settings },
   // The browser-only demo has no server to send mail.
-  ...(import.meta.env.VITE_DEMO_MODE === "true" ? [] : [{ href: "/email", key: "mailNav" as const, icon: Mail }]),
+  { href: "/email", key: "mailNav" as const, icon: Mail },
   { href: "/migrations", key: "navMigrations", icon: Upload },
   { href: "/system", key: "navSystem", icon: HardDrive },
   { href: "/legal", key: "navLegal", icon: Scale },
@@ -85,7 +85,7 @@ export function Shell({ instanceInfo, children }: { instanceInfo: InstanceInfo; 
   const qc = useQueryClient();
   const [signingOut, setSigningOut] = useState(false);
   const [showSessions, setShowSessions] = useState(false);
-  usePresence(Boolean(operator) && import.meta.env.VITE_DEMO_MODE !== "true");
+  usePresence(Boolean(operator));
 
   const handleSignOut = async () => {
     if (signingOut) return;
@@ -229,7 +229,7 @@ export function Shell({ instanceInfo, children }: { instanceInfo: InstanceInfo; 
           </div>
         )
       )}
-      {operator && import.meta.env.VITE_DEMO_MODE !== "true" && (
+      {operator && (
         <button
           type="button"
           onClick={() => {

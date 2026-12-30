@@ -187,7 +187,7 @@ export const nlCore: Record<EnCoreKey, string> = {
 
   dashEyebrow: "Bestuurlijk overzicht",
   dashTitle: "Stand van de collectie",
-  dashDesc: "Bestand, verzekerde waarde en documentatiekwaliteit, berekend uit het register van deze server.",
+  dashDesc: "Bestand, bruiklenen, conditiecontroles en documentatiekwaliteit, berekend uit het register van deze server.",
   dashTotalVal: "Huidige taxatiewaarde",
   dashObjects: "Objecten",
   dashOverdueLoans: "Verlopen bruiklenen",
@@ -208,7 +208,7 @@ export const nlCore: Record<EnCoreKey, string> = {
 
   catEyebrow: "Registrar : Verwerving, inventarisatie en catalogisering",
   catTitle: "Inventarisregister",
-  catDesc: "De gezaghebbende lijst van elk object dat formeel in de collectie is opgenomen.",
+  catDesc: "Alle objecten onder uw beheer, geïnventariseerd of tijdelijk in bewaring.",
   catAddBtn: "Object inventariseren",
   catSearchPlaceholder: "Titel, maker of inventarisnummer",
   catAllStatuses: "Alle statussen",

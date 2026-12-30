@@ -1,4 +1,7 @@
-{"\nApproved by {approvedBy}":"Genehmigt von {approvedBy}",
+{"Temporary number":"Vorläufige Nummer",
+"Start loan":"Leihe beginnen",
+"Record return":"Rückgabe erfassen",
+"\nApproved by {approvedBy}":"Genehmigt von {approvedBy}",
 "\nPermitted: {permittedUses}":"Gestattet: {permittedUses}",
 "\nTerms: {licenseTerms}":"Bedingungen: {licenseTerms}",
 " (Custom)":" (Benutzerdefiniert)",

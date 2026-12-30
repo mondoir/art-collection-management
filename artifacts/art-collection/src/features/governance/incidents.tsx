@@ -4,14 +4,14 @@ import { Button } from "@/components/ui/button";
 import { given, useAction } from "@/features/actions/action-dialog";
 import { RegisterPanel, RegisterRow } from "@/features/actions/register-panel";
 import type { usePages } from "@/features/paging/use-pages";
-import { today } from "@/lib/format";
+import { fmtDate, today } from "@/lib/format";
 import { useAppRuntime } from "@/lib/settings-context";
 
 // Read when drawn, so it follows the language.
 const TYPES = () => [["damage", say("Damage")], ["loss", say("Loss / Missing")], ["theft", say("Theft")], ["environmental", say("Environmental")], ["near_miss", say("Near miss")]] as const;
 
 export function Incidents({ list }: { list: ReturnType<typeof usePages<"incidents">> }) {
-  const { operator } = useAppRuntime();
+  const { operator, tEnum } = useAppRuntime();
   const may = Boolean(operator?.permissions.canLogCondition);
   const { ask, dialog } = useAction();
   return (
@@ -46,7 +46,7 @@ export function Incidents({ list }: { list: ReturnType<typeof usePages<"incident
             })}>{label}</Button>
           );
           return (
-            <RegisterRow key={i.id} status={i.status} meta={<bdi>{i.incidentNumber} · {i.discoveredDate} · {i.incidentType}</bdi>} title={i.circumstances}
+            <RegisterRow key={i.id} status={i.status} meta={<bdi>{i.incidentNumber} · {fmtDate(i.discoveredDate)} · {tEnum(i.incidentType)}</bdi>} title={i.circumstances}
               detail={[say("Reported by {discoveredBy}", { discoveredBy: i.discoveredBy }), more.immediateAction, more.policeRef && say("Police {policeRef}", { policeRef: more.policeRef }), more.insuranceClaimRef && say("Claim {insuranceClaimRef}", { insuranceClaimRef: more.insuranceClaimRef })].filter(Boolean).join("\n")}>
               {may && i.status === "open" && step("investigating", say("Investigate"))}
               {may && i.status !== "resolved" && step("resolved", say("Resolve"))}

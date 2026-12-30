@@ -201,7 +201,7 @@ export const enGuidebook: GuidebookContent = {
       menuName: "Valuations",
       roles: ["super_admin", "registrar"],
       summary: "Confidential appraisal history and insurance valuation tracking denominated in the institution's base currency.",
-      whatIsHere: ["Valuation ledger per artwork", "Appraiser credentials and valuation method", "Total collection value rollup"],
+      whatIsHere: ["Valuation ledger per artwork", "Appraiser credentials and valuation method", "Renewal dates and tax treatment"],
       formsAndElements: ["Record Valuation form (artwork, amount, currency, appraiser, valuation date, purpose)"],
       approvalsAndRules: "Strictly restricted to Registrar and Super Admin (hidden from Curators, Conservators, and Viewers).",
     },

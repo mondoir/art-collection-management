@@ -2,11 +2,11 @@
 
 <!-- Written from roadmap.json. Change that file, then run node scripts/render-roadmap.mjs. -->
 
-Reviewed 2026-12-25. A statement of direction, not a promise. No dates are committed. Priorities follow operator needs and risk.
+Reviewed 2026-12-30. A statement of direction, not a promise. No dates are committed. Priorities follow operator needs and risk.
 
 ## Implemented
 
-In the current source. No signed release has been published yet.
+In the current source and the latest release.
 
 - Catalogue, custody, loans, condition, conservation, rights and disposal records
 - Exact multi-currency valuations in the original currency
@@ -14,6 +14,7 @@ In the current source. No signed release has been published yet.
 - Spreadsheet import with column mapping, exports and printable dossiers
 - Encrypted streaming backups and verified restore
 - Eight interface languages, including right-to-left
+- Signed releases with a published verification key
 
 ## Under development
 
@@ -24,9 +25,8 @@ Being worked on now.
 
 ## Planned
 
-Intended, and needed before or soon after the first release.
+Intended, but not yet done.
 
-- First signed release with a published verification key
 - Testing with real users, including assistive technology
 - Independent security review
 - A pilot with a collecting institution

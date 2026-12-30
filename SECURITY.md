@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Report issues against the current `main` source and identify the exact revision. After the first signed release, security fixes are provided for the latest release; upgrade to receive them. Advisories are published on GitHub with the fixed version, after a fix is available. This repository has no supported signed release yet. Earlier packages through 1.0.78 have no guaranteed backports. Reports about them are welcome.
+Report issues against the current `main` source and identify the exact revision. Security fixes are provided for the latest release; upgrade to receive them. Advisories are published on GitHub with the fixed version, after a fix is available. Earlier packages through 1.0.78 have no guaranteed backports. Reports about them are welcome.
 
 ## Reporting a Vulnerability
 

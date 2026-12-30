@@ -224,7 +224,7 @@ Super Admins can customize institutional terminology under **Settings -> Transla
 
 ## 7. Updating & Checking Dependencies
 
-Mondoir Collection Manager is free to use under ELv2. No license key, activation, subscription or product registration is required. GitHub Releases in `mondoir/art-collection-management` are the only update source. None has been published yet, so a check for updates reports that no release was found.
+Mondoir Collection Manager is free to use under ELv2. No license key, activation, subscription or product registration is required. GitHub Releases in `mondoir/art-collection-management` are the only update source. A check for updates reads the public release list; it does not install anything.
 
 1. Open **Backups & Updates** as Super Admin and click **Check for Updates**. The app queries GitHub Releases for new versions and audits your live Node.js, PostgreSQL, Alpine OS, and core npm package dependencies for outdated versions.
 2. **Staging:** Unattended updates are disabled. [Stop legacy services](HOST-UPDATER.md) before using the new deployment. Production staging is unavailable until the updater can retrieve and verify all signed assets from the same GitHub Release. Do not obtain packages, signatures or keys separately. Checking for updates does not install a release.

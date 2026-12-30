@@ -46,13 +46,13 @@ export default function Locations() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {found.map((l) => (
             <Link key={l.id} href={`/catalogue?location=${l.id}`} data-testid={`card-location-${l.id}`} className="group relative overflow-hidden rounded-md border border-card-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-28px_hsl(224_48%_20%/.5)]">
-              <div className="flex items-start justify-between"><span className="font-mono text-xs text-accent" dir="ltr">{l.code}</span><Pill value={l.securityTier} /></div>
+              <div className="flex items-start justify-between"><span className="font-mono text-xs text-accent" dir="ltr">{l.locationType === "external_loan" ? "" : l.code}</span><Pill value={l.securityTier} /></div>
               <h3 className="mt-2 font-display text-xl leading-tight">{l.name}</h3>
               <p className="text-xs text-muted-foreground">{tEnum(l.locationType)} : {[l.building, l.floor && `${l.floor}`, l.room].filter(Boolean).join(", ")}</p>
               <div className="mt-4 flex items-end justify-between border-t border-border pt-3">
                 <div className="flex gap-4 font-mono text-xs text-muted-foreground" dir="ltr">
-                  <span className="flex items-center gap-1"><Thermometer className="h-3.5 w-3.5" />{l.temperatureTargetC ?? "-"}C</span>
-                  <span className="flex items-center gap-1"><Droplets className="h-3.5 w-3.5" />{l.humidityTargetPct ?? "-"}%</span>
+                  {l.temperatureTargetC != null && <span className="flex items-center gap-1"><Thermometer className="h-3.5 w-3.5" />{l.temperatureTargetC}°C</span>}
+                  {l.humidityTargetPct != null && <span className="flex items-center gap-1"><Droplets className="h-3.5 w-3.5" />{l.humidityTargetPct}%</span>}
                 </div>
                 <div className="text-end"><div className="font-display text-2xl leading-none">{l.objectCount}</div><div className="eyebrow">{t("locObjects")}</div></div>
               </div>

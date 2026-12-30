@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { given, useAction } from "@/features/actions/action-dialog";
 import { RegisterPanel, RegisterRow } from "@/features/actions/register-panel";
 import type { usePages } from "@/features/paging/use-pages";
-import { today } from "@/lib/format";
+import { fmtDate, today } from "@/lib/format";
 import { useAppRuntime } from "@/lib/settings-context";
 
 export function Treatments({ list }: { list: ReturnType<typeof usePages<"conservation-treatments">> }) {
@@ -33,7 +33,7 @@ export function Treatments({ list }: { list: ReturnType<typeof usePages<"conserv
             <RegisterRow key={id} status={status} meta={<bdi>{number} · {String(tr.practitionerName)}</bdi>} title={String(tr.methodAndMaterials)}
               detail={<>
                 <Link href={`/catalogue/${tr.artworkId}`} className="text-accent underline">{String(tr.artworkLabel ?? say("Open object"))}</Link>
-                {[tr.authorizedBy && say("Authorised by {authorizedBy}", { authorizedBy: tr.authorizedBy }), tr.startDate && say("Started {startDate}", { startDate: tr.startDate }), tr.outcomeNotes && say("Outcome on {completionDate}: {outcomeNotes}", { completionDate: tr.completionDate, outcomeNotes: tr.outcomeNotes })].filter(Boolean).map((line) => `\n${line}`).join("")}
+                {[tr.authorizedBy && say("Authorised by {authorizedBy}", { authorizedBy: tr.authorizedBy }), tr.startDate && say("Started {startDate}", { startDate: fmtDate(String(tr.startDate)) }), tr.outcomeNotes && say("Outcome on {completionDate}: {outcomeNotes}", { completionDate: fmtDate(String(tr.completionDate)), outcomeNotes: tr.outcomeNotes })].filter(Boolean).map((line) => `\n${line}`).join("")}
                 {operator?.permissions.canViewValuations && tr.costAmount != null && <>{" "}{say("Cost:")}{" "}<bdi>{formatMoney(String(tr.costAmount), String(tr.currency ?? ""))}</bdi></>}
               </>}>
               {may && status === "proposed" && (

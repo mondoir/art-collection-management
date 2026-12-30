@@ -1,4 +1,7 @@
-{"\nApproved by {approvedBy}":"Goedgekeurd door {approvedBy}",
+{"Temporary number":"Tijdelijk nummer",
+"Start loan":"Bruikleen starten",
+"Record return":"Retour registreren",
+"\nApproved by {approvedBy}":"Goedgekeurd door {approvedBy}",
 "\nPermitted: {permittedUses}":"Toegestaan: {permittedUses}",
 "\nTerms: {licenseTerms}":"Voorwaarden: {licenseTerms}",
 " (Custom)":" (Aangepast)",

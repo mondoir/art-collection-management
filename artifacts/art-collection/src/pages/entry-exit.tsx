@@ -92,7 +92,7 @@ export default function EntryExit() {
                 <tr key={r.id} className="row-link" data-testid={`row-entry-exit-${r.id}`}>
                   <Td>{r.recordType === "entry" ? <ArrowDownLeft className="h-4 w-4 text-[hsl(168_40%_34%)]" /> : <ArrowUpRight className="h-4 w-4 text-accent" />}</Td>
                   <Td className="whitespace-nowrap font-mono text-xs" dir="ltr">{r.referenceNumber}</Td>
-                  <Td className="min-w-[160px]">{r.artworkId ? <Link href={`/catalogue/${r.artworkId}`} className="font-display hover:underline">{r.artworkTitle}</Link> : null}<div className="text-xs text-muted-foreground">{r.objectSummary}</div></Td>
+                  <Td className="min-w-[160px]">{r.artworkId ? <Link href={`/catalogue/${r.artworkId}`} className="font-display hover:underline">{r.artworkTitle}</Link> : null}{r.objectSummary !== r.artworkTitle && <div className="text-xs text-muted-foreground">{r.objectSummary}</div>}</Td>
                   <Td className="min-w-[150px] text-sm">{r.counterpartyName}<div className="text-xs text-muted-foreground">{r.counterpartyContact}</div></Td>
                   <Td className="whitespace-nowrap text-xs">{tEnum(r.reason)}<ReceiptDiscrepancy receipt={r} /></Td>
                   <Td className="whitespace-nowrap font-mono text-xs" dir="ltr">{fmtDate(r.recordedDate)}</Td>

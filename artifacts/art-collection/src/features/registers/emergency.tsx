@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { given, useAction } from "@/features/actions/action-dialog";
 import { RegisterPanel, RegisterRow } from "@/features/actions/register-panel";
 import type { usePages } from "@/features/paging/use-pages";
-import { today } from "@/lib/format";
+import { fmtDate, today } from "@/lib/format";
 import { useAppRuntime } from "@/lib/settings-context";
 
 export function EmergencyPlans({ list }: { list: ReturnType<typeof usePages<"emergency-plans">> }) {
@@ -31,7 +31,7 @@ export function EmergencyPlans({ list }: { list: ReturnType<typeof usePages<"eme
         {list.pageItems.map((e) => {
           const id = String(e.id), code = String(e.planCode), status = String(e.status), path = `/emergency-plans/${id}`;
           return (
-            <RegisterRow key={id} status={status} meta={<bdi>{code} · v{String(e.version)} · {String(e.ownerName)}{e.lastDrillDate ? say(" · Last drill {value}", { value: String(e.lastDrillDate) }) : say(" · No drill recorded")}</bdi>}
+            <RegisterRow key={id} status={status} meta={<bdi>{code} · v{String(e.version)} · {String(e.ownerName)}{e.lastDrillDate ? say(" · Last drill {value}", { value: fmtDate(String(e.lastDrillDate)) }) : say(" · No drill recorded")}</bdi>}
               title={String(e.title)} detail={String(e.salvageInstructions)}>
               {may && status === "active" && (
                 <>

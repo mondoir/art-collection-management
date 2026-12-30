@@ -187,7 +187,7 @@ export const itCore: Record<EnCoreKey, string> = {
 
   dashEyebrow: "Panoramica direzionale",
   dashTitle: "Stato della collezione",
-  dashDesc: "Patrimonio, valore assicurato e indicatori documentali calcolati dal registro di questo server.",
+  dashDesc: "Patrimonio, prestiti, controlli conservativi e indicatori documentali calcolati dal registro di questo server.",
   dashTotalVal: "Valutazione attuale",
   dashObjects: "Opere",
   dashOverdueLoans: "Prestiti scaduti",
@@ -208,7 +208,7 @@ export const itCore: Record<EnCoreKey, string> = {
 
   catEyebrow: "Registrar : Acquisizione, inventario e catalogazione",
   catTitle: "Registro di inventario",
-  catDesc: "L'elenco ufficiale di ogni opera formalmente accolta nella collezione.",
+  catDesc: "Tutti gli oggetti in custodia, inventariati o ricevuti temporaneamente.",
   catAddBtn: "Inventaria opera",
   catSearchPlaceholder: "Titolo, artista o numero di inventario",
   catAllStatuses: "Tutti gli stati",

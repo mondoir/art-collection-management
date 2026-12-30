@@ -1,4 +1,5 @@
 import {usePages} from "@/features/paging/use-pages";
+import { DemoPublicApi } from "@/components/demo-public-api";
 import { ApiAccess } from "@/features/publication/api-access";
 import {PublicationReviewButton} from "@/features/publication/review";
 import { useState } from "react";
@@ -101,7 +102,7 @@ export default function Publishing() {
                     <tr key={a.id} data-testid={`row-publish-${a.id}`}>
                       <Td>
                         <div className="font-medium">{a.title}</div>
-                        <div className="font-mono text-xs text-muted-foreground" dir="ltr">{a.accessionNumber} : {a.artistMaker}</div>
+                        <div className="font-mono text-xs text-muted-foreground" dir="ltr">{a.accessionNumber ?? a.objectNumber} : {a.artistMaker}</div>
                       </Td>
                       <Td className="font-mono text-xs text-muted-foreground" dir="ltr">/{a.publicSlug || a.id}</Td>
                       <Td>
@@ -139,6 +140,7 @@ export default function Publishing() {
       </div>
 
       {canManageKeys && <ApiAccess />}
+      {canManageKeys && <DemoPublicApi />}
       <ConfirmDialog
         open={Boolean(rightsChange)}
         onOpenChange={(open) => !open && setRightsChange(null)}

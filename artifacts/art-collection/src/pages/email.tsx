@@ -1,5 +1,6 @@
 import { say, serverText } from "@/lib/i18n/phrase";
 import type { FormEvent } from "react";
+import { ServerOnly } from "@/components/demo-server-notice";
 import { ErrorState, Field, Page, PageHeader, Panel, SkeletonRows } from "@/components/kit";
 import { Button } from "@/components/ui/button";
 import { MailHistory } from "@/features/email/mail-history";
@@ -40,6 +41,7 @@ export default function EmailSettings() {
         {state === "server" && <span className="mt-1 block text-muted-foreground" dir="ltr">{status.data.from} · {status.data.publicUrl}</span>}
       </p>
 
+      <ServerOnly>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Panel title={t("mailServerTitle")}>
           <form className="space-y-4 p-5" onSubmit={submit}>
@@ -84,6 +86,7 @@ export default function EmailSettings() {
         </Panel>
         <MailHistory history={status.data.history} />
       </div>
+      </ServerOnly>
     </Page>
   );
 }

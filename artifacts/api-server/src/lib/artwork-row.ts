@@ -12,10 +12,11 @@ export async function locationNames(ids: Id[], tx: Tx | typeof db = db) {
       id: locationsTable.id,
       code: locationsTable.code,
       name: locationsTable.name,
+      locationType: locationsTable.locationType,
     })
     .from(locationsTable)
     .where(inArray(locationsTable.id, wanted));
-  return new Map(rows.map((l) => [l.id, `${l.code} - ${l.name}`]));
+  return new Map(rows.map((l) => [l.id, l.locationType === "external_loan" ? l.name : `${l.code} - ${l.name}`]));
 }
 /** The catalogue view of an artwork, without what the role may not read. */
 export function formatArtworkRow(

@@ -43,7 +43,7 @@ export default function ArtworkDetailPage() {
   const [dlg, setDlg] = useState<Dlg>(null);
   const { toast } = useToast();
   const refresh = useRefresh();
-  const { formatMoney, settings, operator, t } = useAppRuntime();
+  const { formatMoney, settings, operator, t, tEnum } = useAppRuntime();
   const can = operator?.permissions;
   const fileRef = useRef<HTMLInputElement>(null);
   const [processingImg, setProcessingImg] = useState(false);
@@ -109,9 +109,9 @@ export default function ArtworkDetailPage() {
   if (isError || !a) return <Page><h1 className="sr-only">{t("artNotFound")}</h1><ErrorState onRetry={() => refetch()} error={error} message={say("This object record could not be loaded. It may have been removed.")} /></Page>;
 
   const meta: [string, ReactNode][] = [
-    [say("Accession number"), <span className="font-mono">{a.accessionNumber}</span>], [say("Artist / maker"), a.artistMaker], [say("Date"), a.creationDate], [say("Period / culture"), a.periodCulture],
+    [a.accessionNumber ? say("Accession number") : say("Temporary number"), <span className="font-mono">{a.accessionNumber ?? a.objectNumber}</span>], [say("Artist / maker"), a.artistMaker], [say("Date"), a.creationDate], [say("Period / culture"), a.periodCulture],
     [say("Classification"), human(a.classification)], [say("Medium / materials"), a.mediumMaterials], [say("Dimensions"), a.dimensions], [say("Weight"), a.weightKg != null ? `${a.weightKg} kg` : null],
-    [say("Inscriptions / marks"), a.inscriptionsMarks], [say("Legal status"), human(a.legalStatus)], [say("Acquisition"), [a.acquisitionMethod, a.acquisitionSource].filter(Boolean).join(", ") || null],
+    [say("Inscriptions / marks"), a.inscriptionsMarks], [say("Legal status"), human(a.legalStatus)], [say("Acquisition"), [a.acquisitionMethod && tEnum(a.acquisitionMethod), a.acquisitionSource].filter(Boolean).join(", ") || null],
     [say("Acquired"), a.acquisitionDate ? fmtDate(a.acquisitionDate) : null], [say("Credit line"), a.creditLine], [say("Normal location"), a.normalLocationName], [say("Current location"), a.currentLocationName],
     [say("Insurance policy"), a.insurancePolicyRef], [say("Last inventory"), a.lastInventoryDate ? fmtDate(a.lastInventoryDate) : null], [say("Inventory"), a.inventoryVerified ? say("Verified") : say("Unverified")],
   ];
@@ -184,7 +184,7 @@ export default function ArtworkDetailPage() {
           </div>
         </div>
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2"><Pill value={a.status} /><Pill value={a.conditionGrade} />{(a.historyTotals?.conditionReports ?? a.conditionReports.length) === 0 && <span className="text-xs text-muted-foreground">{t("condNoneOnFile")}</span>}<span className="eyebrow" dir="ltr">{a.accessionNumber}</span></div>
+          <div className="flex flex-wrap items-center gap-2"><Pill value={a.status} /><Pill value={a.conditionGrade} />{(a.historyTotals?.conditionReports ?? a.conditionReports.length) === 0 && <span className="text-xs text-muted-foreground">{t("condNoneOnFile")}</span>}<span className="eyebrow" dir="ltr">{a.accessionNumber ?? a.objectNumber}</span></div>
           <h1 className="mt-3 font-display text-4xl font-light leading-tight md:text-5xl" data-testid="text-title">{a.title}</h1>
           <p className="mt-2 text-lg text-muted-foreground">{a.artistMaker}{a.creationDate && `, ${a.creationDate}`}</p>
           {a.status==="deaccessioned"&&<CustodyPanel key={id} id={id} location={a.currentLocationName} canVerify={operator?.user.role==="registrar"||operator?.user.role==="super_admin"} onChange={async()=>{await refetch();refresh()}}/>}
@@ -243,14 +243,14 @@ export default function ArtworkDetailPage() {
         <AlertDialogContent className="bg-card">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-display text-2xl font-light">{say("Delete this non-accessioned record?")}</AlertDialogTitle>
-            <AlertDialogDescription>{say("{accessionNumber} will be removed from active listings. The audit trail keeps a permanent record of the action.", { accessionNumber: a.accessionNumber })}</AlertDialogDescription>
+            <AlertDialogDescription>{say("{accessionNumber} will be removed from active listings. The audit trail keeps a permanent record of the action.", { accessionNumber: a.accessionNumber ?? a.objectNumber })}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel data-testid="button-cancel-confirm">{say("Keep record")}</AlertDialogCancel>
             <AlertDialogAction data-testid="button-confirm" className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={(e) => {
                 e.preventDefault();
-                del.mutate({ id: a.id }, { onSuccess: () => { refresh(); toast({ title: say("Record deleted"), description: a.accessionNumber }); nav("/catalogue"); }, onError: (er) => toast({ title: say("Delete failed"), description: errMsg(er), variant: "destructive" }) });
+                del.mutate({ id: a.id }, { onSuccess: () => { refresh(); toast({ title: say("Record deleted"), description: a.accessionNumber ?? a.objectNumber }); nav("/catalogue"); }, onError: (er) => toast({ title: say("Delete failed"), description: errMsg(er), variant: "destructive" }) });
               }}>
               {del.isPending && <Loader2 className="me-2 h-4 w-4 animate-spin" />}{say("Delete record")}</AlertDialogAction>
           </AlertDialogFooter>
@@ -261,7 +261,7 @@ export default function ArtworkDetailPage() {
         <DialogContent className="max-w-lg bg-card">
           <DialogHeader>
             <DialogTitle className="font-display text-2xl font-light">{say("Record deaccession approval")}</DialogTitle>
-            <DialogDescription>{say("Approval removes {accessionNumber} from the public catalogue. Its location stays on record until physical handover or destruction is verified.", { accessionNumber: a.accessionNumber })}</DialogDescription>
+            <DialogDescription>{say("Approval removes {accessionNumber} from the public catalogue. Its location stays on record until physical handover or destruction is verified.", { accessionNumber: a.accessionNumber ?? a.objectNumber })}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 py-2 text-sm">
             <div>
@@ -316,7 +316,7 @@ export default function ArtworkDetailPage() {
                   await refetch();
                   refresh();
                   setDlg(null);
-                  toast({ title: say("Object formally deaccessioned"), description: say("{accessionNumber} remains in physical custody until handover or destruction is verified.", { accessionNumber: a.accessionNumber }) });
+                  toast({ title: say("Object formally deaccessioned"), description: say("{accessionNumber} remains in physical custody until handover or destruction is verified.", { accessionNumber: a.accessionNumber ?? a.objectNumber }) });
                 } catch (er) {
                   toast({ title: say("Deaccession failed"), description: errMsg(er), variant: "destructive" });
                 } finally {
@@ -333,7 +333,7 @@ export default function ArtworkDetailPage() {
         <DialogContent className="max-w-md bg-card">
           <DialogHeader>
             <DialogTitle className="font-display text-2xl font-light">{say("Renumber Object (Super Admin)")}</DialogTitle>
-            <DialogDescription>{say("Previous number {accessionNumber} will be preserved automatically in Other Numbers and the audit trail.", { accessionNumber: a.accessionNumber })}</DialogDescription>
+            <DialogDescription>{say("Previous number {accessionNumber} will be preserved automatically in Other Numbers and the audit trail.", { accessionNumber: a.accessionNumber ?? a.objectNumber })}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 py-2 text-sm">
             <div>
@@ -359,7 +359,7 @@ export default function ArtworkDetailPage() {
                   await refetch();
                   refresh();
                   setDlg(null);
-                  toast({ title: say("Object renumbered"), description: `${a.accessionNumber} -> ${newNumber.trim()}` });
+                  toast({ title: say("Object renumbered"), description: `${a.accessionNumber ?? a.objectNumber} -> ${newNumber.trim()}` });
                 } catch (er) {
                   toast({ title: say("Renumber failed"), description: errMsg(er), variant: "destructive" });
                 } finally {

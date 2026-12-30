@@ -5,14 +5,14 @@ import { Button } from "@/components/ui/button";
 import { given, useAction } from "@/features/actions/action-dialog";
 import { RegisterPanel, RegisterRow } from "@/features/actions/register-panel";
 import type { usePages } from "@/features/paging/use-pages";
-import { today } from "@/lib/format";
+import { fmtDate, today } from "@/lib/format";
 import { useAppRuntime } from "@/lib/settings-context";
 
 // Read when drawn, so it follows the language.
 const TYPES = () => [["exhibition", say("Internal exhibition")], ["research", say("Scholarly research")], ["photography", say("Photography / filming")], ["handling", say("Study / handling")], ["publication", say("Publication")]] as const;
 
 export function Uses({ list }: { list: ReturnType<typeof usePages<"collection-uses">> }) {
-  const { operator } = useAppRuntime();
+  const { operator, tEnum } = useAppRuntime();
   const may = Boolean(operator?.permissions.canMutateCatalogue);
   const { ask, dialog } = useAction();
   return (
@@ -44,7 +44,7 @@ export function Uses({ list }: { list: ReturnType<typeof usePages<"collection-us
             })}>{label}</Button>
           );
           return (
-            <RegisterRow key={id} status={status} meta={<bdi>{number} · {String(u.useType)} · {String(u.startDate)}{" "}{say("to")}{" "}{String(u.endDate)}</bdi>}
+            <RegisterRow key={id} status={status} meta={<bdi>{number} · {tEnum(String(u.useType))} · {fmtDate(String(u.startDate))}{" "}{say("to")}{" "}{fmtDate(String(u.endDate))}</bdi>}
               title={<>{String(u.purpose)} ({String(u.requesterName)})</>}
               detail={<><Link href={`/catalogue/${u.artworkId}`} className="text-accent underline">{String(u.artworkLabel ?? say("Open object"))}</Link>{u.approvedBy ? say("\nApproved by {approvedBy}", { approvedBy: u.approvedBy }) : ""}{u.outputNotes ? `\n${u.outputNotes}` : ""}</>}>
               {may && status === "requested" && move(say("Approve"), "approved", say("Your name is recorded as approver."))}

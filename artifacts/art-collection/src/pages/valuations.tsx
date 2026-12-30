@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { Plus, Coins, FileText } from "lucide-react";
 import { usePages } from "@/features/paging/use-pages";
-import { useGetValuationTotals } from "@workspace/api-client-react";
 import { Page, PageHeader, Panel, ResponsiveTable, SkeletonRows, ErrorState, EmptyState, Seg, Th, Td } from "@/components/kit";
 import { Button } from "@/components/ui/button";
 import { ValuationForm } from "@/components/forms";
@@ -19,10 +18,6 @@ export default function Valuations() {
   const [open, setOpen] = useState(false);
   const [type, setType] = useState("");
   const pg = usePages("valuations", { valuationType: type }, canView);
-  const ledger = useGetValuationTotals({ query: { enabled: canView } });
-  const totals = VAL_TYPES.map(
-    (vt) => [vt, (ledger.data ?? []).filter((row) => row.valuationType === vt)] as const,
-  );
   // Past its date and coming up are different jobs.
   const renewal = (d?: string | null) => {
     if (!d) return null;
@@ -47,16 +42,6 @@ export default function Valuations() {
         </Panel>
       ) : (
         <>
-      <div className="mb-5 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-card-border bg-card-border md:grid-cols-4">
-        {totals.map(([vt, grouped]) => (
-          <div key={vt} className="bg-card px-5 py-4">
-            <div className="eyebrow">{tEnum(vt)}</div>
-            <div className="mt-1 space-y-0.5 break-words font-display text-xl font-light" dir="ltr">
-              {ledger.isLoading ? t("loading") : ledger.isError ? <Button variant="outline" size="sm" onClick={() => ledger.refetch()}>{t("retry")}</Button> : grouped.length === 0 ? <span className="text-sm text-muted-foreground">{t("notRecorded")}</span> : grouped.map((g) => <div key={g.currency}>{formatMoney(g.total, g.currency)}</div>)}
-            </div>
-          </div>
-        ))}
-      </div>
       <div className="mb-4"><Seg testid="filter-valuation" value={type} onChange={setType} options={[{ value: "", label: t("valAllTypes") }, ...VAL_TYPES.map((vt) => ({ value: vt, label: tEnum(vt) }))]} /></div>
       <Panel>
         {pg.isLoading ? <SkeletonRows /> : pg.isError ? <ErrorState onRetry={() => pg.refetch()} /> : !pg.totalItems && !pg.query ? <EmptyState icon={<Coins className="h-6 w-6" />} title={t("valEmpty")} body="" action={canManage ? <Button onClick={() => setOpen(true)}>{t("valAddBtn")}</Button> : undefined} /> : (

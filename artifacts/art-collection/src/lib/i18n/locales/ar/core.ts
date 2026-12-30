@@ -194,7 +194,7 @@ export const arCore: Record<EnCoreKey, string> = {
   // Dashboard
   dashEyebrow: "نظرة تنفيذية عامة",
   dashTitle: "حالة المجموعة الفنية",
-  dashDesc: "المقتنيات والقيمة المؤمّنة ومؤشرات سلامة التوثيق المحسوبة من سجل هذا الخادم.",
+  dashDesc: "المقتنيات والإعارات وفحوص الحالة وسلامة التوثيق، محسوبة من سجل هذا الخادم.",
   dashTotalVal: "التقييم الحالي",
   dashObjects: "القطع",
   dashOverdueLoans: "الإعارات المتأخرة",
@@ -216,7 +216,7 @@ export const arCore: Record<EnCoreKey, string> = {
   // Catalogue
   catEyebrow: "أمين السجل : الاقتناء والتقييد والفهرسة",
   catTitle: "سجل الاقتناء",
-  catDesc: "القائمة المعتمدة لكل قطعة تم قبولها رسمياً في المجموعة.",
+  catDesc: "كل قطعة في عهدتك، سواء أكانت مسجّلة في المجموعة أم محفوظة مؤقتاً.",
   catAddBtn: "تقييد قطعة",
   catSearchPlaceholder: "العنوان أو الفنان أو رقم الاقتناء",
   catAllStatuses: "جميع الحالات",

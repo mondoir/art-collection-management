@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/format";
 import { say } from "@/lib/i18n/phrase";
 import { BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,7 +32,7 @@ export function Reviews({ list }: { list: ReturnType<typeof usePages<"collection
         {list.pageItems.map((r) => {
           const id = String(r.id), number = String(r.reviewNumber), status = String(r.status);
           return (
-            <RegisterRow key={id} status={status} meta={<bdi>{number} · {String(r.reviewDate)} · {String(r.assessorName)}</bdi>} title={<>{String(r.title)} ({String(r.scope)})</>}
+            <RegisterRow key={id} status={status} meta={<bdi>{number} · {fmtDate(String(r.reviewDate))} · {String(r.assessorName)}</bdi>} title={<>{String(r.title)} ({String(r.scope)})</>}
               detail={[String(r.criteriaMethodology), status === "completed" ? say("Recommendation: {value}", { value: String(r.recommendation).replace("_", " ") }) : "", r.significanceSummary ? String(r.significanceSummary) : ""].filter(Boolean).join("\n")}>
               {may && status === "planned" && (
                 <Button size="sm" variant="outline" onClick={() => ask({ title: say("Start {number}", { number: number }), desc: say("Marks the review as under way."), submit: say("Start"), path: `/collection-reviews/${id}`, body: () => ({ status: "in_progress" }), done: say("Review started") })}>{say("Start")}</Button>

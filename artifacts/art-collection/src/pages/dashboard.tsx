@@ -28,8 +28,7 @@ const GRADE_COLOR: Record<string, string> = {
 
 export default function Dashboard() {
   const { data: d, isLoading, isError, refetch } = useGetDashboardSummary();
-  const { settings, operator, formatMoney, t, tEnum } = useAppRuntime();
-  const seesValues = Boolean(operator?.permissions.canViewValuations);
+  const { settings, operator, t, tEnum } = useAppRuntime();
   const seesAudit = canOpen("/audit", operator);
   if (isError) return <Page><ErrorState onRetry={() => refetch()} /></Page>;
 
@@ -60,22 +59,8 @@ export default function Dashboard() {
         desc={t("dashDesc")}
       />
       <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
-        <Panel className="relative overflow-hidden p-7">
-          <div className="eyebrow">{t("dashTotalVal")}</div>
-          {isLoading ? (
-            <Skeleton className="mt-3 h-14 w-80 bg-muted" />
-          ) : !seesValues || !d?.valuationTotalsByCurrency?.length ? (
-            <p className="mt-2 font-display text-2xl text-muted-foreground" data-testid="text-total-valuation">{t(seesValues ? "dashNoValuations" : "inRestricted")}</p>
-          ) : (
-            <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2" data-testid="text-total-valuation" dir="ltr">
-              {d.valuationTotalsByCurrency.map((row) => (
-                <span key={row.currency} className="min-w-0 break-words font-display text-3xl font-light tracking-tight md:text-4xl only:md:text-5xl">
-                  {formatMoney(row.total, row.currency)}
-                </span>
-              ))}
-            </div>
-          )}
-          <div className="mt-6 grid grid-cols-3 gap-4 border-t border-border pt-5">
+        <Panel className="flex items-center p-7">
+          <div className="grid w-full grid-cols-3 gap-4">
             <Stat href="/catalogue?show=all" label={t("dashObjects")} v={d?.totalArtworks} loading={isLoading} testid="text-total-artworks" />
             <Stat href="/loans?view=overdue" label={t("dashOverdueLoans")} v={d?.overdueLoansCount} loading={isLoading} alert={!!d?.overdueLoansCount} testid="text-overdue-loans" />
             <Stat href="/condition?view=due" label={t("dashChecksDue")} v={d?.upcomingConditionChecksCount} loading={isLoading} alert={!!d?.upcomingConditionChecksCount} testid="text-checks-due" />
@@ -249,9 +234,9 @@ function Stat({ href, label, v, loading, alert, testid }: { href: string; label:
     <div>
       <div className="eyebrow">{label}</div>
       {loading ? (
-        <Skeleton className="mt-1 h-7 w-10 bg-muted" />
+        <Skeleton className="mt-1 h-10 w-12 bg-muted" />
       ) : (
-        <Link href={href} data-testid={testid} className={`mt-1 inline-block min-w-11 font-display text-2xl underline decoration-border underline-offset-4 hover:decoration-accent ${alert ? "text-destructive" : ""}`}>
+        <Link href={href} data-testid={testid} className={`mt-1 inline-block min-w-11 font-display text-4xl font-light underline decoration-border underline-offset-4 hover:decoration-accent ${alert ? "text-destructive" : ""}`}>
           {v}
         </Link>
       )}

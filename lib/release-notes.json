@@ -1,6 +1,25 @@
 {
   "releases": [
     {
+      "version": "1.1.1",
+      "date": "2026-12-31",
+      "highlights": [
+        "The side menu is grouped into sections, so you can find every page without a long scroll."
+      ],
+      "features": [],
+      "improvements": [
+        "The side menu has sections for Collection, Care and records, Loans and exhibitions, Oversight, Administration and Help. Open and close them as you like; your choice is remembered in your browser.",
+        "The section of the page you are on opens by itself.",
+        "On wide screens, Sign out appears once, in the top bar."
+      ],
+      "fixes": [],
+      "security": [],
+      "breaking": [],
+      "actions": [
+        "Update through your usual host procedure. A verified backup is taken before the switch."
+      ]
+    },
+    {
       "version": "1.1.0",
       "date": "2026-12-31",
       "highlights": [

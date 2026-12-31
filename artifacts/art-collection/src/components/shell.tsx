@@ -4,77 +4,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import { SessionsDialog } from "@/components/users/sessions-dialog";
 import { usePresence } from "@/hooks/use-presence";
 import { Link, useLocation } from "wouter";
-import {
-  LayoutDashboard,
-  ClipboardCheck,
-  Library,
-  MapPin,
-  ArrowLeftRight,
-  Stethoscope,
-  Handshake,
-  Coins,
-  ScrollText,
-  FileBarChart2,
-  ShieldCheck,
-  Globe,
-  HardDrive,
-  Upload,
-  Scale,
-  Users,
-  Settings,
-  BookOpen, Sparkles,
-  Menu,
-  X,
-  ArrowUpCircle,
-  LogOut,
-  Mail,
-  QrCode,
-  Contact,
-  Frame,
-} from "lucide-react";
+import { Menu, X, ShieldCheck, ArrowUpCircle, LogOut } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { type InstanceInfo } from "@workspace/api-client-react";
-import { cn } from "@/lib/utils";
 import { human } from "@/lib/format";
 import { useAppRuntime } from "@/lib/settings-context";
 import { Mark } from "@/components/brand-mark";
-import { canOpen } from "@/lib/access";
-import type { TranslationKey } from "@/lib/i18n";
-
-const NAV: Array<{ href: string; key: TranslationKey; icon: typeof LayoutDashboard; proc: string }> = [
-  { href: "/", key: "navOverview", icon: LayoutDashboard, proc: "00" },
-  { href: "/intake", key: "navIntake", icon: ClipboardCheck, proc: "WF" },
-  { href: "/entry-exit", key: "navEntryExit", icon: ArrowLeftRight, proc: "01" },
-  { href: "/catalogue", key: "navCatalogue", icon: Library, proc: "02" },
-  { href: "/locations", key: "navLocations", icon: MapPin, proc: "03" },
-  { href: "/scan", key: "navScan", icon: QrCode, proc: "04" },
-  { href: "/condition", key: "navCondition", icon: Stethoscope, proc: "05" },
-  { href: "/authorities", key: "navAuthorities", icon: Contact, proc: "06" },
-  { href: "/loans", key: "navLoans", icon: Handshake, proc: "07" },
-  { href: "/valuations", key: "navValuations", icon: Coins, proc: "08" },
-  { href: "/audit", key: "navAudit", icon: ScrollText, proc: "09" },
-  { href: "/governance", key: "navGovernance", icon: ShieldCheck, proc: "10" },
-  { href: "/registers", key: "navRegisters", icon: Library, proc: "11" },
-  { href: "/reports", key: "navReports", icon: FileBarChart2, proc: "12" },
-  { href: "/exhibitions", key: "navExhibitions", icon: Frame, proc: "13" },
-];
-
-const ADMIN_NAV: Array<{
-  href: string;
-  key: TranslationKey;
-  icon: typeof Globe;
-}> = [
-  { href: "/help", key: "navHelp", icon: BookOpen },
-  { href: "/whats-new", key: "navWhatsNew", icon: Sparkles },
-  { href: "/publishing", key: "navPublishing", icon: Globe },
-  { href: "/users", key: "navUsers", icon: Users },
-  { href: "/settings", key: "navSettings", icon: Settings },
-  // The browser-only demo has no server to send mail.
-  { href: "/email", key: "mailNav" as const, icon: Mail },
-  { href: "/migrations", key: "navMigrations", icon: Upload },
-  { href: "/system", key: "navSystem", icon: HardDrive },
-  { href: "/legal", key: "navLegal", icon: Scale },
-];
+import { ShellNav } from "@/components/shell-nav";
 
 export function Shell({ instanceInfo, children }: { instanceInfo: InstanceInfo; children: ReactNode }) {
   const [loc] = useLocation();
@@ -105,7 +41,6 @@ export function Shell({ instanceInfo, children }: { instanceInfo: InstanceInfo; 
       window.alert(t("usrSignOutFailed"));
     }
   };
-  const active = (h: string) => (h === "/" ? loc === "/" : loc.startsWith(h));
 
   useEffect(() => {
     let cancelled = false;
@@ -163,49 +98,7 @@ export function Shell({ instanceInfo, children }: { instanceInfo: InstanceInfo; 
     };
   }, [operator?.permissions?.canManageSettings]);
 
-  const nav = (
-    <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-3">
-      <div className="eyebrow px-3 pb-2 pt-3 !text-sidebar-foreground/70">{t("registrarProcedures")}</div>
-      {NAV.filter((n) => canOpen(n.href, operator)).map((n) => (
-        <Link
-          key={n.href}
-          href={n.href}
-          onClick={() => setOpen(false)}
-          data-testid={`link-nav-${n.href.slice(1) || "overview"}`}
-          className={cn(
-            "group relative flex items-center gap-3 rounded px-3 py-1.5 text-[13.5px] transition-colors",
-            active(n.href)
-              ? "bg-sidebar-accent text-sidebar-accent-foreground"
-              : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
-          )}
-        >
-          {active(n.href) && <span className="absolute start-0 top-1/2 h-5 w-[2px] -translate-y-1/2 bg-sidebar-primary" />}
-          <n.icon className={cn("h-4 w-4", active(n.href) ? "text-sidebar-primary" : "")} />
-          <span className="flex-1">{t(n.key)}</span>
-          <span className="font-mono text-[10px] opacity-80">{n.proc}</span>
-        </Link>
-      ))}
-      <div className="eyebrow px-3 pb-2 pt-4 !text-sidebar-foreground/70">{t("administration")}</div>
-      {ADMIN_NAV.filter((n) => canOpen(n.href, operator)).map((n) => (
-        <Link
-          key={n.href}
-          href={n.href}
-          onClick={() => setOpen(false)}
-          data-testid={`link-nav-${n.href.slice(1)}`}
-          className={cn(
-            "group relative flex items-center gap-3 rounded px-3 py-1.5 text-[13.5px] transition-colors",
-            active(n.href)
-              ? "bg-sidebar-accent text-sidebar-accent-foreground"
-              : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
-          )}
-        >
-          {active(n.href) && <span className="absolute start-0 top-1/2 h-5 w-[2px] -translate-y-1/2 bg-sidebar-primary" />}
-          <n.icon className={cn("h-4 w-4", active(n.href) ? "text-sidebar-primary" : "")} />
-          <span className="flex-1">{t(n.key)}</span>
-        </Link>
-      ))}
-    </nav>
-  );
+  const nav = <ShellNav location={loc} onNavigate={() => setOpen(false)} />;
 
   const badge = (
     <div className="mx-3 mb-3 space-y-2">
@@ -256,7 +149,7 @@ export function Shell({ instanceInfo, children }: { instanceInfo: InstanceInfo; 
           onClick={() => void handleSignOut()}
           disabled={signingOut}
           data-testid="button-sign-out-sidebar"
-          className="flex w-full items-center justify-center gap-2 rounded border border-sidebar-border/80 bg-sidebar-accent/20 px-3 py-2 text-[12px] font-medium text-sidebar-foreground/85 transition-colors hover:border-sidebar-primary/50 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded border lg:hidden border-sidebar-border/80 bg-sidebar-accent/20 px-3 py-2 text-[12px] font-medium text-sidebar-foreground/85 transition-colors hover:border-sidebar-primary/50 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground disabled:opacity-50"
         >
           <LogOut className="h-3.5 w-3.5" />
           <span>{signingOut ? say("Signing out...") : say("Sign out")}</span>

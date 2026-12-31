@@ -2,6 +2,11 @@
 
 Implementation and migration details. Notes for users are in [CHANGELOG.md](../CHANGELOG.md).
 
+## 1.1.1
+
+- Interface only: no database migration, API or backup format change.
+- Sidebar sections are defined in `artifacts/art-collection/src/lib/nav.ts`. Open sections are stored in the browser under `nav-open-groups`.
+
 ## 1.1.0
 
 - Database migrations 0057 to 0061 add tables and columns only. Earlier data is unchanged.

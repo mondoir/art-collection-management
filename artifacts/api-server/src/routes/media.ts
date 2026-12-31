@@ -1,3 +1,4 @@
+import { inputIssue } from "../lib/input-issue";
 import {mediaAdmission} from "../lib/media-admission";
 import {metadata,derivative} from "../lib/media-derivatives";
 import {inspectImage,decodePayload} from "../lib/image-bounds";
@@ -96,7 +97,7 @@ router.post(
     try {
       const parsed = UploadMediaAssetBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ error: "Invalid image upload payload.", code: "VALIDATION_ERROR" });
+        res.status(400).json({ error: inputIssue(parsed.error, "Invalid image upload payload."), code: "VALIDATION_ERROR" });
         return;
       }
 

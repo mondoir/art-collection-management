@@ -9,6 +9,7 @@ export * from "./artworks";
 export * from "./authorities";
 export * from "./artwork-relations";
 export * from "./exhibitions";
+export * from "./provenance";
 export * from "./artwork-descriptions";
 export * from "./movements";
 export * from "./entry-exits";

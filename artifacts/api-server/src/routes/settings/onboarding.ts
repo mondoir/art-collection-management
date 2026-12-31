@@ -1,3 +1,4 @@
+import { inputIssue } from "../../lib/input-issue";
 import { Router, type IRouter } from "express";
 import { lockManager } from "../../lib/admin-continuity";
 import { requireCurrency } from "../../lib/organisation-currency";
@@ -92,7 +93,7 @@ router.post("/onboarding/complete", requirePermission("canManageSettings"), asyn
     const parsed = onboardingSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
-        error: parsed.error.issues[0]?.message ?? "Please complete all required onboarding fields.",
+        error: inputIssue(parsed.error, "Please complete all required onboarding fields."),
         code: "VALIDATION_ERROR",
       });
       return;

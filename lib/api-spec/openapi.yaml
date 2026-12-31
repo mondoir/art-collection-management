@@ -1100,6 +1100,20 @@ paths:
             application/x-ndjson:
               schema: { type: string }
 
+  /artworks/classifications:
+    get:
+      operationId: listArtworkClassifications
+      tags: [artworks]
+      summary: Classifications carried by catalogue records
+      responses:
+        "200":
+          description: Distinct classifications in use
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
   /artworks/next-accession:
     get:
       operationId: getNextAccessionNumber
@@ -1994,7 +2008,7 @@ components:
         onLoanInCount: { type: integer }
         inConservationCount: { type: integer }
         publishedCount: { type: integer }
-        totalValuationAed: { type: ["string", "null"] }
+        totalValuationAed: { type: ["string", "null"], description: "Legacy name. A total in the single currency of the valuations, not necessarily AED; null when they use more than one." }
         valuationTotalsByCurrency:
           type: array
           items:
@@ -2594,7 +2608,7 @@ components:
         artworkTitle: { type: ["string", "null"] }
         accessionNumber: { type: ["string", "null"] }
         valuationType: { type: string }
-        amountAed: { type: string }
+        amountAed: { type: string, description: "Legacy name. The amount is in the currency given beside it, which is not necessarily AED." }
         currency: { type: string }
         valuerName: { type: string }
         valuerOrganization: { type: ["string", "null"] }
@@ -2612,7 +2626,7 @@ components:
       properties:
         artworkId: { type: integer }
         valuationType: { type: string }
-        amountAed: { type: ["string", "number"] }
+        amountAed: { type: ["string", "number"], description: "Legacy name. The amount is in the currency given beside it, which is not necessarily AED." }
         currency: { type: ["string", "null"] }
         valuerName: { type: string, minLength: 2 }
         valuerOrganization: { type: ["string", "null"] }

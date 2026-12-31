@@ -2,6 +2,17 @@
 
 Implementation and migration details. Notes for users are in [CHANGELOG.md](../CHANGELOG.md).
 
+## 1.2.0
+
+- Database migration 0062 adds `provenance_entries`. No stored data is rewritten.
+- Backups declare manifest revision 6. Earlier releases refuse them; this release restores revision 5 and older.
+- Provenance: `GET`, `POST /api/artworks/{id}/provenance`, `PATCH` and `DELETE /{entryId}`, `POST /{entryId}/move`. Only entries with `isPublic` reach standard exports, and `note` never does.
+- `PATCH /api/artworks/{id}` answers 409 `CONTROLLED_FIELD` when a value set by another procedure differs from the stored one.
+- `GET /api/artworks/classifications` lists the values in use. The offered words are in `lib/catalogue-vocabulary.mjs`.
+- New works have no public slug until publication is approved. Existing slugs and numeric addresses keep working.
+- `MONDOIR_CM_BIND_ADDRESS` sets the listening address. Unset keeps all interfaces.
+- `amountAed` and `totalValuationAed` are legacy names; the amount is in the currency given with it.
+
 ## 1.1.1
 
 - Interface only: no database migration, API or backup format change.

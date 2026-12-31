@@ -1,3 +1,4 @@
+import { classificationTerm } from "../../../../../lib/catalogue-vocabulary.mjs";
 import { Router, type IRouter } from "express";
 import { requireNoOpenArrival } from "../../lib/intake-progress";
 import { loanArrival } from "../../lib/arrivals";
@@ -67,7 +68,7 @@ router.post("/entry-exits", requirePermission("canManageLoans"), async (req, res
             itemCount,
             title: data.objectSummary.trim(),
             artistMaker: typeof raw["artistMaker"] === "string" && raw["artistMaker"].trim() ? raw["artistMaker"].trim() : "Unattributed",
-            classification: typeof raw["classification"] === "string" && raw["classification"].trim() ? raw["classification"].trim() : "Temporary Deposit",
+            classification: typeof raw["classification"] === "string" && raw["classification"].trim() ? classificationTerm(raw["classification"]) : "Temporary Deposit",
             mediumMaterials: typeof raw["mediumMaterials"] === "string" && raw["mediumMaterials"].trim() ? raw["mediumMaterials"].trim() : "To be inspected",
             valuationCurrency: orgCurrency,
             legalStatus: "temporary_deposit",

@@ -1,3 +1,4 @@
+import { locationLabel } from "@/lib/location-label";
 import { say } from "@/lib/i18n/phrase";
 import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
@@ -79,7 +80,7 @@ export function LocationSelect({
     () =>
       (data ?? []).filter((l) => !internalOnly || l.locationType !== "external_loan").map((l) => ({
         value: String(l.id),
-        label: `${l.code} : ${l.name}`,
+        label: locationLabel(l),
         sublabel: [l.building, l.floor && say("Floor {floor}", { floor: l.floor }), l.room].filter(Boolean).join(", "),
         searchText: `${l.code} ${l.name} ${l.building ?? ""} ${l.room ?? ""}`,
       })),

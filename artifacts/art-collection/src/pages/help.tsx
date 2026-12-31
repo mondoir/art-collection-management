@@ -13,6 +13,7 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
+import { say } from "@/lib/i18n/phrase";
 import { Page, PageHeader, Panel, SkeletonRows } from "@/components/kit";
 import { Button } from "@/components/ui/button";
 import { PERMISSIONS, ROLE_PERMISSIONS } from "../../../../lib/role-permissions.mjs";
@@ -261,7 +262,7 @@ export default function HelpPage() {
 
           {/* 2. End-to-End Workflows & Approvals */}
           {visibleWorkflows.length > 0 && (
-            <Panel title={t("helpWorkflowsTitle")} eyebrow="Registrar Procedures">
+            <Panel title={t("helpWorkflowsTitle")} eyebrow={say("Registrar Procedures")}>
               <div className="grid gap-4 p-5 lg:grid-cols-2">
                 {visibleWorkflows.map((wf) => (
                   <div key={wf.id} className="rounded-md border border-border bg-background/60 p-4 space-y-3">
@@ -342,7 +343,7 @@ export default function HelpPage() {
 
           {/* 4. Step-by-Step How-To Guides */}
           {visibleHowTos.length > 0 && (
-            <Panel title={t("helpHowToTitle")} eyebrow="How-To">
+            <Panel title={t("helpHowToTitle")} eyebrow={say("How-To")}>
               <div className="grid gap-4 p-5 lg:grid-cols-2">
                 {visibleHowTos.map((ht) => (
                   <div key={ht.id} className="rounded-md border border-border bg-background/60 p-4 space-y-2.5">

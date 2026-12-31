@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { nameRightsActor } from "../../lib/publication-policy";
 import { and, asc, desc, eq, gt, inArray, isNull, lte, notInArray, or, sql } from "drizzle-orm";
-import { db, artworkDescriptionsTable, artworkRelationsTable, exhibitionObjectsTable, artworksTable, locationsTable, valuationsTable, loansTable, loanObjectsTable, movementsTable, conditionReportsTable, collectionUsesTable, collectionReviewsTable, conservationTreatmentsTable, reproductionRecordsTable, entryExitsTable, entryExitObjectsTable, acquisitionsTable, incidentsTable, locationAuditsTable, mediaAssetsTable, documentAssetsTable, migrationBatchesTable } from "@workspace/db";
+import { db, provenanceEntriesTable, artworkDescriptionsTable, artworkRelationsTable, exhibitionObjectsTable, artworksTable, locationsTable, valuationsTable, loansTable, loanObjectsTable, movementsTable, conditionReportsTable, collectionUsesTable, collectionReviewsTable, conservationTreatmentsTable, reproductionRecordsTable, entryExitsTable, entryExitObjectsTable, acquisitionsTable, incidentsTable, locationAuditsTable, mediaAssetsTable, documentAssetsTable, migrationBatchesTable } from "@workspace/db";
 import { recordAuditEvent } from "../../lib/audit";
 import { normalizeDecimalMoney } from "../../lib/money";
 import { today } from "../../lib/calendar-date";
@@ -130,6 +130,7 @@ router.post("/migrations/batches/:id/rollback", async (req, res, next) => {
           const refChecks = [
             () => tx.select({ id: artworkRelationsTable.id }).from(artworkRelationsTable).where(or(inArray(artworkRelationsTable.artworkId, ids), inArray(artworkRelationsTable.relatedId, ids))).limit(1),
             () => tx.select({ id: exhibitionObjectsTable.id }).from(exhibitionObjectsTable).where(inArray(exhibitionObjectsTable.artworkId, ids)).limit(1),
+            () => tx.select({ id: provenanceEntriesTable.id }).from(provenanceEntriesTable).where(inArray(provenanceEntriesTable.artworkId, ids)).limit(1),
             () => tx.select({ id: artworkDescriptionsTable.artworkId }).from(artworkDescriptionsTable).where(inArray(artworkDescriptionsTable.artworkId, ids)).limit(1),
             () => tx.select({ id: loansTable.id }).from(loansTable).where(inArray(loansTable.artworkId, ids)).limit(1),
             () => tx.select({ id: loanObjectsTable.loanId }).from(loanObjectsTable).where(inArray(loanObjectsTable.artworkId, ids)).limit(1),

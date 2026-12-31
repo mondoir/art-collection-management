@@ -1,3 +1,5 @@
+import { nextRegisterNumber } from "../../lib/register-counter";
+import { inputIssue } from "../../lib/input-issue";
 import { Router, type IRouter } from "express";
 import { listPage } from "../../lib/page-window";
 import { eq, sql } from "drizzle-orm";
@@ -51,7 +53,7 @@ router.post("/emergency-plans", requirePermission("canMutateCatalogue"), async (
   try {
     const parsed = createEmergencySchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid emergency plan payload.", code: "VALIDATION_ERROR" });
+      res.status(400).json({ error: inputIssue(parsed.error, "Invalid emergency plan payload."), code: "VALIDATION_ERROR" });
       return;
     }
     const d = parsed.data;
@@ -106,7 +108,7 @@ router.patch("/emergency-plans/:id", requirePermission("canMutateCatalogue"), as
     }
     const parsed = patchEmergencySchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid emergency plan update.", code: "VALIDATION_ERROR" });
+      res.status(400).json({ error: inputIssue(parsed.error, "Invalid emergency plan update."), code: "VALIDATION_ERROR" });
       return;
     }
 
@@ -202,7 +204,7 @@ router.post("/reproductions", requirePermission("canMutateCatalogue"), async (re
   try {
     const parsed = createReproductionSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid reproduction payload.", code: "VALIDATION_ERROR" });
+      res.status(400).json({ error: inputIssue(parsed.error, "Invalid reproduction payload."), code: "VALIDATION_ERROR" });
       return;
     }
     const d = parsed.data;
@@ -226,10 +228,9 @@ router.post("/reproductions", requirePermission("canMutateCatalogue"), async (re
     }
 
     const year = new Date().getFullYear();
-    const seqRes = await db.execute<{ nextval: string }>(sql.raw(`SELECT nextval('seq_reproduction') AS nextval`));
-    const reproductionNumber = `REP-${year}-${Number((seqRes.rows[0] as { nextval?: string } | undefined)?.nextval ?? 1)}`;
 
     const created = await db.transaction(async (tx) => {
+      const reproductionNumber = `REP-${year}-${await nextRegisterNumber(tx, "seq_reproduction")}`;
       const [row] = await tx
         .insert(reproductionRecordsTable)
         .values({
@@ -276,7 +277,7 @@ router.patch("/reproductions/:id", requirePermission("canMutateCatalogue"), asyn
     }
     const parsed = patchReproductionSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid reproduction update.", code: "VALIDATION_ERROR" });
+      res.status(400).json({ error: inputIssue(parsed.error, "Invalid reproduction update."), code: "VALIDATION_ERROR" });
       return;
     }
 

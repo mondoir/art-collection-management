@@ -1,3 +1,4 @@
+import { locationLabel } from "@/lib/location-label";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useListLocations } from "@workspace/api-client-react";
@@ -68,7 +69,7 @@ export function MoveQueue() {
           <Field label={say("Destination")}>
             <select className="inp" value={to} onChange={(e) => setTo(e.target.value)} data-testid="select-move-to">
               <option value="">{say("Choose a location...")}</option>
-              {places.map((l) => <option key={l.id} value={l.id}>{l.code} - {l.name}</option>)}
+              {places.map((l) => <option key={l.id} value={l.id}>{locationLabel(l)}</option>)}
             </select>
           </Field>
           <Field label={say("Reason for the move")}><input className="inp" value={reason} onChange={(e) => setReason(e.target.value)} data-testid="input-move-reason" /></Field>

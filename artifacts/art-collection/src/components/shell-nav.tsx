@@ -39,7 +39,6 @@ function NavLink({ item, location, onNavigate }: { item: NavItem; location: stri
       {current && <span className="absolute start-0 top-1/2 h-5 w-[2px] -translate-y-1/2 bg-sidebar-primary" />}
       <Icon className={cn("h-4 w-4 shrink-0", current && "text-sidebar-primary")} />
       <span className="flex-1">{t(item.key)}</span>
-      {item.proc && <span className="font-mono text-[10px] opacity-80">{item.proc}</span>}
     </Link>
   );
 }

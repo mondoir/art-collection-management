@@ -1,3 +1,4 @@
+import { nextRegisterNumber } from "../../lib/register-counter";
 import { Router, type IRouter } from "express";
 import { createHash } from "node:crypto";
 import { listPage } from "../../lib/page-window";
@@ -77,8 +78,6 @@ router.post("/location-audits", requirePermission("canMutateCatalogue"), async (
     const unexpectedNotes = typeof b["unexpectedNotes"] === "string" ? b["unexpectedNotes"].trim() : null;
 
     const year = new Date().getFullYear();
-    const seqRes = await db.execute<{ nextval: string }>(sql.raw(`SELECT nextval('seq_loc_audit') AS nextval`));
-    const auditNumber = `AUD-${year}-${Number((seqRes.rows[0] as { nextval?: string } | undefined)?.nextval ?? 1)}`;
 
     const created = await db.transaction(async (tx) => {
       const current = await inventoryAt(tx, locationId);
@@ -101,6 +100,7 @@ router.post("/location-audits", requirePermission("canMutateCatalogue"), async (
       const discrepancyStatus =
         missingIds.length > 0 || unexpectedIds.length > 0 || Boolean(unexpectedNotes) ? "open" : "none";
 
+      const auditNumber = `AUD-${year}-${await nextRegisterNumber(tx, "seq_loc_audit")}`;
       const [row] = await tx
         .insert(locationAuditsTable)
         .values({

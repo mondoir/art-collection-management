@@ -1,3 +1,4 @@
+import { nextRegisterNumber } from "../../lib/register-counter";
 import { Router, type IRouter } from "express";
 import { listPage } from "../../lib/page-window";
 import { requireLink } from "../../lib/document-policy";
@@ -52,8 +53,6 @@ router.post("/acquisitions", requirePermission("canManageLoans"), async (req, re
     }
 
     const year = new Date().getFullYear();
-    const seqRes = await db.execute<{ nextval: string }>(sql.raw(`SELECT nextval('seq_acq_proposal') AS nextval`));
-    const proposalNumber = `ACQ-${year}-${Number((seqRes.rows[0] as { nextval?: string } | undefined)?.nextval ?? 1)}`;
 
     const created = await db.transaction(async (tx) => {
       await organisationCurrency(tx);
@@ -70,6 +69,7 @@ router.post("/acquisitions", requirePermission("canManageLoans"), async (req, re
         if(conflict.rows.length)reject('Create the acquisition from the linked receipt.');
         if(b.entryExitId!=null&&(await tx.execute(sql`SELECT 1 FROM acquisitions WHERE artwork_id=${b.artworkId} AND status<>'rejected' LIMIT 1`)).rows.length)reject('A proposal exists for this object.');
       }
+      const proposalNumber = `ACQ-${year}-${await nextRegisterNumber(tx, "seq_acq_proposal")}`;
       const [row] = await tx
         .insert(acquisitionsTable)
         .values({

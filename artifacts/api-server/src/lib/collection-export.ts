@@ -20,6 +20,7 @@ const scope = new Set([
   "artworkAuthorities",
   "artworkRelations",
   "artworkDescriptions",
+  "provenanceEntries",
   "exhibitions",
   "exhibitionVenues",
   "exhibitionObjects",

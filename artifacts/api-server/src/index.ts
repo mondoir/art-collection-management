@@ -25,6 +25,10 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
+// Unset listens on every interface, which the container's port mapping relies on.
+// Without Docker, set 127.0.0.1 to keep the server behind a local proxy.
+const bindAddress = process.env["MONDOIR_CM_BIND_ADDRESS"]?.trim() || undefined;
+
 // transferDeadline ends stalled uploads. This is the ceiling for a whole one:
 // the largest archive on a slow office connection.
 const CONNECTIONS = {
@@ -86,18 +90,19 @@ if (process.argv[2] === "reset-network") {
 
   void boot
     .then(() => {
-      const server = app.listen(port, (err) => {
+      const onListening = (err?: Error) => {
         if (err) {
           logger.error({ err }, "Error listening on port");
           process.exit(1);
         }
 
-        logger.info({ port }, "Mondoir Collection Manager API listening");
+        logger.info({ port, bindAddress: bindAddress ?? "all interfaces" }, "Mondoir Collection Manager API listening");
         startBackupScheduler();
         startNotificationScheduler();
         // Credentials entered later need it. A failure must not stop the collection.
         void ensureSecretKey().catch((err) => logger.error({ code: (err as { code?: string }).code }, "The credential encryption key could not be created"));
-      });
+      };
+      const server = bindAddress ? app.listen(port, bindAddress, onListening) : app.listen(port, onListening);
       Object.assign(server, CONNECTIONS);
     })
     .catch((err) => {

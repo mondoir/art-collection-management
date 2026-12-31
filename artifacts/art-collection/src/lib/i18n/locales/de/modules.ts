@@ -641,7 +641,7 @@ export const deModules: Record<EnModulesKey, string> = {
   sysReview: "4. Auswirkungen prüfen",
   sysReviewText: "Die Wiederherstellung ersetzt alle aktuellen Datensätze. Zuerst wird eine Sicherheitskopie erstellt, und alle werden abgemeldet.",
   sysDoRestore: "5. Wiederherstellen",
-  sysRestoreConfirm: "Mir ist klar, dass die aktuellen Datensätze ersetzt werden",
+  sysRestoreConfirm: "Mir ist klar, dass die aktuellen Datensätze ersetzt werden, alle abgemeldet werden, Veröffentlichungsschlüssel ungültig werden und veröffentlichte Werke bis zur erneuten Prüfung zurückgezogen werden",
   sysBackupVersion: "Erstellt mit Version {version}. Dieser Server läuft mit {current}.",
   sysNoKeyRestore: "Für die Sicherheitskopie ist ein Schlüssel auf dem Server erforderlich.",
   sysExceptional: "Die Sicherheitskopie konnte nicht erstellt werden",

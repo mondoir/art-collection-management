@@ -105,7 +105,7 @@ export function UpdatesPanel({
                   </Button>
                 ) : (
                   <code className="rounded border border-border bg-background px-2 py-1 text-[11px] text-foreground">
-                    Operator approval required
+                    {say("Operator approval required")}
                   </code>
                 )}
               </div>

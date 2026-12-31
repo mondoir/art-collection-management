@@ -12,6 +12,20 @@ import { published, catalogueColumns } from "../../lib/publication-policy";
 
 const router: IRouter = Router();
 
+// The classifications records actually carry, so that each of them can be filtered.
+router.get("/artworks/classifications", async (_req, res, next) => {
+  try {
+    const rows = await db
+      .selectDistinct({ classification: artworksTable.classification })
+      .from(artworksTable)
+      .where(isNull(artworksTable.deletedAt))
+      .orderBy(artworksTable.classification);
+    res.json(rows.map((row) => row.classification).filter(Boolean));
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get("/artworks/next-accession", async (req, res, next) => {
   try {
     const rawYear = req.query["year"] ? Number(req.query["year"]) : undefined;

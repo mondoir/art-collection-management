@@ -14,6 +14,7 @@ export interface ValuationRecord {
   /** @nullable */
   accessionNumber?: string | null;
   valuationType: string;
+  /** Legacy name. The amount is in the currency given beside it, which is not necessarily AED. */
   amountAed: string;
   currency: string;
   valuerName: string;

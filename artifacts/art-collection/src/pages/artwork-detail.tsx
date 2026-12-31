@@ -1,3 +1,4 @@
+import { locationName } from "@/lib/location-label";
 import { say, serverText } from "@/lib/i18n/phrase";
 import { History } from "@/features/records/history";
 import {Vault} from "@/features/documents/vault";
@@ -5,6 +6,7 @@ import { ArtworkAuthorities } from "@/features/authorities/links";
 import { StandardDescription } from "@/features/description/panel";
 import { ArtworkExhibitions } from "@/features/exhibitions/history";
 import { ArtworkRelations } from "@/features/relations/panel";
+import { ArtworkProvenance } from "@/features/provenance/panel";
 import {CustodyPanel} from "@/features/disposal/custody-panel";
 import { useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "wouter";
@@ -116,7 +118,7 @@ export default function ArtworkDetailPage() {
     [a.accessionNumber ? say("Accession number") : say("Temporary number"), <span className="font-mono">{a.accessionNumber ?? a.objectNumber}</span>], [say("Artist / maker"), a.artistMaker], [say("Date"), a.creationDate], [say("Period / culture"), a.periodCulture],
     [say("Classification"), human(a.classification)], [say("Medium / materials"), a.mediumMaterials], [say("Dimensions"), a.dimensions], [say("Weight"), a.weightKg != null ? `${a.weightKg} kg` : null],
     [say("Inscriptions / marks"), a.inscriptionsMarks], [say("Legal status"), human(a.legalStatus)], [say("Acquisition"), [a.acquisitionMethod && tEnum(a.acquisitionMethod), a.acquisitionSource].filter(Boolean).join(", ") || null],
-    [say("Acquired"), a.acquisitionDate ? fmtDate(a.acquisitionDate) : null], [say("Credit line"), a.creditLine], [say("Normal location"), a.normalLocationName], [say("Current location"), a.currentLocationName],
+    [say("Acquired"), a.acquisitionDate ? fmtDate(a.acquisitionDate) : null], [say("Credit line"), a.creditLine], [say("Normal location"), a.normalLocationName && locationName(a.normalLocationName)], [say("Current location"), a.currentLocationName && locationName(a.currentLocationName)],
     [say("Insurance policy"), a.insurancePolicyRef], [say("Last inventory"), a.lastInventoryDate ? fmtDate(a.lastInventoryDate) : null], [say("Inventory"), a.inventoryVerified ? say("Verified") : say("Unverified")],
   ];
 
@@ -192,7 +194,7 @@ export default function ArtworkDetailPage() {
           <div className="flex flex-wrap items-center gap-2"><Pill value={a.status} /><Pill value={a.conditionGrade} />{(a.historyTotals?.conditionReports ?? a.conditionReports.length) === 0 && <span className="text-xs text-muted-foreground">{t("condNoneOnFile")}</span>}<span className="eyebrow" dir="ltr">{a.accessionNumber ?? a.objectNumber}</span></div>
           <h1 className="mt-3 font-display text-4xl font-light leading-tight md:text-5xl" data-testid="text-title">{a.title}</h1>
           <p className="mt-2 text-lg text-muted-foreground">{a.artistMaker}{a.creationDate && `, ${a.creationDate}`}</p>
-          {a.status==="deaccessioned"&&<CustodyPanel key={id} id={id} location={a.currentLocationName} canVerify={operator?.user.role==="registrar"||operator?.user.role==="super_admin"} onChange={async()=>{await refetch();refresh()}}/>}
+          {a.status==="deaccessioned"&&<CustodyPanel key={id} id={id} location={a.currentLocationName && locationName(a.currentLocationName)} canVerify={operator?.user.role==="registrar"||operator?.user.role==="super_admin"} onChange={async()=>{await refetch();refresh()}}/>}
           <div className="mt-5 flex flex-wrap items-end justify-between gap-4 border-y border-border py-4">
             <div><div className="eyebrow">{t("artRecordedValuation")}</div><div className="break-words font-display text-3xl" dir="ltr" data-testid="text-valuation">{can?.canViewValuations ? formatMoney(a.valuationAed, a.valuationCurrency) : t("inRestricted")}</div></div>
             <div className="flex flex-wrap gap-2">
@@ -227,13 +229,14 @@ export default function ArtworkDetailPage() {
                 </dl>
                 {[[say("Provenance"), a.provenance], [say("Curatorial notes"), a.curatorialNotes]].map(([k, v]) => v && <div key={k} className="border-b border-border px-5 py-4 last:border-0"><div className="eyebrow">{k}</div><p className="mt-1 whitespace-pre-line text-sm">{v}</p></div>)}
               </Panel>
+              <div className="mt-4"><ArtworkProvenance key={id} artworkId={id} /></div>
               <div className="mt-4"><StandardDescription key={id} artworkId={id} /></div>
               <div className="mt-4"><ArtworkAuthorities key={id} artworkId={id} /></div>
               <div className="mt-4"><ArtworkRelations key={id} artworkId={id} /></div>
               <div className="mt-4"><ArtworkExhibitions key={id} artworkId={id} /></div>
             </TabsContent>
             <TabsContent value="documents"><Vault key={id} id={id} title={a.title}/></TabsContent>
-            <TabsContent value="movements"><History artworkId={a.id} kind="movements" first={a.movements} total={a.historyTotals?.movements}>{(rows) => <Table empty={say("No movements logged")} head={[say("Date"), say("From"), say("To"), say("Reason"), say("Authorised")]} rows={rows.map((m) => [fmtDate(m.movedAt), m.fromLocationName ?? say("Origin"), <b className="font-medium">{m.toLocationName}</b>, m.reason, m.authorizedBy])} />}</History></TabsContent>
+            <TabsContent value="movements"><History artworkId={a.id} kind="movements" first={a.movements} total={a.historyTotals?.movements}>{(rows) => <Table empty={say("No movements logged")} head={[say("Date"), say("From"), say("To"), say("Reason"), say("Authorised")]} rows={rows.map((m) => [fmtDate(m.movedAt), m.fromLocationName ? locationName(m.fromLocationName) : say("Origin"), <b className="font-medium">{locationName(m.toLocationName ?? "")}</b>, m.reason, m.authorizedBy])} />}</History></TabsContent>
             <TabsContent value="condition"><History artworkId={a.id} kind="conditionReports" first={a.conditionReports} total={a.historyTotals?.conditionReports}>{(rows) => <Table empty={say("No condition reports")} head={[say("Inspected"), say("Grade"), say("Summary"), say("Treatment"), say("Next due")]} rows={rows.map((c) => [fmtDate(c.inspectionDate), <Pill value={c.conditionGrade} />, c.summary, <Pill value={c.treatmentStatus} />, fmtDate(c.nextCheckDue)])} />}</History></TabsContent>
             <TabsContent value="loans"><History artworkId={a.id} kind="loans" first={a.loans} total={a.historyTotals?.loans}>{(rows) => <Table empty={say("No loans")} head={[say("Loan"), say("Type"), say("Institution"), say("Period"), say("Status")]} rows={rows.map((l) => [<span className="font-mono text-xs">{l.loanNumber}</span>, human(l.loanType), l.institutionName, `${fmtDate(l.startDate)} to ${fmtDate(l.endDate)}`, <Pill value={l.status} />])} />}</History></TabsContent>
             <TabsContent value="valuations"><History artworkId={a.id} kind="valuations" first={a.valuations} total={a.historyTotals?.valuations}>{(rows) => <Table empty={say("No valuations")} head={[say("Date"), say("Type"), say("Amount"), say("Valuer"), say("Renewal")]} rows={rows.map((v) => [fmtDate(v.valuationDate), human(v.valuationType), v.valuationType === "valuation_withdrawn" ? <span className="text-xs italic text-muted-foreground">{say("Withdrawn")}</span> : <span className="font-mono">{formatMoney(v.amountAed, v.currency)}</span>, v.valuerName, fmtDate(v.renewalDueDate)])} />}</History></TabsContent>

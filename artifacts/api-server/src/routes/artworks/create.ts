@@ -1,8 +1,10 @@
+import { classificationTerm, CUSTODY_STATUSES, LEGAL_STATUSES } from "../../../../../lib/catalogue-vocabulary.mjs";
+import { nextRegisterNumber } from "../../lib/register-counter";
 import { Router, type IRouter } from "express";
 import { formatArtworkRow, locationNames } from "../../lib/artwork-row";
 import { organisationCurrency } from "../../lib/organisation-currency";
 import { generateNextAccessionNumber } from "../../lib/register-number";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db, artworksTable } from "@workspace/db";
 import { CreateArtworkBody } from "@workspace/api-zod";
 import { recordAuditEvent } from "../../lib/audit";
@@ -15,6 +17,17 @@ import { today } from "../../lib/calendar-date";
 import { isPgUniqueViolation } from "./shared";
 
 const router: IRouter = Router();
+
+const OBJECT_REGISTERS = {
+  loan: { sequence: "seq_obj_loan", prefix: "L" },
+  entry: { sequence: "seq_obj_entry", prefix: "E" },
+  temporary: { sequence: "seq_obj_temp", prefix: "T" },
+} as const;
+
+async function nextObjectNumber(tx: Parameters<typeof nextRegisterNumber>[0], numberType: string, year: number) {
+  const register = OBJECT_REGISTERS[numberType as keyof typeof OBJECT_REGISTERS] ?? OBJECT_REGISTERS.temporary;
+  return `${register.prefix}-${year}-${await nextRegisterNumber(tx, register.sequence)}`;
+}
 
 router.post("/artworks", requirePermission("canMutateCatalogue"), async (req, res, next) => {
   try {
@@ -62,8 +75,8 @@ router.post("/artworks", requirePermission("canMutateCatalogue"), async (req, re
       return;
     }
 
-    const ALLOWED_LEGAL_STATUS = new Set(["permanent_collection", "loan_in", "temporary_deposit"]);
-    const ALLOWED_STATUS = new Set(["in_storage", "on_display", "on_loan_out", "on_loan_in", "in_conservation"]);
+    const ALLOWED_LEGAL_STATUS = new Set(LEGAL_STATUSES.filter((value) => value !== "deaccessioned"));
+    const ALLOWED_STATUS = new Set(CUSTODY_STATUSES.filter((value) => value !== "deaccessioned"));
     const ALLOWED_NUMBER_TYPE = new Set(["accession", "loan", "entry", "temporary"]);
     const rawBody = (req.body ?? {}) as Record<string, unknown>;
     const legalStatus = data.legalStatus ?? "permanent_collection";
@@ -164,22 +177,9 @@ router.post("/artworks", requirePermission("canMutateCatalogue"), async (req, re
     const year = new Date().getFullYear();
     const isAccession = numberType === "accession";
     const finalAccessionNumber = isAccession ? accessionNumber : null;
-    const seqMap: Record<string, { seq: string; prefix: string }> = {
-      loan: { seq: "seq_obj_loan", prefix: `L-${year}-` },
-      entry: { seq: "seq_obj_entry", prefix: `E-${year}-` },
-      temporary: { seq: "seq_obj_temp", prefix: `T-${year}-` },
-    };
-    let finalObjectNumber = accessionNumber;
-    if (!isAccession) {
-      if (typeof data.objectNumber === "string" && data.objectNumber.trim()) {
-        finalObjectNumber = data.objectNumber.trim().toUpperCase();
-      } else {
-        const cfg = seqMap[numberType] ?? seqMap["temporary"]!;
-        const seqRes = await db.execute<{ nextval: string }>(sql.raw(`SELECT nextval('${cfg.seq}') AS nextval`));
-        const n = Number((seqRes.rows[0] as { nextval?: string } | undefined)?.nextval ?? 1);
-        finalObjectNumber = `${cfg.prefix}${n}`;
-      }
-    }
+    const chosenObjectNumber = !isAccession && typeof data.objectNumber === "string" && data.objectNumber.trim()
+      ? data.objectNumber.trim().toUpperCase()
+      : null;
 
     // R13-03: Share transactional lock with org_settings and write audit log atomically in the same transaction
     if(data.isPublished){
@@ -190,6 +190,9 @@ router.post("/artworks", requirePermission("canMutateCatalogue"), async (req, re
     const created = await db.transaction(async (tx) => {
       const effectiveCurrency = await organisationCurrency(tx,requestedValuationCurrency);
       requireCurrencyScale(normalizedValuation, effectiveCurrency);
+      const finalObjectNumber = isAccession
+        ? accessionNumber
+        : chosenObjectNumber ?? await nextObjectNumber(tx, numberType, year);
 
       const [row] = await tx
         .insert(artworksTable)
@@ -205,7 +208,7 @@ router.post("/artworks", requirePermission("canMutateCatalogue"), async (req, re
           productionPlace: data.productionPlace ?? null,
           periodCulture: data.periodCulture ?? null,
           otherNumbers: data.otherNumbers ?? null,
-          classification: data.classification,
+          classification: classificationTerm(data.classification),
           mediumMaterials: data.mediumMaterials,
           dimensions: data.dimensions ?? null,
           weightKg: data.weightKg ?? null,
@@ -232,12 +235,10 @@ router.post("/artworks", requirePermission("canMutateCatalogue"), async (req, re
           rightsExpiryDate: data.rightsExpiryDate ?? null,
           salvagePriority: data.salvagePriority ?? "normal",
           isPublished: false,
-          publicSlug:
-            data.publicSlug ??
-            data.title
-              .toLowerCase()
-              .replace(/[^a-z0-9]+/g, "-")
-              .replace(/^-|-$/g, ""),
+          // Chosen at publication unless one is given. A slug made from the title
+          // alone refused a second work of the same title, or of any title in a
+          // script without Latin letters.
+          publicSlug: data.publicSlug?.trim() || null,
           rightsStatement: data.rightsStatement ?? null,
           publicCaption: data.publicCaption ?? null,
         })

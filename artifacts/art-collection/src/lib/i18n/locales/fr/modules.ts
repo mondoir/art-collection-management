@@ -641,7 +641,7 @@ export const frModules: Record<EnModulesKey, string> = {
   sysReview: "4. Examiner les effets",
   sysReviewText: "La restauration remplace tous les enregistrements actuels. Une copie de sécurité est faite d’abord et tout le monde est déconnecté.",
   sysDoRestore: "5. Restaurer",
-  sysRestoreConfirm: "Je comprends que les enregistrements actuels seront remplacés",
+  sysRestoreConfirm: "Je comprends que les enregistrements actuels seront remplacés, que tout le monde sera déconnecté, que les clés de publication cesseront de fonctionner et que les œuvres publiées seront retirées jusqu'à un nouvel examen",
   sysBackupVersion: "Créée par la version {version}. Ce serveur exécute la {current}.",
   sysNoKeyRestore: "La restauration exige une clé sur le serveur pour la copie de sécurité.",
   sysExceptional: "La copie de sécurité a échoué",

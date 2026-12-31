@@ -198,6 +198,8 @@ export async function publicationReview(
           isPublished: true,
           rightsHolder: holder,
           rightsExpiryDate: expires,
+          // A readable public address, kept once chosen. The number keeps it unique.
+          publicSlug: sql`COALESCE(NULLIF(TRIM(${works.publicSlug}), ''), COALESCE(NULLIF(LEFT(TRIM(BOTH '-' FROM LOWER(REGEXP_REPLACE(${works.title}, '[^A-Za-z0-9]+', '-', 'g'))), 60), ''), 'work') || '-' || ${works.id})`,
           updatedAt: now,
         })
         .where(eq(works.id, id));

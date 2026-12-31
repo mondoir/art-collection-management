@@ -653,7 +653,7 @@ export const enModules = {
   sysReview: "4. Review the effect",
   sysReviewText: "Restoring replaces all current records with those in this backup. A safety copy of the current data is made first. Everyone is signed out.",
   sysDoRestore: "5. Restore",
-  sysRestoreConfirm: "I understand that the current records will be replaced",
+  sysRestoreConfirm: "I understand that the current records will be replaced, everyone is signed out, publishing keys stop working and published works are withdrawn until they are reviewed again",
   sysBackupVersion: "Made by version {version}. This server runs {current}.",
   sysNoKeyRestore: "Restoring needs a recovery key on the server for the safety copy.",
   sysExceptional: "The safety copy could not be made",

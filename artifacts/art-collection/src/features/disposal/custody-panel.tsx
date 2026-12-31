@@ -122,8 +122,7 @@ function CustodyState({
               />
             </label>
             <label className="block">
-              {destruction ? say("Destruction certificate") : say("Signed receipt")}{" "}
-              reference
+              {destruction ? say("Destruction certificate reference") : say("Signed receipt reference")}
               <Input
                 className="min-h-11"
                 name="reference"

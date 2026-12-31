@@ -1,3 +1,4 @@
+import { locationName } from "@/lib/location-label";
 import { useState } from "react";
 import { useGetArtwork } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -99,7 +100,7 @@ export function ArtworkSelect({
                 >
                   {label(a)}
                   <small className="block text-muted-foreground">
-                    {a.artistMaker} {a.currentLocationName}
+                    {a.artistMaker} {a.currentLocationName && locationName(a.currentLocationName)}
                   </small>
                 </button>
               </li>

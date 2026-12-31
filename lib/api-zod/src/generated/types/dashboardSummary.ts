@@ -20,7 +20,10 @@ export interface DashboardSummary {
   onLoanInCount: number;
   inConservationCount: number;
   publishedCount: number;
-  /** @nullable */
+  /**
+     * Legacy name. A total in the single currency of the valuations, not necessarily AED; null when they use more than one.
+     * @nullable
+     */
   totalValuationAed: string | null;
   valuationTotalsByCurrency?: DashboardSummaryValuationTotalsByCurrencyItem[];
   overdueLoansCount: number;

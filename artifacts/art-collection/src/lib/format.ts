@@ -1,3 +1,4 @@
+import { CUSTODY_STATUSES } from "../../../../lib/catalogue-vocabulary.mjs";
 import { say, serverText } from "./i18n/phrase.ts";
 import { format, parseISO, isValid } from "date-fns";
 
@@ -158,8 +159,7 @@ export const today = () => {
 export const n = (v: string) => (v.trim() ? v.trim() : null);
 export const num = (v: string) => (v.trim() === "" || Number.isNaN(Number(v)) ? null : Number(v));
 
-export const ARTWORK_STATUSES = ["accessioned", "on_display", "in_storage", "on_loan_out", "on_loan_in", "in_conservation", "deaccessioned"];
-export const CLASSIFICATIONS = ["Painting", "Sculpture", "Ceramics", "Photography", "Works on Paper", "Calligraphy", "Textile", "Decorative Arts", "Manuscript", "Installation", "Mixed Media"];
+export const ARTWORK_STATUSES = [...CUSTODY_STATUSES];
 export const GRADES = ["excellent", "good", "fair", "poor", "critical"];
 export const LEGAL = ["permanent_collection", "loan_in", "temporary_deposit", "deaccessioned"];
 export const LOCATION_TYPES = ["storage_vault", "gallery", "conservation_lab", "external_loan", "quarantine", "transit"];

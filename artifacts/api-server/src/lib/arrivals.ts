@@ -42,7 +42,7 @@ export async function claimArrivals(tx: Tx, loan: LoanParty, artworkIds: number[
     if (receipt.loan !== null && receipt.loan !== loan.id)
       throw refuse(`An object is still on the open entry receipt ${receipt.reference} of another loan. Complete that loan first.`, "RECEIPT_OVERLAP");
     if (receipt.members.some((id) => !artworkIds.includes(id)))
-      throw refuse(`The open entry receipt ${receipt.reference} also lists objects outside this loan. Complete that receipt first.`, "RECEIPT_OVERLAP");
+      throw refuse(`The open entry receipt ${receipt.reference} also lists objects outside this loan. If it is the same party, choose that party on the loan; otherwise complete that receipt first.`, "RECEIPT_OVERLAP");
     for (const id of receipt.members) {
       if (covered.has(id)) throw refuse("An object is on two open entry receipts. Complete one of them first.", "RECEIPT_OVERLAP");
       covered.set(id, receipt.id);

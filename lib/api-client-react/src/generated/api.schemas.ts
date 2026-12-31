@@ -391,7 +391,10 @@ export interface DashboardSummary {
   onLoanInCount: number;
   inConservationCount: number;
   publishedCount: number;
-  /** @nullable */
+  /**
+     * Legacy name. A total in the single currency of the valuations, not necessarily AED; null when they use more than one.
+     * @nullable
+     */
   totalValuationAed: string | null;
   valuationTotalsByCurrency?: DashboardSummaryValuationTotalsByCurrencyItem[];
   overdueLoansCount: number;
@@ -559,6 +562,7 @@ export interface ValuationRecord {
   /** @nullable */
   accessionNumber?: string | null;
   valuationType: string;
+  /** Legacy name. The amount is in the currency given beside it, which is not necessarily AED. */
   amountAed: string;
   currency: string;
   valuerName: string;
@@ -1238,6 +1242,7 @@ export interface LoanUpdate {
 export interface ValuationInput {
   artworkId: number;
   valuationType: string;
+  /** Legacy name. The amount is in the currency given beside it, which is not necessarily AED. */
   amountAed: string | number;
   /** @nullable */
   currency?: string | null;

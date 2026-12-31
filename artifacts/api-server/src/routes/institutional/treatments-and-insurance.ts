@@ -1,3 +1,5 @@
+import { nextRegisterNumber } from "../../lib/register-counter";
+import { inputIssue } from "../../lib/input-issue";
 import { Router, type IRouter } from "express";
 import { listPage } from "../../lib/page-window";
 import { requireLink, confidential } from "../../lib/document-policy";
@@ -64,7 +66,7 @@ router.post("/conservation-treatments", requirePermission("canLogCondition"), as
     if(!confidential(req)&&req.body?.costAmount!=null){res.status(403).json({error:"Restricted costs."});return}
     const parsed = createTreatmentSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid conservation treatment payload.", code: "VALIDATION_ERROR" });
+      res.status(400).json({ error: inputIssue(parsed.error, "Invalid conservation treatment payload."), code: "VALIDATION_ERROR" });
       return;
     }
     const d = parsed.data;
@@ -88,12 +90,11 @@ router.post("/conservation-treatments", requirePermission("canLogCondition"), as
     }
 
     const year = new Date().getFullYear();
-    const seqRes = await db.execute<{ nextval: string }>(sql.raw(`SELECT nextval('seq_conservation_treatment') AS nextval`));
-    const treatmentNumber = `CON-${year}-${Number((seqRes.rows[0] as { nextval?: string } | undefined)?.nextval ?? 1)}`;
 
     const created = await db.transaction(async (tx) => {
       const defaultCurrency=await organisationCurrency(tx,d.currency);
       if (d.costAmount != null) requireCurrencyScale(normalizeDecimalMoney(d.costAmount), defaultCurrency);
+      const treatmentNumber = `CON-${year}-${await nextRegisterNumber(tx, "seq_conservation_treatment")}`;
       const [row] = await tx
         .insert(conservationTreatmentsTable)
         .values({
@@ -140,7 +141,7 @@ router.patch("/conservation-treatments/:id", requirePermission("canLogCondition"
     }
     const parsed = patchTreatmentSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid treatment update.", code: "INVALID_STATUS_TRANSITION" });
+      res.status(400).json({ error: inputIssue(parsed.error, "Invalid treatment update."), code: "INVALID_STATUS_TRANSITION" });
       return;
     }
 
@@ -320,7 +321,7 @@ router.post("/insurance-policies", requirePermission("canViewValuations"), async
     }
     const parsed = createPolicySchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid insurance policy payload.", code: "VALIDATION_ERROR" });
+      res.status(400).json({ error: inputIssue(parsed.error, "Invalid insurance policy payload."), code: "VALIDATION_ERROR" });
       return;
     }
     const d = parsed.data;
@@ -389,7 +390,7 @@ router.patch("/insurance-policies/:id", requirePermission("canViewValuations"), 
     }
     const parsed = patchPolicySchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid policy update.", code: "VALIDATION_ERROR" });
+      res.status(400).json({ error: inputIssue(parsed.error, "Invalid policy update."), code: "VALIDATION_ERROR" });
       return;
     }
 

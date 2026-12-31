@@ -1,3 +1,4 @@
+import { nextRegisterNumber } from "../../lib/register-counter";
 import { Router, type IRouter } from "express";
 import { listPage } from "../../lib/page-window";
 import { and, eq, isNull, sql } from "drizzle-orm";
@@ -146,10 +147,12 @@ router.post("/incidents", requirePermission("canLogCondition"), async (req, res,
     }
 
     const year = new Date().getFullYear();
-    const seqRes = await db.execute<{ nextval: string }>(sql.raw(`SELECT nextval('seq_incident') AS nextval`));
-    const incidentNumber = `INC-${year}-${Number((seqRes.rows[0] as { nextval?: string } | undefined)?.nextval ?? 1)}`;
 
     const created = await db.transaction(async (tx) => {
+      if (typeof b["artworkId"] === "number" && !(await tx.execute(sql`SELECT 1 FROM artworks WHERE id = ${b["artworkId"]}`)).rows.length) {
+        throw Object.assign(new Error("Artwork record not found."), { statusCode: 404, code: "NOT_FOUND" });
+      }
+      const incidentNumber = `INC-${year}-${await nextRegisterNumber(tx, "seq_incident")}`;
       const [row] = await tx
         .insert(incidentsTable)
         .values({

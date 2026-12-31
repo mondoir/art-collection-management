@@ -77,6 +77,7 @@ export interface BackupArchivePayload {
     exhibitionObjects?: Record<string, unknown>[];
     exhibitionRecords?: Record<string, unknown>[];
     artworkDescriptions?: Record<string, unknown>[];
+    provenanceEntries?: Record<string, unknown>[];
     locations: Record<string, unknown>[];
     artworks: Record<string, unknown>[];
     movements: Record<string, unknown>[];

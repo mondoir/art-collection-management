@@ -1,7 +1,7 @@
 import { say } from "@/lib/i18n/phrase";
 import { useState } from "react";
 import { Link } from "wouter";
-import { Plus, MoveRight, Thermometer, Droplets, Warehouse } from "lucide-react";
+import { Plus, MoveRight, Thermometer, Droplets, Warehouse, QrCode } from "lucide-react";
 import { usePages } from "@/features/paging/use-pages";
 import { useListLocations } from "@workspace/api-client-react";
 import { Page, PageHeader, Panel, Pill, ResponsiveTable, SkeletonRows, ErrorState, EmptyState, Th, Td } from "@/components/kit";
@@ -29,12 +29,15 @@ export default function Locations() {
         title={t("locTitle")}
         desc={t("locDesc")}
         actions={
-          canMutate ? (
+          <>
+            <Link href="/labels?locations=all" className="inline-flex min-h-11 items-center rounded border border-border px-3 text-sm" data-testid="link-location-labels"><QrCode className="me-1.5 h-4 w-4" />{say("Print labels")}</Link>
+          {canMutate ? (
             <>
               <Button variant="outline" onClick={() => setDlg("loc")} data-testid="button-new-location"><Plus className="me-1.5 h-4 w-4" /> {t("locAddBtn")}</Button>
               <Button onClick={() => setDlg("move")} disabled={!canMove} data-testid="button-new-movement"><MoveRight className="me-1.5 h-4 w-4" /> {t("locMoveBtn")}</Button>
             </>
-          ) : undefined
+          ) : null}
+          </>
         }
       />
       {locs.isLoading ? <Panel><SkeletonRows /></Panel> : locs.isError ? <Panel><ErrorState onRetry={() => locs.refetch()} /></Panel> : !locs.data?.length ? (

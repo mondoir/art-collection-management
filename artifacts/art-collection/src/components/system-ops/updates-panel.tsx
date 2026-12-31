@@ -7,6 +7,7 @@ import { useAppRuntime } from "@/lib/settings-context";
 import { fmtDate } from "@/lib/format";
 import { releaseRepository, repositoryUrl } from "../../../../../lib/release-identity.mjs";
 import type { UpdateStatus } from "./types";
+import { PendingNotes } from "@/features/release-notes/pending";
 
 interface UpdatesPanelProps {
   updates: UpdateStatus | null;
@@ -75,6 +76,15 @@ export function UpdatesPanel({
           )}
           {updates.updateAvailable ? (
             <div className="rounded border border-primary/40 bg-primary/5 p-4 text-xs space-y-3">
+              <PendingNotes from={updates.currentVersion} to={updates.latestVersion} fallback={updates.releaseHighlights && updates.releaseHighlights.length > 0 ? (
+                <ul className="list-disc space-y-1 ps-4 text-muted-foreground">
+                  {updates.releaseHighlights.map((item, idx) => (
+                    <li key={idx}>{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted-foreground">{updates.latestReleaseNotes}</p>
+              )} />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-foreground">
                   {updates.updateRecommendation?.label || say("Update available")}: v{updates.currentVersion} -&gt; v{updates.latestVersion}
@@ -102,15 +112,6 @@ export function UpdatesPanel({
               <p className="font-medium text-foreground" data-testid="text-release-unverified">{t("sysUpdateUnverified")}</p>
               {updates.updateRecommendation?.guidance && (
                 <p className="text-muted-foreground">{updates.updateRecommendation.guidance}</p>
-              )}
-              {updates.releaseHighlights && updates.releaseHighlights.length > 0 ? (
-                <ul className="list-disc space-y-1 ps-4 text-muted-foreground">
-                  {updates.releaseHighlights.map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-muted-foreground">{updates.latestReleaseNotes}</p>
               )}
             </div>
           ) : (

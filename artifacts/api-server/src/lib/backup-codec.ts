@@ -69,6 +69,14 @@ export interface BackupArchivePayload {
     orgSettings: Record<string, unknown>[];
     orgUsers: Record<string, unknown>[];
     counterparties?: Record<string, unknown>[];
+    authorities?: Record<string, unknown>[];
+    artworkAuthorities?: Record<string, unknown>[];
+    artworkRelations?: Record<string, unknown>[];
+    exhibitions?: Record<string, unknown>[];
+    exhibitionVenues?: Record<string, unknown>[];
+    exhibitionObjects?: Record<string, unknown>[];
+    exhibitionRecords?: Record<string, unknown>[];
+    artworkDescriptions?: Record<string, unknown>[];
     locations: Record<string, unknown>[];
     artworks: Record<string, unknown>[];
     movements: Record<string, unknown>[];

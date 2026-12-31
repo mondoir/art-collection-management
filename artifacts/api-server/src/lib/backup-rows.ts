@@ -116,6 +116,9 @@ function validValue(column: PgColumn, key: string, value: unknown): boolean {
       (!column.primary || value > 0)
     );
   }
+  // A list of names.
+  if (column.dataType === "array")
+    return Array.isArray(value) && value.every((item) => typeof item === "string" && !item.includes("\0"));
   if (column.dataType === "json")
     return (
       !!value &&

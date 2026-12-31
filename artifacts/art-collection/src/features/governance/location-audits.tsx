@@ -1,5 +1,5 @@
 import { say } from "@/lib/i18n/phrase";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useListLocations } from "@workspace/api-client-react";
 import { ClipboardCheck } from "lucide-react";
@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAction } from "@/features/actions/action-dialog";
 import { RegisterPanel, RegisterRow } from "@/features/actions/register-panel";
+import { resolveScan } from "@/features/labels/api";
+import { Scanner } from "@/features/labels/scanner";
 import { usePages } from "@/features/paging/use-pages";
 import { purgeDrafts, readDraft, writeDraft } from "@/lib/drafts";
 import { fmtDate, errMsg } from "@/lib/format";
@@ -68,6 +70,23 @@ function Count({ scope }: { scope: string }) {
     else delete marks[id];
     save({ ...draft, marks });
   };
+  // Scans arrive faster than a draft re-renders, so each mark builds on the latest one.
+  const latest = useRef(draft);
+  latest.current = draft;
+  const [scanned, setScanned] = useState("");
+  const sight = async (code: string) => {
+    try {
+      const object = (await resolveScan(code)).matches.find((m) => m.type === "object");
+      if (!object) return setScanned(say("Nothing matches {code}", { code }));
+      if (!inventory.data?.ids.includes(object.id)) return setScanned(say("{number} is not recorded at this location. Note it, and move it once you have checked.", { number: object.number }));
+      const next = { ...latest.current, marks: { ...latest.current.marks, [object.id]: "found" as const } };
+      latest.current = next;
+      save(next);
+      setScanned(say("{number} marked as sighted", { number: object.number }));
+    } catch (error) {
+      setScanned(errMsg(error));
+    }
+  };
   return (
     <div className="space-y-3 rounded border border-border bg-muted/20 p-4 text-sm">
       <Field label={say("Location to count")}>
@@ -85,6 +104,8 @@ function Count({ scope }: { scope: string }) {
               <Button type="button" variant="outline" className="min-h-11" onClick={review} data-testid="button-review-inventory">{say("Use the current list")}</Button>
             </div>
           )}
+          <Scanner onCode={(code) => void sight(code)} />
+          <p role="status" className="text-muted-foreground" data-testid="text-audit-scanned">{scanned}</p>
           <ul className="divide-y divide-border">
             {pg.pageItems.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2">

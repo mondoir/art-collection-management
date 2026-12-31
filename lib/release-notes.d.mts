@@ -1,0 +1,11 @@
+export type ReleaseSection = "features" | "improvements" | "fixes" | "security" | "breaking" | "actions";
+export type ReleaseNote = { version: string; date: string; highlights: string[] } & Record<ReleaseSection, string[]>;
+export const SECTIONS: Array<[ReleaseSection, string]>;
+export function compareVersions(a: string, b: string): number;
+export function readReleases(data: unknown): ReleaseNote[];
+export function releasesBetween(releases: ReleaseNote[], installed: string, offered: string): ReleaseNote[];
+export function releaseMarkdown(release: ReleaseNote, depth?: number): string;
+export function changelogMarkdown(releases: ReleaseNote[]): string;
+export const README_START: string;
+export const README_END: string;
+export function readmeBlock(releases: ReleaseNote[]): string;

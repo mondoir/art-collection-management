@@ -2,7 +2,7 @@
 
 # Mondoir Collection Manager
 
-Free, self-hosted art collection management software for museums, galleries, archives and private collectors.
+A free, self-hosted collection management system for museums and cultural institutions, private and corporate collections, art foundations, galleries, family offices, independent collection managers and archives.
 
 [![Latest release](.github/badge-release.svg)](https://github.com/mondoir/art-collection-management/releases/latest) [![CI](https://github.com/mondoir/art-collection-management/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mondoir/art-collection-management/actions/workflows/ci.yml?query=branch%3Amain) [![Licence: Elastic License 2.0](.github/badge-licence.svg)](LICENSE) [![Free to use under ELv2](.github/badge-free.svg)](LICENSE) [![No activation required](.github/badge-activation.svg)](#licence) [![Releases are signed](.github/badge-signing.svg)](RELEASE-SAFETY.md)
 
@@ -12,15 +12,28 @@ Free, self-hosted art collection management software for museums, galleries, arc
 
 [![Try the live demo](.github/demo-button.svg)](https://collectionmanager.mondoir.com/demo/) [![Installation guide](.github/install-button.svg)](#quick-start-docker-built-from-this-source)
 
-[Try the live demo](https://collectionmanager.mondoir.com/demo/) · [Download the latest release](https://github.com/mondoir/art-collection-management/releases/latest) · [Installation guide](INSTALL-AND-REMOVE.md) · [Website](https://collectionmanager.mondoir.com/) · [Documentation](USER-GUIDE.md) · [System requirements](SYSTEM-REQUIREMENTS.md) · [Roadmap](ROADMAP.md) · [What's new](CHANGELOG.md)
+[Try the live demo](https://collectionmanager.mondoir.com/demo/) · [Download the latest release](https://github.com/mondoir/art-collection-management/releases/latest) · [Installation guide](INSTALL-AND-REMOVE.md) · [Website](https://collectionmanager.mondoir.com/) · [Comparison](https://collectionmanager.mondoir.com/compare) · [Documentation](USER-GUIDE.md) · [System requirements](SYSTEM-REQUIREMENTS.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-The demo runs in your browser with sample data and may show an earlier version than this source. Use invented information only.
+The demo runs in your browser with a fictional collection and shows its version in the top bar. Email, backups, updates, network security, EDM files and OAI-PMH harvesting need your own installation. Use invented information only.
+
+**Contents:** [Features](#features) · [Interoperability](#interoperability) · [Comparison](#how-it-compares) · [Costs](#costs) · [Screenshots](#explore-the-application) · [Install](#quick-start-docker-built-from-this-source)
 
 **Signed releases** are on the [Releases page](https://github.com/mondoir/art-collection-management/releases/latest); check them against the [release signing key](#release-signing-key). You can also build from source. See [requirements and measurements](SYSTEM-REQUIREMENTS.md) before you decide.
 
 ![Catalogue of invented artwork records with thumbnails, search and filters](docs/screenshots/catalogue.webp)
 
 *The catalogue, with invented records and generated pictures.*
+
+<!-- release-notes:start -->
+## What's new in 1.1.0
+
+- Exhibitions, with venues, object lists and each object's exhibition history.
+- One record for each person, organisation, place and term, linked to your objects.
+- QR and barcode labels that work with no internet connection.
+- Museum file formats: LIDO, Europeana Data Model, VRA Core and CIDOC CRM.
+
+Released 2026-12-31. [Full changelog](CHANGELOG.md).
+<!-- release-notes:end -->
 
 ## Downloads
 
@@ -33,12 +46,84 @@ The demo runs in your browser with sample data and may show an earlier version t
 
 [How to verify a first download](RELEASE-SAFETY.md#trusting-the-first-installation).
 
-## What can my team do?
+## Features
 
-- Record entry, provenance, acquisitions, locations, loans, condition, conservation, rights and disposal.
-- Compare valuations and insurance in their original currencies. Amounts retain four decimal places in storage. Reports use regional number formatting and currency-specific precision.
-- Import spreadsheets, produce PDF dossiers and export records. Use encrypted backups for recovery, not spreadsheets.
-- Assign Super Admin, Registrar, Curator, Conservator or Viewer access. Work in English, Arabic, Persian, French, German, Spanish, Italian or Dutch.
+### Collection management
+
+| Capability | What it does |
+| --- | --- |
+| Artwork records | Titles and other titles, makers, dates, materials, edition or state, measurements in centimetres, images and documents. |
+| Intake, acquisitions and accessioning | Entry checklists, a backlog for what has waited in storage, acquisition proposals and automatic YYYY.N or your own numbering. |
+| Provenance and ownership | Provenance on each object, a permanent register and printable entry and exit receipts. |
+| Locations and movements | Storage places by building, floor, room and unit, a history of every movement and location counts. |
+| QR and barcode labels | QR and Code 128 labels for objects and places, on A4, US Letter and label printers. The codes hold the number only. |
+| Camera and scanner use | Scan with a camera or a USB or Bluetooth scanner to open a record, move several objects or take a count. Camera scanning needs https. |
+| Authority records and vocabularies | One record for each person, organisation, place and term, with other spellings. Optional Getty lookup, off by default. |
+| Related objects and series | Parts, pairs, components and related works, shown from both sides, and series. |
+| Exhibitions | Venues and dates, object lists, linked loans, movements and condition checks, and each object's exhibition history. |
+| Loans in and out | Lenders and borrowers, multi-object agreements, second-person approval, overlap protection and returns. |
+| Condition and conservation | Inspection reports and treatment records, with PDF documents kept beside the object. |
+| Valuations and insurance | Appraisal history in each original currency, insurance policies, periods and renewals. |
+| Rights and publication clearance | Rights statements, reproduction records and a review before anything is published. |
+| Governance and disposal | Location audits, use bookings, emergency plans, collection reviews, deaccessioning and disposal. |
+
+### Administration, security and infrastructure
+
+| Capability | What it does |
+| --- | --- |
+| Staff accounts and roles | Super Admin, Registrar, Curator, Conservator and Viewer, enforced by the server. |
+| Audit trail and history | Who changed what and when, with record histories. |
+| Approvals | Second-person approval for loans and review steps for acquisitions and publication. |
+| Session and network policy | Session limits, idle sign-out, session revocation and optional restriction to chosen networks. |
+| Backup and restore | Encrypted backups, integrity checks and restore. Optional copies to S3-compatible storage you choose. |
+| Settings in the application | Organisation, users, email, storage keys and translations without editing server files. |
+| Signed releases | Releases are signed. The operator approves each upgrade, after a verified backup, with rollback. The host updater runs on Linux. |
+| Self-hosted, no cloud required | No mandatory cloud service, account or activation. |
+| Eight interface languages | English, Arabic, Persian, French, German, Dutch, Italian and Spanish, with right-to-left layouts. |
+| No licence fees | No subscription or per-user fee under the Elastic License 2.0. You pay your own hosting and support. |
+
+## Interoperability
+
+Bring records in and take them out again. The museum formats cover published objects and a documented set of fields; none is certified.
+
+| Capability | What it does |
+| --- | --- |
+| Spreadsheets | CSV and XLSX import with checks before anything is written, and CSV export with formula protection. |
+| Reports | Six CSV and printable ledgers. Reports and receipts print to PDF from your browser. |
+| Portable collection export | A JSON archive of the collection, separate from the encrypted backup used for recovery. |
+| LIDO 1.1, VRA Core 4 and CIDOC CRM | Downloads of published records. CIDOC CRM is an RDF mapping of selected fields. |
+| Europeana Data Model | EDM files for objects with an approved public image and a standard rights statement, on your own installation. Nothing is sent to Europeana: delivery goes through an aggregator. |
+| OAI-PMH harvesting | Aggregators can collect published records once an administrator turns it on. It needs a server they can reach. |
+| Publishing API | A keyed API serves published records as JSON, JSON-LD and Dublin Core, without valuations or storage locations. |
+| Standard rights statements | RightsStatements.org and Creative Commons identifiers on each object. |
+
+The museum formats hold published records and a documented set of fields. The software is not certified and does not claim full compliance with any standard. It does not publish to Europeana: EDM files reach Europeana only through an aggregator that accepts them. See the [user guide](USER-GUIDE.md).
+
+## How it compares
+
+A summary from vendor pages read on 31 December 2026. The [full comparison](https://collectionmanager.mondoir.com/compare) covers seventeen topics, separately licensed features and what is not publicly documented, with every source.
+
+| Product | Cost as published | Hosting |
+| --- | --- | --- |
+| Mondoir Collection Manager | Free under ELv2; you pay hosting | Your own server |
+| TMS Collections | No price published | Managed or your own servers |
+| Axiell Collections | No price published | Cloud or on premises |
+| MuseumPlus | No price published | SaaS or your own servers |
+| Artlogic | From £156 a month | Cloud |
+| Artwork Archive (museum plans) | $46 to $186 a month, less paid yearly | Cloud |
+| Collector Systems | $95 or $185 per user per month | Cloud |
+| CatalogIt | Free up to 50 entries; organisations from $540 a year | Cloud |
+| PastPerfect | Desktop from $696 once; web plans yearly | Desktop or cloud |
+| CollectionSpace | No licence fee (ECL 2.0) | Your own or hosted by Lyrasis |
+| CollectiveAccess | No licence fee (GPL v3) | Your own server |
+
+Another product may suit you better if you want a supplier to host the system, a contracted support organisation, a ready-made public website, IIIF, gallery sales tools or a phone app with offline capture.
+
+## Costs
+
+- **Software:** no licence fee, subscription, per-user fee or activation under the [Elastic License 2.0](LICENSE).
+- **Infrastructure:** you pay for your server, storage, backups and any domain or mail service. The smallest tested server has 2 vCPU, 4 GB of memory and 40 GB of disk.
+- **People:** installing, updating and backing up need someone who can look after a server. No paid support service is included.
 
 ## Explore the application
 
@@ -47,10 +132,12 @@ The demo runs in your browser with sample data and may show an earlier version t
 | ![An artwork record with its picture, details and history tabs](docs/screenshots/artwork-detail.webp) | ![Outward loan agreements with dates and insured values](docs/screenshots/loans-custody.webp) |
 | **Valuations and insurance** | **Reports and exports** |
 | ![Valuation history with amounts, valuers and renewal dates](docs/screenshots/insurance-valuation.webp) | ![Official reports and export choices](docs/screenshots/reports.webp) |
+| **Exhibitions** | **Names and terms** |
+| ![An exhibition with its venue, dates and object list](docs/screenshots/exhibition.webp) | ![One record for a person, with another spelling and linked objects](docs/screenshots/authority-record.webp) |
 | **Intake** | **Backups** |
 | ![Intake of an arriving object with the receipt and condition steps](docs/screenshots/intake-inventory.webp) | ![Encrypted backups kept on the server](docs/screenshots/system-backups.webp) |
 
-[More screenshots](docs/SCREENSHOTS.md): overview, users, small screens and right-to-left.
+[More screenshots](docs/SCREENSHOTS.md): overview, labels, users, small screens and right-to-left.
 
 ## Quick Start (Docker, Built From This Source)
 

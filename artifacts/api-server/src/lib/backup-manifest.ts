@@ -5,10 +5,11 @@ import * as tables from "@workspace/db";
  *   1, 2  older layouts; before 3 a record may take the organisation's currency
  *   3     explicit currency on every record
  *   4     counterparties is mandatory, rows and count, also when empty
+ *   5     authorities, their links and links between works, exhibitions and standard descriptions are mandatory, rows and count
  * A dataset added later names its revision in `since`. An older archive may lack
  * both its rows and its count. One that has either must have both.
  */
-export const MANIFEST_VERSION = 4;
+export const MANIFEST_VERSION = 5;
 
 /**
  * R8-03: Single canonical manifest of EVERY dataset table written by createBackupSnapshot
@@ -26,6 +27,14 @@ export const ARCHIVE_DATASET_MANIFEST = [
   { table: tables.counterpartiesTable, dataKey: "counterparties", countKey: "counterparties", since: 4 },
   { table: tables.locationsTable, dataKey: "locations", countKey: "locations" },
   { table: tables.artworksTable, dataKey: "artworks", countKey: "artworks" },
+  { table: tables.authoritiesTable, dataKey: "authorities", countKey: "authorities", since: 5 },
+  { table: tables.artworkAuthoritiesTable, dataKey: "artworkAuthorities", countKey: "artworkAuthorities", since: 5 },
+  { table: tables.artworkRelationsTable, dataKey: "artworkRelations", countKey: "artworkRelations", since: 5 },
+  { table: tables.exhibitionsTable, dataKey: "exhibitions", countKey: "exhibitions", since: 5 },
+  { table: tables.exhibitionVenuesTable, dataKey: "exhibitionVenues", countKey: "exhibitionVenues", since: 5 },
+  { table: tables.exhibitionObjectsTable, dataKey: "exhibitionObjects", countKey: "exhibitionObjects", since: 5 },
+  { table: tables.exhibitionRecordsTable, dataKey: "exhibitionRecords", countKey: "exhibitionRecords", since: 5 },
+  { table: tables.artworkDescriptionsTable, dataKey: "artworkDescriptions", countKey: "artworkDescriptions", since: 5 },
   { table: tables.movementsTable, dataKey: "movements", countKey: "movements" },
   {
     table: tables.entryExitsTable,

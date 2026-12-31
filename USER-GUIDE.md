@@ -135,6 +135,67 @@ The software records the steps and evidence of collection work. It does not writ
 - **Rights and reproductions:** copyright and licence terms, publication clearance and reproduction requests.
 - **Care and oversight:** bookings, collection reviews, incidents, emergency plans, disposal and an audit trail.
 
+### Names and terms
+
+**Names and terms** holds one record for each person, organisation, place and term, with other spellings. Places and terms can sit under a broader record.
+
+- Link records to an object on its page, with a role such as maker, material or place made.
+- **Match artist names** lists artist text that has no maker record. Choose or create the record, check the objects, then link. The text on the object is not changed.
+- Two records may share a name if a detail, such as life dates, tells them apart. Nothing is matched or merged by name alone.
+- **Merge a duplicate** moves links and names to the record you keep.
+- The **Getty lookup** is off until an administrator turns it on. It sends the typed name to the Getty Research Institute and fills in a reference link you choose. Everything else works without the internet.
+
+Registrars, curators and administrators can edit; other roles read.
+
+### Parts, pairs and series
+
+**Linked objects** on an object's page records how it belongs with others. Each link shows on both objects.
+
+- **Has part** and **Part of** describe a whole and its parts, such as the panels of a polyptych. A part belongs to one whole.
+- **Pair with** joins two objects. An object is in one pair at most.
+- **Related object** covers anything else, such as a study for a painting. Add a note to say how they relate.
+- For a **series**, create a record of kind **Series** under Names and terms, then link each object to it with the role Series. The series page lists its objects.
+
+Links describe the objects only. Moving, lending or valuing one object does not change the others.
+
+### Standard description
+
+**Standard description** on an object's page holds other titles, the edition or state, height, width and depth in centimetres, and a fixed rights statement. The list holds the 14 Creative Commons and RightsStatements.org statements that Europeana accepts. The free-text rights fields stay as they are. Changing the statement ends any permission to publish the object until it is reviewed again. The application does not decide which statement applies to a work.
+
+### Museum formats and harvesting
+
+**Publishing** offers the published records as LIDO 1.1, Europeana Data Model (EDM), VRA Core 4 and CIDOC CRM files. They hold what the public catalogue shows, plus other titles, measurements, the edition, the rights statement and linked names other than "Associated name". Internal descriptions, provenance, values and unpublished objects never leave.
+
+An administrator can turn on **harvesting**, which is off by default. It needs the public address of your collection and a contact email. Anyone can then read the published records over OAI-PMH at `/api/oai` (formats `oai_dc`, `lido` and `edm`) and fetch their approved pictures, without a key. Restoring a backup leaves harvesting off until an administrator turns it on again. EDM holds only objects with an approved picture and a rights statement. Publishing to Europeana goes through an aggregator; the application prepares Europeana-ready records and does not send them.
+
+### Exhibitions
+
+**Exhibitions** records each show with its organiser, summary, venues and dates, and object list. A touring show has one venue for each stop. A venue can point to one of your own locations.
+
+- Add objects to the list, with their exhibition catalogue number and a note.
+- Under each object, link its loans, movements and condition checks. Only records of that object are offered. Record a new one on the object's page first.
+- The state (upcoming, on view, past) follows the venue dates. Mark a show as cancelled, or archive it. Archived shows are kept and cannot be changed until restored.
+- Each object's page shows its exhibition history.
+
+Listing an object does not move it, lend it or change its status. Registrars, curators and administrators can edit; other roles read.
+
+### What's New
+
+**What's New** in the menu lists the changes in the installed version and earlier ones, without internet. Under **System**, then **Updates**, an administrator can read what each newer version brings, including skipped versions, before asking for an update. The notes are written in English.
+
+### Labels and scanning
+
+**Scan** in the menu opens a record from its label. **Print labels** there, on the catalogue, on a record or on Locations makes labels for objects or storage places: A4 (21 per sheet), US Letter (30 per sheet) or a label printer (62 x 29 mm or 100 x 50 mm). Print at actual size with headers and footers off, and test on plain paper first.
+
+A label carries a QR code, a Code 128 barcode, the number and a title, with the artist on larger labels. It carries no value, location or personal data. Numbers outside plain Latin characters get the QR code only. Borrowers' sites have no labels.
+
+- The QR code and the barcode hold the number printed beside them, not a web address, so a label keeps its meaning with no network and after the server moves. To open the record, scan it from **Scan** inside the application. A phone's own camera app can at most show the number; some show nothing for plain text.
+- The camera button needs a secure (https) address. On a plain local network, use a USB or Bluetooth hand scanner, or type the number.
+- A hand scanner that types and presses Enter works in every scan box.
+- The camera inside the application needs a secure (https) address, or the server's own computer.
+- To move several objects, scan them under **Move scanned objects**, choose the destination and reason, then record.
+- In **Location Audits**, scan each object to mark it sighted. Nothing is marked missing unless a person says so.
+
 Locations cannot yet be renamed, merged or archived. If one was entered wrongly, register the correct location and record a movement for each object into it, so the history stays truthful.
 
 ---
@@ -149,7 +210,7 @@ Navigate to **Data Migrations / Import** to import existing spreadsheets:
 - Preview validation findings row by row before committing any records to PostgreSQL.
 
 ### Reports & PDF Dossiers
-Navigate to **Reports** to generate printable collection catalogues, individual artwork dossiers, loan/insurance summaries, valuation schedules, and CSV/XLSX data exports.
+Navigate to **Reports** to generate printable collection catalogues, loan/insurance summaries, valuation schedules, and CSV/XLSX data exports.
 
 ---
 

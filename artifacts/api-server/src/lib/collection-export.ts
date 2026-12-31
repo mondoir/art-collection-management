@@ -16,6 +16,14 @@ const scope = new Set([
   "artworks",
   "locations",
   "counterparties",
+  "authorities",
+  "artworkAuthorities",
+  "artworkRelations",
+  "artworkDescriptions",
+  "exhibitions",
+  "exhibitionVenues",
+  "exhibitionObjects",
+  "exhibitionRecords",
   "movements",
   "conditionReports",
   "loans",
@@ -72,7 +80,9 @@ async function* rows(
       ? ["loanId", "artworkId"]
       : dataKey === "entryExitObjects"
         ? ["entryExitId", "artworkId"]
-        : ["id"];
+        : dataKey === "artworkDescriptions"
+          ? ["artworkId"]
+          : ["id"];
   const order = keys.map((key) => fields[key]!);
   let last: Record<string, unknown> | undefined;
   while (true) {

@@ -1,8 +1,9 @@
 import { useHistoryState } from "@/lib/use-history-state";
 import {usePages} from "@/features/paging/use-pages";
 import { useMemo, useState } from "react";
+import { say } from "@/lib/i18n/phrase";
 import { Link, useLocation, useSearch } from "wouter";
-import { Plus, Search, Library, ImageOff } from "lucide-react";
+import { Plus, Search, Library, ImageOff, QrCode } from "lucide-react";
 import {  useListLocations, type ListArtworksParams } from "@workspace/api-client-react";
 import { Page, PageHeader, Panel, Pill, ResponsiveTable, SkeletonRows, ErrorState, EmptyState, Options, Th, Td } from "@/components/kit";
 import { Button } from "@/components/ui/button";
@@ -58,7 +59,12 @@ export default function Catalogue() {
         eyebrow={t("catEyebrow")}
         title={t("catTitle")}
         desc={t("catDesc")}
-        actions={createAction}
+        actions={
+          <>
+            <Link href={`/labels?objects=${pg.pageItems.map((a) => a.id).join(",")}`} className="inline-flex min-h-11 items-center rounded border border-border px-3 text-sm" data-testid="link-catalogue-labels"><QrCode className="me-1.5 h-4 w-4" />{say("Print labels")}</Link>
+            {createAction}
+          </>
+        }
       />
       <div className="mb-4 grid gap-2 md:grid-cols-[1.6fr_repeat(4,1fr)]">
         <div className="relative"><Search className="pointer-events-none absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" /><input className="inp !ps-9" placeholder={t("catSearchPlaceholder")} aria-label={t("catSearchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} data-testid="input-search" /></div>

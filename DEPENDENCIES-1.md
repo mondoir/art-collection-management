@@ -123,6 +123,7 @@
 | [@types/node@24.19.5](https://www.npmjs.com/package/@types/node/v/24.19.5) | MIT | [LICENSE](https://unpkg.com/@types/node@24.19.5/LICENSE) |
 | [@types/nodemailer@8.0.2](https://www.npmjs.com/package/@types/nodemailer/v/8.0.2) | MIT | [LICENSE](https://unpkg.com/@types/nodemailer@8.0.2/LICENSE) |
 | [@types/pg@8.23.1](https://www.npmjs.com/package/@types/pg/v/8.23.1) | MIT | [LICENSE](https://unpkg.com/@types/pg@8.23.1/LICENSE) |
+| [@types/qrcode@1.5.6](https://www.npmjs.com/package/@types/qrcode/v/1.5.6) | MIT | [LICENSE](https://unpkg.com/@types/qrcode@1.5.6/LICENSE) |
 | [@types/qs@6.15.1](https://www.npmjs.com/package/@types/qs/v/6.15.1) | MIT | [LICENSE](https://unpkg.com/@types/qs@6.15.1/LICENSE) |
 | [@types/range-parser@1.2.7](https://www.npmjs.com/package/@types/range-parser/v/1.2.7) | MIT | [LICENSE](https://unpkg.com/@types/range-parser@1.2.7/LICENSE) |
 | [@types/react-dom@19.3.0](https://www.npmjs.com/package/@types/react-dom/v/19.3.0) | MIT | [LICENSE](https://unpkg.com/@types/react-dom@19.3.0/LICENSE) |
@@ -131,11 +132,16 @@
 | [@types/serve-static@2.2.0](https://www.npmjs.com/package/@types/serve-static/v/2.2.0) | MIT | [LICENSE](https://unpkg.com/@types/serve-static@2.2.0/LICENSE) |
 | [@typescript/typescript-linux-x64@7.1.2](https://www.npmjs.com/package/@typescript/typescript-linux-x64/v/7.1.2) | Apache-2.0 | [LICENSE](https://unpkg.com/@typescript/typescript-linux-x64@7.1.2/LICENSE), [NOTICE.txt](https://unpkg.com/@typescript/typescript-linux-x64@7.1.2/NOTICE.txt) |
 | [@vitejs/plugin-react@6.4.0](https://www.npmjs.com/package/@vitejs/plugin-react/v/6.4.0) | MIT | [LICENSE](https://unpkg.com/@vitejs/plugin-react@6.4.0/LICENSE) |
+| [@zxing/browser@0.2.1](https://www.npmjs.com/package/@zxing/browser/v/0.2.1) | MIT | [LICENSE](https://unpkg.com/@zxing/browser@0.2.1/LICENSE) |
+| [@zxing/library@0.23.0](https://www.npmjs.com/package/@zxing/library/v/0.23.0) | Apache-2.0 | [LICENSE](https://unpkg.com/@zxing/library@0.23.0/LICENSE) |
+| [@zxing/text-encoding@0.9.0](https://www.npmjs.com/package/@zxing/text-encoding/v/0.9.0) | (Unlicense OR Apache-2.0) | [LICENSE.md](https://unpkg.com/@zxing/text-encoding@0.9.0/LICENSE.md) |
 | [accepts@2.0.0](https://www.npmjs.com/package/accepts/v/2.0.0) | MIT | [LICENSE](https://unpkg.com/accepts@2.0.0/LICENSE) |
 | [acorn@8.19.2](https://www.npmjs.com/package/acorn/v/8.19.2) | MIT | [LICENSE](https://unpkg.com/acorn@8.19.2/LICENSE) |
 | [ajv-draft-04@1.0.0](https://www.npmjs.com/package/ajv-draft-04/v/1.0.0) | MIT | [LICENSE](https://unpkg.com/ajv-draft-04@1.0.0/LICENSE) |
 | [ajv-formats@3.0.1](https://www.npmjs.com/package/ajv-formats/v/3.0.1) | MIT | [LICENSE](https://unpkg.com/ajv-formats@3.0.1/LICENSE) |
 | [ajv@8.20.0](https://www.npmjs.com/package/ajv/v/8.20.0) | MIT | [LICENSE](https://unpkg.com/ajv@8.20.0/LICENSE) |
+| [ansi-regex@5.0.1](https://www.npmjs.com/package/ansi-regex/v/5.0.1) | MIT | [license](https://unpkg.com/ansi-regex@5.0.1/license) |
+| [ansi-styles@4.3.0](https://www.npmjs.com/package/ansi-styles/v/4.3.0) | MIT | [license](https://unpkg.com/ansi-styles@4.3.0/license) |
 | [argparse@2.0.1](https://www.npmjs.com/package/argparse/v/2.0.1) | Python-2.0 | [LICENSE](https://unpkg.com/argparse@2.0.1/LICENSE) |
 | [atomic-sleep@1.0.0](https://www.npmjs.com/package/atomic-sleep/v/1.0.0) | MIT | [LICENSE](https://unpkg.com/atomic-sleep@1.0.0/LICENSE) |
 | [body-parser@2.4.0](https://www.npmjs.com/package/body-parser/v/2.4.0) | MIT | [LICENSE](https://unpkg.com/body-parser@2.4.0/LICENSE) |
@@ -143,10 +149,14 @@
 | [bytes@3.1.2](https://www.npmjs.com/package/bytes/v/3.1.2) | MIT | [LICENSE](https://unpkg.com/bytes@3.1.2/LICENSE) |
 | [call-bind-apply-helpers@1.0.2](https://www.npmjs.com/package/call-bind-apply-helpers/v/1.0.2) | MIT | [LICENSE](https://unpkg.com/call-bind-apply-helpers@1.0.2/LICENSE) |
 | [call-bound@1.0.4](https://www.npmjs.com/package/call-bound/v/1.0.4) | MIT | [LICENSE](https://unpkg.com/call-bound@1.0.4/LICENSE) |
+| [camelcase@5.3.1](https://www.npmjs.com/package/camelcase/v/5.3.1) | MIT | [license](https://unpkg.com/camelcase@5.3.1/license) |
 | [chokidar@5.0.0](https://www.npmjs.com/package/chokidar/v/5.0.0) | MIT | [LICENSE](https://unpkg.com/chokidar@5.0.0/LICENSE) |
 | [class-variance-authority@0.7.1](https://www.npmjs.com/package/class-variance-authority/v/0.7.1) | Apache-2.0 | [LICENSE](https://unpkg.com/class-variance-authority@0.7.1/LICENSE) |
+| [cliui@6.0.0](https://www.npmjs.com/package/cliui/v/6.0.0) | ISC | [LICENSE.txt](https://unpkg.com/cliui@6.0.0/LICENSE.txt) |
 | [clsx@2.1.1](https://www.npmjs.com/package/clsx/v/2.1.1) | MIT | [license](https://unpkg.com/clsx@2.1.1/license) |
 | [cmdk@1.1.1](https://www.npmjs.com/package/cmdk/v/1.1.1) | MIT | [LICENSE.md](https://unpkg.com/cmdk@1.1.1/LICENSE.md) |
+| [color-convert@2.0.1](https://www.npmjs.com/package/color-convert/v/2.0.1) | MIT | [LICENSE](https://unpkg.com/color-convert@2.0.1/LICENSE) |
+| [color-name@1.1.4](https://www.npmjs.com/package/color-name/v/1.1.4) | MIT | [LICENSE](https://unpkg.com/color-name@1.1.4/LICENSE) |
 | [colorette@2.0.20](https://www.npmjs.com/package/colorette/v/2.0.20) | MIT | [LICENSE.md](https://unpkg.com/colorette@2.0.20/LICENSE.md) |
 | [commander@15.1.0](https://www.npmjs.com/package/commander/v/15.1.0) | MIT | [LICENSE](https://unpkg.com/commander@15.1.0/LICENSE) |
 | [compare-versions@6.1.1](https://www.npmjs.com/package/compare-versions/v/6.1.1) | MIT | [LICENSE](https://unpkg.com/compare-versions@6.1.1/LICENSE) |
@@ -162,9 +172,11 @@
 | [date-fns@4.4.0](https://www.npmjs.com/package/date-fns/v/4.4.0) | MIT | [LICENSE.md](https://unpkg.com/date-fns@4.4.0/LICENSE.md) |
 | [dateformat@4.6.3](https://www.npmjs.com/package/dateformat/v/4.6.3) | MIT | [LICENSE](https://unpkg.com/dateformat@4.6.3/LICENSE) |
 | [debug@4.4.3](https://www.npmjs.com/package/debug/v/4.4.3) | MIT | [LICENSE](https://unpkg.com/debug@4.4.3/LICENSE) |
+| [decamelize@1.2.0](https://www.npmjs.com/package/decamelize/v/1.2.0) | MIT | [license](https://unpkg.com/decamelize@1.2.0/license) |
 | [depd@2.0.0](https://www.npmjs.com/package/depd/v/2.0.0) | MIT | [LICENSE](https://unpkg.com/depd@2.0.0/LICENSE) |
 | [detect-libc@2.1.2](https://www.npmjs.com/package/detect-libc/v/2.1.2) | Apache-2.0 | [LICENSE](https://unpkg.com/detect-libc@2.1.2/LICENSE) |
 | [detect-node-es@1.1.0](https://www.npmjs.com/package/detect-node-es/v/1.1.0) | MIT | [LICENSE](https://unpkg.com/detect-node-es@1.1.0/LICENSE) |
+| [dijkstrajs@1.0.3](https://www.npmjs.com/package/dijkstrajs/v/1.0.3) | MIT | [LICENSE.md](https://unpkg.com/dijkstrajs@1.0.3/LICENSE.md) |
 | [drizzle-kit@0.31.11](https://www.npmjs.com/package/drizzle-kit/v/0.31.11) | MIT | Check upstream |
 | [drizzle-orm@0.45.4](https://www.npmjs.com/package/drizzle-orm/v/0.45.4) | Apache-2.0 | Check upstream |
 | [drizzle-zod@0.8.3](https://www.npmjs.com/package/drizzle-zod/v/0.8.3) | Apache-2.0 | Check upstream |
@@ -173,6 +185,7 @@
 | [embla-carousel-react@8.6.0](https://www.npmjs.com/package/embla-carousel-react/v/8.6.0) | MIT | Check upstream |
 | [embla-carousel-reactive-utils@8.6.0](https://www.npmjs.com/package/embla-carousel-reactive-utils/v/8.6.0) | MIT | Check upstream |
 | [embla-carousel@8.6.0](https://www.npmjs.com/package/embla-carousel/v/8.6.0) | MIT | Check upstream |
+| [emoji-regex@8.0.0](https://www.npmjs.com/package/emoji-regex/v/8.0.0) | MIT | [LICENSE-MIT.txt](https://unpkg.com/emoji-regex@8.0.0/LICENSE-MIT.txt) |
 | [encodeurl@2.0.3](https://www.npmjs.com/package/encodeurl/v/2.0.3) | MIT | [LICENSE](https://unpkg.com/encodeurl@2.0.3/LICENSE) |
 | [end-of-stream@1.4.5](https://www.npmjs.com/package/end-of-stream/v/1.4.5) | MIT | [LICENSE](https://unpkg.com/end-of-stream@1.4.5/LICENSE) |
 | [enhanced-resolve@5.27.3](https://www.npmjs.com/package/enhanced-resolve/v/5.27.3) | MIT | [LICENSE](https://unpkg.com/enhanced-resolve@5.27.3/LICENSE) |
@@ -183,3 +196,7 @@
 | [esbuild@0.28.2](https://www.npmjs.com/package/esbuild/v/0.28.2) | MIT | [LICENSE.md](https://unpkg.com/esbuild@0.28.2/LICENSE.md) |
 | [escape-html@1.0.3](https://www.npmjs.com/package/escape-html/v/1.0.3) | MIT | [LICENSE](https://unpkg.com/escape-html@1.0.3/LICENSE) |
 | [eslint-scope@9.1.3](https://www.npmjs.com/package/eslint-scope/v/9.1.3) | BSD-2-Clause | [LICENSE](https://unpkg.com/eslint-scope@9.1.3/LICENSE) |
+| [estraverse@5.3.0](https://www.npmjs.com/package/estraverse/v/5.3.0) | BSD-2-Clause | [LICENSE.BSD](https://unpkg.com/estraverse@5.3.0/LICENSE.BSD) |
+| [esutils@2.0.3](https://www.npmjs.com/package/esutils/v/2.0.3) | BSD-2-Clause | [LICENSE.BSD](https://unpkg.com/esutils@2.0.3/LICENSE.BSD) |
+| [etag@1.8.1](https://www.npmjs.com/package/etag/v/1.8.1) | MIT | [LICENSE](https://unpkg.com/etag@1.8.1/LICENSE) |
+| [execa@9.6.1](https://www.npmjs.com/package/execa/v/9.6.1) | MIT | [license](https://unpkg.com/execa@9.6.1/license) |

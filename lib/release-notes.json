@@ -1,0 +1,97 @@
+{
+  "releases": [
+    {
+      "version": "1.1.0",
+      "date": "2026-12-31",
+      "highlights": [
+        "Exhibitions, with venues, object lists and each object's exhibition history.",
+        "One record for each person, organisation, place and term, linked to your objects.",
+        "QR and barcode labels that work with no internet connection.",
+        "Museum file formats: LIDO, Europeana Data Model, VRA Core and CIDOC CRM."
+      ],
+      "features": [
+        "Print QR and barcode labels for objects and storage places, on A4, US Letter and label printers. The codes hold the number only.",
+        "Scan a label with a camera or a USB or Bluetooth scanner to open a record, move several objects or count a location.",
+        "Keep one record for each person, organisation, place and term, with other spellings. Match existing artist names yourself; nothing is matched automatically.",
+        "Record parts, pairs and related objects, shown from both sides, and group objects into series.",
+        "Manage exhibitions: venues and dates, object lists, and the loans, movements and condition checks that belong to them.",
+        "Record other titles, edition or state, measurements in centimetres and a standard rights statement for each object.",
+        "Download published records as LIDO, Europeana Data Model, VRA Core and CIDOC CRM files.",
+        "Let aggregators collect published records (OAI-PMH). This is off until an administrator turns it on.",
+        "Look up names in the Getty vocabularies. This is off until an administrator turns it on.",
+        "Read the notes for every release under What's New, also without internet."
+      ],
+      "improvements": [
+        "System updates show what each newer version brings before you ask for it.",
+        "The side menu lists procedures in number order."
+      ],
+      "fixes": [],
+      "security": [],
+      "breaking": [
+        "A backup made with 1.1.0 cannot be restored into 1.0.81 or earlier. Older backups still restore into 1.1.0."
+      ],
+      "actions": [
+        "Update through your usual host procedure. A verified backup is taken before the switch.",
+        "Make and check a new backup after updating.",
+        "If you restore a backup later, turn harvesting on again if you use it."
+      ]
+    },
+    {
+      "version": "1.0.81",
+      "date": "2026-12-30",
+      "highlights": [
+        "Clearer registers, loan buttons and dates.",
+        "Collection value totals are no longer shown on screen."
+      ],
+      "features": [],
+      "improvements": [
+        "The overview and the Valuations page no longer add up the value of the collection. Each object keeps its value and history, and the reports are unchanged.",
+        "Loan buttons say what they do: Approve, Start loan, Record return.",
+        "Dates read the same on every register.",
+        "Entry and Exit now comes before the Accession Register in the menu.",
+        "Acquisition method, use type and incident type are shown translated."
+      ],
+      "fixes": [
+        "Registers name a temporarily held or borrowed object by its receipt or loan number.",
+        "Borrower locations show their name without a generated code, and empty climate readings are hidden.",
+        "Entry and exit receipts no longer repeat the object's title."
+      ],
+      "security": [],
+      "breaking": [],
+      "actions": []
+    },
+    {
+      "version": "1.0.80",
+      "date": "2026-12-29",
+      "highlights": [
+        "First release from the official repository, free to use under the Elastic License 2.0.",
+        "Signed releases, with a verified backup and rollback for upgrades on Linux."
+      ],
+      "features": [
+        "Email for password reset links and alerts, set up inside the application.",
+        "Session limits, session review and optional restriction to private or listed networks.",
+        "The backup recovery key and storage keys can be set up in the application.",
+        "Lenders and borrowers are records of their own.",
+        "Screen text and server messages in eight languages."
+      ],
+      "improvements": [
+        "Two people editing the same record can no longer overwrite each other.",
+        "Amounts finer than their currency allows are refused, never rounded.",
+        "The overview figures open the records they count.",
+        "Impossible dates are refused, and today follows your organisation's time zone.",
+        "New installations assume no country, time zone, currency or tax."
+      ],
+      "fixes": [
+        "Many corrections to restores, imports, off-site copies, loans, intake and insurance records."
+      ],
+      "security": [
+        "Changing or removing an account asks for your password. Passwords set by an administrator must be replaced at first sign-in.",
+        "Releases are signed after approval, and security scans block serious findings."
+      ],
+      "breaking": [],
+      "actions": [
+        "Test your off-site backup destination again after upgrading from an earlier edition."
+      ]
+    }
+  ]
+}

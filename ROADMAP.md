@@ -2,7 +2,7 @@
 
 <!-- Written from roadmap.json. Change that file, then run node scripts/render-roadmap.mjs. -->
 
-Reviewed 2026-12-30. A statement of direction, not a promise. No dates are committed. Priorities follow operator needs and risk.
+Reviewed 2026-12-31. A statement of direction, not a promise. No dates are committed. Priorities follow operator needs and risk.
 
 ## Implemented
 
@@ -11,7 +11,10 @@ In the current source and the latest release.
 - Catalogue, custody, loans, condition, conservation, rights and disposal records
 - Exact multi-currency valuations in the original currency
 - Five staff roles, session control, network restriction and optional email recovery
-- Spreadsheet import with column mapping, exports and printable dossiers
+- Spreadsheet import with column mapping, exports and printable reports and receipts
+- Exhibitions, authority records, related objects and series
+- QR and barcode labels with camera and hand scanner use
+- LIDO, EDM, VRA Core and CIDOC CRM exports, with optional OAI-PMH harvesting
 - Encrypted streaming backups and verified restore
 - Eight interface languages, including right-to-left
 - Signed releases with a published verification key
@@ -36,7 +39,7 @@ Intended, but not yet done.
 Ideas under consideration. They may never be built.
 
 - Configurable tasks, reminders and renewals
-- QR and barcode inventory, and a low-bandwidth mobile workspace
+- A low-bandwidth mobile workspace
 - Reversible bulk edits, duplicate matching and controlled merging
 - Recovery of removed records from within the application
 - Configurable fields and reusable import mappings

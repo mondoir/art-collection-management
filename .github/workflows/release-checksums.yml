@@ -43,6 +43,8 @@ jobs:
           [[ $TAG =~ ^v(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2}$ ]]
           [[ $RELEASE_PUBLIC_KEY =~ ^[0-9a-f]{64}$ ]]
           test "v$(cat VERSION)" = "$TAG"
+          # No release without its notes, and every published copy of them in step.
+          node scripts/release-notes.mjs check
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$COMMIT"
           # Never a published version again. A failed run leaves a draft: delete it first.
           if gh release view "$TAG" >/dev/null 2>&1; then echo "::error::A release or draft for $TAG exists."; exit 1; fi
@@ -80,7 +82,8 @@ jobs:
           # The signatures, the checksum list, the commit and the expiry, against the pinned public key.
           fingerprint=$(node -e 'console.log(require("crypto").createHash("sha256").update(Buffer.from(process.argv[1],"hex")).digest("hex"))' "$RELEASE_PUBLIC_KEY")
           node scripts/verify-bootstrap.mjs "$RELEASE_PUBLIC_KEY" "$fingerprint" "$COMMIT" "${TAG#v}"
-          gh release create "$TAG" --draft --verify-tag --generate-notes "${files[@]}"
+          node scripts/release-notes.mjs github "${TAG#v}" > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --draft --verify-tag --notes-file="$RUNNER_TEMP/notes.md" "${files[@]}"
           # What the draft holds is what was verified.
           draft="$RUNNER_TEMP/downloaded"
           gh release download "$TAG" --dir "$draft"

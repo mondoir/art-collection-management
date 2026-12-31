@@ -45,7 +45,7 @@ export function isPrivateOrReservedIp(ip: string) {
     blocked.check(ip, "ipv6")
   );
 }
-export type Destination = "backup" | "manifest" | "diagnostics";
+export type Destination = "backup" | "manifest" | "diagnostics" | "vocabulary";
 const DNS_TIMEOUT = 4000;
 async function resolve(hostname: string, signal: AbortSignal) {
   signal.throwIfAborted();
@@ -135,8 +135,7 @@ export async function validateOutboundUrl(
       );
     }
   } else {
-    const expected =
-      kind === "manifest" ? "api.github.com" : "registry.npmjs.org";
+    const expected = { manifest: "api.github.com", diagnostics: "registry.npmjs.org", vocabulary: "services.getty.edu" }[kind];
     if (hostname !== expected) throw Error("Invalid outbound service host.");
   }
 

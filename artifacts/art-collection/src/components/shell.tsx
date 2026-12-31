@@ -22,12 +22,15 @@ import {
   Scale,
   Users,
   Settings,
-  BookOpen,
+  BookOpen, Sparkles,
   Menu,
   X,
   ArrowUpCircle,
   LogOut,
   Mail,
+  QrCode,
+  Contact,
+  Frame,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { type InstanceInfo } from "@workspace/api-client-react";
@@ -44,13 +47,16 @@ const NAV: Array<{ href: string; key: TranslationKey; icon: typeof LayoutDashboa
   { href: "/entry-exit", key: "navEntryExit", icon: ArrowLeftRight, proc: "01" },
   { href: "/catalogue", key: "navCatalogue", icon: Library, proc: "02" },
   { href: "/locations", key: "navLocations", icon: MapPin, proc: "03" },
+  { href: "/scan", key: "navScan", icon: QrCode, proc: "04" },
   { href: "/condition", key: "navCondition", icon: Stethoscope, proc: "05" },
+  { href: "/authorities", key: "navAuthorities", icon: Contact, proc: "06" },
   { href: "/loans", key: "navLoans", icon: Handshake, proc: "07" },
   { href: "/valuations", key: "navValuations", icon: Coins, proc: "08" },
   { href: "/audit", key: "navAudit", icon: ScrollText, proc: "09" },
   { href: "/governance", key: "navGovernance", icon: ShieldCheck, proc: "10" },
   { href: "/registers", key: "navRegisters", icon: Library, proc: "11" },
   { href: "/reports", key: "navReports", icon: FileBarChart2, proc: "12" },
+  { href: "/exhibitions", key: "navExhibitions", icon: Frame, proc: "13" },
 ];
 
 const ADMIN_NAV: Array<{
@@ -59,6 +65,7 @@ const ADMIN_NAV: Array<{
   icon: typeof Globe;
 }> = [
   { href: "/help", key: "navHelp", icon: BookOpen },
+  { href: "/whats-new", key: "navWhatsNew", icon: Sparkles },
   { href: "/publishing", key: "navPublishing", icon: Globe },
   { href: "/users", key: "navUsers", icon: Users },
   { href: "/settings", key: "navSettings", icon: Settings },

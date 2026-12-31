@@ -34,6 +34,13 @@ export function DemoPasswordHint() {
   );
 }
 
+/** Why two things here work only on an installation. */
+export function DemoStandardsNote() {
+  const { lang } = useAppRuntime();
+  if (!IS_DEMO) return null;
+  return <p role="note" data-testid="note-demo-standards" className="border border-primary/30 bg-primary/10 px-4 py-3">{DEMO_STRINGS[lang].standards}</p>;
+}
+
 /** Fictional spreadsheets for trying the import wizard in the demonstration. */
 export function DemoSamples() {
   const { lang } = useAppRuntime();

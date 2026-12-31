@@ -26,6 +26,9 @@ const IntakeWorkflow = lazy(() => import("@/pages/intake"));
 const Catalogue = lazy(() => import("@/pages/catalogue"));
 const ArtworkDetailPage = lazy(() => import("@/pages/artwork-detail"));
 const Locations = lazy(() => import("@/pages/locations"));
+const Scan = lazy(() => import("@/pages/scan"));
+const WhatsNew = lazy(() => import("@/pages/whats-new"));
+const Labels = lazy(() => import("@/pages/labels"));
 const EntryExit = lazy(() => import("@/pages/entry-exit"));
 const Condition = lazy(() => import("@/pages/condition"));
 const Loans = lazy(() => import("@/pages/loans"));
@@ -42,6 +45,8 @@ const Migrations = lazy(() => import("@/pages/migrations"));
 const SystemOps = lazy(() => import("@/pages/system-ops"));
 const HelpPage = lazy(() => import("@/pages/help"));
 const Legal = lazy(() => import("@/pages/legal"));
+const Authorities = lazy(() => import("@/pages/authorities"));
+const Exhibitions = lazy(() => import("@/pages/exhibitions"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 const queryClient: QueryClient = new QueryClient({
@@ -95,6 +100,11 @@ function Router() {
             <Route path="/migrations" component={Migrations} />
             <Route path="/system/:section?" component={SystemOps} />
             <Route path="/help" component={HelpPage} />
+            <Route path="/scan" component={Scan} />
+            <Route path="/whats-new" component={WhatsNew} />
+            <Route path="/labels" component={Labels} />
+            <Route path="/authorities/:id?" component={Authorities} />
+            <Route path="/exhibitions/:id?" component={Exhibitions} />
             <Route path="/legal" component={Legal} />
             <Route component={NotFound} />
           </Switch>

@@ -1,10 +1,22 @@
 # Screenshots
 
-Taken from the running application, version 1.0.81, with invented records and generated pictures. [Back to the overview](../README.md).
+Taken from the running application, version 1.1.0, with invented records and generated pictures. [Back to the overview](../README.md).
 
 ## Overview
 
-![Current valuation by currency, documentation health and collection counts](screenshots/dashboard.webp)
+![Collection counts, documentation health, condition census and classification](screenshots/dashboard.webp)
+
+## Exhibitions
+
+![An exhibition with its venue, dates and object list](screenshots/exhibition.webp)
+
+## Names and terms
+
+![One record for a person, with another spelling and linked objects](screenshots/authority-record.webp)
+
+## Labels
+
+![Choosing objects and a label size before printing](screenshots/labels.webp)
 
 ## Users and roles
 

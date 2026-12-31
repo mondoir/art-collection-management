@@ -277,6 +277,8 @@ export const esModules: Record<EnModulesKey, string> = {
   legDesc: "Condiciones de licencia, soberanía de datos y límites de responsabilidad para despliegues locales.",
 
   navHelp: "Ayuda y guía",
+
+  navWhatsNew: "Novedades",
   settingsAdminBlockedTitle: "Acceso de administrador requerido",
   settingsAdminBlockedDesc: "La configuración del sistema, región, aprobaciones y terminología están restringidas a cuentas Super Admin. Tu rol actual es {{role}}.",
   settingsAdminBlockedAction: "Volver al resumen",

@@ -1,3 +1,4 @@
+import { locationName } from "@/lib/location-label";
 import { say } from "@/lib/i18n/phrase";
 import { useState } from "react";
 import { Link } from "wouter";
@@ -50,7 +51,7 @@ export default function Locations() {
           {found.map((l) => (
             <Link key={l.id} href={`/catalogue?location=${l.id}`} data-testid={`card-location-${l.id}`} className="group relative overflow-hidden rounded-md border border-card-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-28px_hsl(224_48%_20%/.5)]">
               <div className="flex items-start justify-between"><span className="font-mono text-xs text-accent" dir="ltr">{l.locationType === "external_loan" ? "" : l.code}</span><Pill value={l.securityTier} /></div>
-              <h3 className="mt-2 font-display text-xl leading-tight">{l.name}</h3>
+              <h3 className="mt-2 font-display text-xl leading-tight">{locationName(l.name)}</h3>
               <p className="text-xs text-muted-foreground">{tEnum(l.locationType)} : {[l.building, l.floor && `${l.floor}`, l.room].filter(Boolean).join(", ")}</p>
               <div className="mt-4 flex items-end justify-between border-t border-border pt-3">
                 <div className="flex gap-4 font-mono text-xs text-muted-foreground" dir="ltr">
@@ -74,7 +75,7 @@ export default function Locations() {
                 <tr key={m.id} className="row-link" data-testid={`row-movement-${m.id}`}>
                   <Td className="whitespace-nowrap font-mono text-xs" dir="ltr">{fmtDate(m.movedAt)}</Td>
                   <Td className="min-w-[160px]"><Link href={`/catalogue/${m.artworkId}`} className="hover:underline"><span className="whitespace-nowrap font-mono text-xs text-accent" dir="ltr">{m.accessionNumber}</span> <span className="font-display">{m.artworkTitle}</span></Link></Td>
-                  <Td className="min-w-[180px] text-xs"><span className="text-muted-foreground">{m.fromLocationName ?? t("locOrigin")}</span> <MoveRight className="mx-1 inline h-3 w-3 text-accent rtl:rotate-180" /> <b className="font-medium">{m.toLocationName}</b></Td>
+                  <Td className="min-w-[180px] text-xs"><span className="text-muted-foreground">{m.fromLocationName ? locationName(m.fromLocationName) : t("locOrigin")}</span> <MoveRight className="mx-1 inline h-3 w-3 text-accent rtl:rotate-180" /> <b className="font-medium">{locationName(m.toLocationName ?? "")}</b></Td>
                   <Td className="min-w-[140px] text-xs">{m.reason}</Td>
                   <Td className="min-w-[130px] text-xs">{m.authorizedBy}{m.handlerName && <span className="text-muted-foreground"> / {m.handlerName}</span>}</Td>
                   <Td className="whitespace-nowrap font-mono text-xs" dir="ltr">{m.plannedReturnDate ? fmtDate(m.plannedReturnDate) : "-"}</Td>

@@ -641,7 +641,7 @@ export const esModules: Record<EnModulesKey, string> = {
   sysReview: "4. Revisar el efecto",
   sysReviewText: "La restauración sustituye todos los registros actuales. Antes se hace una copia de seguridad y se cierran todas las sesiones.",
   sysDoRestore: "5. Restaurar",
-  sysRestoreConfirm: "Entiendo que los registros actuales serán sustituidos",
+  sysRestoreConfirm: "Entiendo que los registros actuales serán sustituidos, que se cerrarán todas las sesiones, que las claves de publicación dejarán de funcionar y que las obras publicadas se retirarán hasta que se revisen de nuevo",
   sysBackupVersion: "Creada con la versión {version}. Este servidor usa la {current}.",
   sysNoKeyRestore: "La copia de seguridad requiere una clave en el servidor.",
   sysExceptional: "No se pudo hacer la copia de seguridad",

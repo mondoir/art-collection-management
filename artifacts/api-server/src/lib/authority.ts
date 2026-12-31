@@ -1,6 +1,6 @@
 // Validation and shared reads for people, organisations, places and terms.
 import { and, eq, isNull, ne, sql } from "drizzle-orm";
-import { artworkAuthoritiesTable, authoritiesTable, type AuthorityRow } from "@workspace/db";
+import { artworkAuthoritiesTable, provenanceEntriesTable, authoritiesTable, type AuthorityRow } from "@workspace/db";
 import { AUTHORITY_KINDS, nameKey, type AuthorityKind } from "../../../../lib/authority-roles.mjs";
 import type { Tx } from "./publication-policy";
 
@@ -86,4 +86,5 @@ export async function usable(tx: Tx, id: number) {
 }
 
 export const linkCount = async (tx: Tx, id: number) =>
-  Number((await tx.select({ n: sql<number>`count(*)` }).from(artworkAuthoritiesTable).where(eq(artworkAuthoritiesTable.authorityId, id)))[0]!.n);
+  Number((await tx.select({ n: sql<number>`count(*)` }).from(artworkAuthoritiesTable).where(eq(artworkAuthoritiesTable.authorityId, id)))[0]!.n) +
+  Number((await tx.select({ n: sql<number>`count(*)` }).from(provenanceEntriesTable).where(eq(provenanceEntriesTable.authorityId, id)))[0]!.n);

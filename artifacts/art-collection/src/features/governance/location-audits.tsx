@@ -1,3 +1,4 @@
+import { locationLabel, locationName } from "@/lib/location-label";
 import { say } from "@/lib/i18n/phrase";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -92,7 +93,7 @@ function Count({ scope }: { scope: string }) {
       <Field label={say("Location to count")}>
         <select className="inp" value={draft.locationId} onChange={(e) => leave() && save({ ...EMPTY, locationId: e.target.value })} data-testid="select-audit-location">
           <option value="">{say("Choose a location...")}</option>
-          {locations.map((l) => <option key={l.id} value={l.id}>{l.code} - {l.name}</option>)}
+          {locations.map((l) => <option key={l.id} value={l.id}>{locationLabel(l)}</option>)}
         </select>
       </Field>
       {draft.locationId && (pg.isLoading ? <p>{say("Loading...")}</p> : pg.isError ? <Button variant="outline" onClick={() => pg.refetch()}>{say("Retry")}</Button> : (
@@ -153,7 +154,7 @@ export function LocationAudits({ list }: { list: ReturnType<typeof usePages<"loc
           return (
             <RegisterRow key={u.id} status={u.discrepancyStatus === "none" ? "healthy" : u.discrepancyStatus === "resolved" ? "resolved" : "attention"}
               statusLabel={u.discrepancyStatus === "none" ? say("No discrepancies") : say("Discrepancy {discrepancyStatus}", { discrepancyStatus: u.discrepancyStatus })}
-              meta={<bdi>{u.auditNumber} · {fmtDate(u.auditDate)}</bdi>} title={u.locationName}
+              meta={<bdi>{u.auditNumber} · {fmtDate(u.auditDate)}</bdi>} title={u.locationName ? locationName(u.locationName) : u.locationName}
               detail={[say("Counted by {conductedBy}. {value}. {foundCount} of {expectedCount} reviewed objects found.", { conductedBy: u.conductedBy, value: u.verifiedBy ? say("Verified by {verifiedBy}", { verifiedBy: u.verifiedBy }) : say("Awaiting a second person"), foundCount: u.foundCount, expectedCount: u.expectedCount }), more.unexpectedNotes, more.resolutionNotes && say("Resolution: {resolutionNotes}", { resolutionNotes: more.resolutionNotes })].filter(Boolean).join("\n")}>
               {may && !u.verifiedBy && own(u) && <p className="text-xs text-muted-foreground">{say("You made this count, so someone else has to verify it.")}</p>}
               {may && !u.verifiedBy && !own(u) && (

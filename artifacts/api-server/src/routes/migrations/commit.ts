@@ -1,3 +1,4 @@
+import { inputIssue } from "../../lib/input-issue";
 import { Router, type IRouter } from "express";
 import { batchOf, claim, claimed, committed, failed, intentOf, ImportRefused } from "../../lib/import-operations";
 import { organisationCurrency } from "../../lib/organisation-currency";
@@ -36,7 +37,7 @@ router.post("/migrations/commit", requireMigrationPrecheck, uploadJsonBody, asyn
       })
       .safeParse(req.body);
     if (!body.success) {
-      res.status(400).json({ error: body.error.issues[0]?.message ?? "Invalid commit payload (validationToken from dry-run validation is required).", code: "VALIDATION_ERROR" });
+      res.status(400).json({ error: inputIssue(body.error, "Invalid commit payload (validationToken from dry-run validation is required)."), code: "VALIDATION_ERROR" });
       return;
     }
     if (

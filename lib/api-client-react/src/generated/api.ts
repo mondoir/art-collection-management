@@ -4388,6 +4388,108 @@ export const getCompleteReport = async (name: 'register' | 'loans' | 'audit-logs
 
 
 
+export const getListArtworkClassificationsUrl = () => {
+
+
+
+
+  return `/api/artworks/classifications`
+}
+
+/**
+ * @summary Classifications carried by catalogue records
+ */
+export const listArtworkClassifications = async ( options?: Parameters<typeof customFetch>[1]): Promise<string[]> => {
+
+  return customFetch<string[]>(getListArtworkClassificationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListArtworkClassificationsQueryKey = () => {
+    const queryKey = [
+    `/api/artworks/classifications`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listArtworkClassifications>>, ErrorType<unknown>>;
+    }
+
+
+export const getListArtworkClassificationsQueryOptions = <TData = Awaited<ReturnType<typeof listArtworkClassifications>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArtworkClassifications>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListArtworkClassificationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listArtworkClassifications>>> = ({ signal }) => listArtworkClassifications({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listArtworkClassifications>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listArtworkClassifications>>, TError> }
+}
+
+export type ListArtworkClassificationsQueryResult = NonNullable<Awaited<ReturnType<typeof listArtworkClassifications>>>
+export type ListArtworkClassificationsQueryError = ErrorType<unknown>
+
+
+/** @summary Classifications carried by catalogue records */
+export function useListArtworkClassifications<TData = Awaited<ReturnType<typeof listArtworkClassifications>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArtworkClassifications>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listArtworkClassifications>>,
+          TError,
+          Awaited<ReturnType<typeof listArtworkClassifications>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listArtworkClassifications>>, TError> }
+/** @summary Classifications carried by catalogue records */
+export function useListArtworkClassifications<TData = Awaited<ReturnType<typeof listArtworkClassifications>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArtworkClassifications>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listArtworkClassifications>>,
+          TError,
+          Awaited<ReturnType<typeof listArtworkClassifications>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listArtworkClassifications>>, TError> }
+/** @summary Classifications carried by catalogue records */
+export function useListArtworkClassifications<TData = Awaited<ReturnType<typeof listArtworkClassifications>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArtworkClassifications>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listArtworkClassifications>>, TError> }
+/** @summary Classifications carried by catalogue records */
+export function useListArtworkClassifications<TData = Awaited<ReturnType<typeof listArtworkClassifications>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArtworkClassifications>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listArtworkClassifications>>, TError> } {
+
+  const queryOptions = getListArtworkClassificationsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listArtworkClassifications>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getGetNextAccessionNumberUrl = () => {
 
 

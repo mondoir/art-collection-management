@@ -1,3 +1,5 @@
+import { useClassifications } from "@/lib/use-classifications";
+import { locationLabel, locationName } from "@/lib/location-label";
 import { useHistoryState } from "@/lib/use-history-state";
 import {usePages} from "@/features/paging/use-pages";
 import { useMemo, useState } from "react";
@@ -9,7 +11,7 @@ import { Page, PageHeader, Panel, Pill, ResponsiveTable, SkeletonRows, ErrorStat
 import { Button } from "@/components/ui/button";
 import { ArtworkForm } from "@/components/forms";
 import { TablePaginationFooter } from "@/components/table-controls";
-import { ARTWORK_STATUSES, CLASSIFICATIONS, GRADES } from "@/lib/format";
+import { ARTWORK_STATUSES, GRADES } from "@/lib/format";
 import { useAppRuntime } from "@/lib/settings-context";
 
 const SHOW_LABEL = {
@@ -29,6 +31,7 @@ export default function Catalogue() {
   const query = new URLSearchParams(useSearch());
   const [loc, setLoc] = useHistoryState("catalogue.loc", query.get("location") ?? "");
   const [open, setOpen] = useState(false);
+  const classifications = useClassifications();
   // A figure on the overview opens here, counted by the same rule.
   const show = (query.get("show") ?? "") as ListArtworksParams["show"] | "";
   const params = useMemo<ListArtworksParams>(() => ({
@@ -69,9 +72,9 @@ export default function Catalogue() {
       <div className="mb-4 grid gap-2 md:grid-cols-[1.6fr_repeat(4,1fr)]">
         <div className="relative"><Search className="pointer-events-none absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" /><input className="inp !ps-9" placeholder={t("catSearchPlaceholder")} aria-label={t("catSearchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} data-testid="input-search" /></div>
         <select className="inp" value={status} onChange={(e) => setStatus(e.target.value)} data-testid="select-status" aria-label={t("catAllStatuses")}><Options blank={t("catAllStatuses")} list={ARTWORK_STATUSES} /></select>
-        <select className="inp" value={classification} onChange={(e) => setClassification(e.target.value)} data-testid="select-classification" aria-label={t("catAllClassifications")}><Options blank={t("catAllClassifications")} list={CLASSIFICATIONS} /></select>
+        <select className="inp" value={classification} onChange={(e) => setClassification(e.target.value)} data-testid="select-classification" aria-label={t("catAllClassifications")}><Options blank={t("catAllClassifications")} list={classifications} /></select>
         <select className="inp" value={grade} onChange={(e) => setGrade(e.target.value)} data-testid="select-grade" aria-label={t("catAnyCondition")}><Options blank={t("catAnyCondition")} list={GRADES} /></select>
-        <select className="inp" value={loc} onChange={(e) => setLoc(e.target.value)} data-testid="select-location-filter" aria-label={t("catAnyLocation")}><option value="">{t("catAnyLocation")}</option>{locations?.map((l) => <option key={l.id} value={l.id}>{l.code} : {l.name}</option>)}</select>
+        <select className="inp" value={loc} onChange={(e) => setLoc(e.target.value)} data-testid="select-location-filter" aria-label={t("catAnyLocation")}><option value="">{t("catAnyLocation")}</option>{locations?.map((l) => <option key={l.id} value={l.id}>{locationLabel(l)}</option>)}</select>
       </div>
       {filtered && (
         <div className="mb-3 flex flex-wrap items-center gap-3 text-sm" role="status" data-testid="text-active-filter">
@@ -115,7 +118,7 @@ export default function Catalogue() {
                       </div>
                     </Td>
                     <Td className="whitespace-nowrap text-muted-foreground">{tEnum(a.classification)}</Td>
-                    <Td className="min-w-[140px] text-xs">{a.currentLocationName ?? t("catUnlocated")}</Td>
+                    <Td className="min-w-[140px] text-xs">{a.currentLocationName ? locationName(a.currentLocationName) : t("catUnlocated")}</Td>
                     <Td className="whitespace-nowrap"><Pill value={a.conditionGrade} /></Td>
                     <Td className="whitespace-nowrap"><Pill value={a.status} /></Td>
                     <Td className="whitespace-nowrap text-end font-mono text-xs" dir="ltr">{operator?.permissions.canViewValuations ? formatMoney(a.valuationAed, a.valuationCurrency) : t("inRestricted")}</Td>

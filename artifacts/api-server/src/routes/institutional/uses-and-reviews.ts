@@ -1,3 +1,5 @@
+import { nextRegisterNumber } from "../../lib/register-counter";
+import { inputIssue } from "../../lib/input-issue";
 import { Router, type IRouter } from "express";
 import { listPage } from "../../lib/page-window";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
@@ -44,7 +46,7 @@ router.post("/collection-uses", requirePermission("canMutateCatalogue"), async (
   try {
     const parsed = createUseSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid collection use payload.", code: "VALIDATION_ERROR" });
+      res.status(400).json({ error: inputIssue(parsed.error, "Invalid collection use payload."), code: "VALIDATION_ERROR" });
       return;
     }
     const { artworkId, useType, requesterName, requesterOrg, purpose, startDate, endDate, restrictions, outputNotes } = parsed.data;
@@ -109,8 +111,7 @@ router.post("/collection-uses", requirePermission("canMutateCatalogue"), async (
       }
 
       const year = new Date().getFullYear();
-      const seqRes = await tx.execute<{ nextval: string }>(sql.raw(`SELECT nextval('seq_collection_use') AS nextval`));
-      const useNumber = `USE-${year}-${Number((seqRes.rows[0] as { nextval?: string } | undefined)?.nextval ?? 1)}`;
+      const useNumber = `USE-${year}-${await nextRegisterNumber(tx, "seq_collection_use")}`;
 
       const [row] = await tx
         .insert(collectionUsesTable)
@@ -162,7 +163,7 @@ router.patch("/collection-uses/:id", requirePermission("canMutateCatalogue"), as
     }
     const parsed = patchUseSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid status or payload.", code: "INVALID_STATUS_TRANSITION" });
+      res.status(400).json({ error: inputIssue(parsed.error, "Invalid status or payload."), code: "INVALID_STATUS_TRANSITION" });
       return;
     }
 
@@ -334,7 +335,7 @@ router.post("/collection-reviews", requirePermission("canMutateCatalogue"), asyn
   try {
     const parsed = createReviewSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid collections review payload.", code: "VALIDATION_ERROR" });
+      res.status(400).json({ error: inputIssue(parsed.error, "Invalid collections review payload."), code: "VALIDATION_ERROR" });
       return;
     }
     const d = parsed.data;
@@ -344,10 +345,9 @@ router.post("/collection-reviews", requirePermission("canMutateCatalogue"), asyn
     }
 
     const year = new Date().getFullYear();
-    const seqRes = await db.execute<{ nextval: string }>(sql.raw(`SELECT nextval('seq_collection_review') AS nextval`));
-    const reviewNumber = `REV-${year}-${Number((seqRes.rows[0] as { nextval?: string } | undefined)?.nextval ?? 1)}`;
 
     const created = await db.transaction(async (tx) => {
+      const reviewNumber = `REV-${year}-${await nextRegisterNumber(tx, "seq_collection_review")}`;
       const [row] = await tx
         .insert(collectionReviewsTable)
         .values({
@@ -393,7 +393,7 @@ router.patch("/collection-reviews/:id", requirePermission("canMutateCatalogue"),
     }
     const parsed = patchReviewSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid review update.", code: "VALIDATION_ERROR" });
+      res.status(400).json({ error: inputIssue(parsed.error, "Invalid review update."), code: "VALIDATION_ERROR" });
       return;
     }
 

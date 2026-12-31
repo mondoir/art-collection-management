@@ -1,7 +1,7 @@
 // People, organisations, places and terms: find, record, correct, archive and merge.
 import { Router, type IRouter } from "express";
 import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
-import { db, artworkAuthoritiesTable, artworksTable, authoritiesTable } from "@workspace/db";
+import { db, artworkAuthoritiesTable, artworksTable, authoritiesTable, provenanceEntriesTable } from "@workspace/db";
 import { recordAuditEvent } from "../../lib/audit";
 import { requirePermission } from "../../lib/auth";
 import { requireVersion } from "../../lib/counterparty";
@@ -101,6 +101,8 @@ router.post("/authorities/:id/merge", requirePermission("canMutateCatalogue"), a
     const works = await tx.select().from(artworkAuthoritiesTable).where(eq(artworkAuthoritiesTable.authorityId, id));
     if (works.length) await tx.insert(artworkAuthoritiesTable).values(works.map((link) => ({ artworkId: link.artworkId, authorityId: into, role: link.role, createdAt: link.createdAt }))).onConflictDoNothing();
     await tx.delete(artworkAuthoritiesTable).where(eq(artworkAuthoritiesTable.authorityId, id));
+    // The owner keeps the name written in each entry and now points at the record kept.
+    await tx.update(provenanceEntriesTable).set({ authorityId: into, updatedAt: new Date() }).where(eq(provenanceEntriesTable.authorityId, id));
     // A record under the merged one moves with it; the target never sits under itself.
     if (to.broaderId === id) await tx.update(authoritiesTable).set({ broaderId: from.broaderId }).where(eq(authoritiesTable.id, into));
     await tx.update(authoritiesTable).set({ broaderId: into }).where(and(eq(authoritiesTable.broaderId, id), sql`${authoritiesTable.id} <> ${into}`));

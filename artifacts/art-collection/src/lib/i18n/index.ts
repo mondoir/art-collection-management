@@ -109,7 +109,8 @@ export async function loadLocale(rawLang: string): Promise<LoadedLocale> {
   if (cached) return cached;
   const loader = LOCALE_LOADERS[code as Exclude<BuiltInLanguage, "en">];
   if (!loader) return EN_BUNDLE;
-  const loaded = await loader();
+  const [bundle, { catalogueEnums }] = await Promise.all([loader(), import("./catalogue-enums")]);
+  const loaded = { ...bundle, enums: { ...catalogueEnums(code), ...bundle.enums } };
   localeCache.set(code, loaded);
   return loaded;
 }

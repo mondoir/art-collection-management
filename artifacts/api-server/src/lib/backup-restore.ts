@@ -35,6 +35,7 @@ import {
   artworkRelationsTable,
   exhibitionsTable,
   artworkDescriptionsTable,
+  provenanceEntriesTable,
   exhibitionVenuesTable,
   exhibitionObjectsTable,
   exhibitionRecordsTable,
@@ -200,6 +201,7 @@ async function executeRestoreBackupArchiveTransactional(archive:BackupArchivePay
     await tx.delete(valuationsTable);
     await tx.delete(mediaAssetsTable);
     await tx.delete(documentAssetsTable);
+    await tx.delete(provenanceEntriesTable);
     await tx.delete(artworkDescriptionsTable);
     await tx.delete(artworkRelationsTable);
     await tx.delete(artworkAuthoritiesTable);
@@ -227,6 +229,7 @@ async function executeRestoreBackupArchiveTransactional(archive:BackupArchivePay
     await refill(artworkAuthoritiesTable,d.artworkAuthorities);
     await refill(artworkRelationsTable,d.artworkRelations);
     await refill(artworkDescriptionsTable,d.artworkDescriptions);
+    await refill(provenanceEntriesTable,d.provenanceEntries);
     await refill(mediaAssetsTable,rewrittenMediaAssets);
     await refill(documentAssetsTable,rewrittenDocumentAssets);
     await refill(movementsTable,d.movements);
@@ -269,6 +272,7 @@ async function executeRestoreBackupArchiveTransactional(archive:BackupArchivePay
       "authorities",
       "artwork_authorities",
       "artwork_relations",
+      "provenance_entries",
       "exhibitions",
       "exhibition_venues",
       "exhibition_objects",

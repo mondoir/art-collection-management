@@ -401,7 +401,7 @@ export const GetDashboardSummaryResponse = zod.object({
   "onLoanInCount": zod.int(),
   "inConservationCount": zod.int(),
   "publishedCount": zod.int(),
-  "totalValuationAed": zod.string().nullable(),
+  "totalValuationAed": zod.string().nullable().describe('Legacy name. A total in the single currency of the valuations, not necessarily AED; null when they use more than one.'),
   "valuationTotalsByCurrency": zod.array(zod.object({
   "currency": zod.string(),
   "total": zod.string(),
@@ -739,7 +739,7 @@ export const GetArtworkResponse = zod.object({
   "artworkTitle": zod.string().nullish(),
   "accessionNumber": zod.string().nullish(),
   "valuationType": zod.string(),
-  "amountAed": zod.string(),
+  "amountAed": zod.string().describe('Legacy name. The amount is in the currency given beside it, which is not necessarily AED.'),
   "currency": zod.string(),
   "valuerName": zod.string(),
   "valuerOrganization": zod.string().nullish(),
@@ -1746,7 +1746,7 @@ export const ListValuationsResponseItem = zod.object({
   "artworkTitle": zod.string().nullish(),
   "accessionNumber": zod.string().nullish(),
   "valuationType": zod.string(),
-  "amountAed": zod.string(),
+  "amountAed": zod.string().describe('Legacy name. The amount is in the currency given beside it, which is not necessarily AED.'),
   "currency": zod.string(),
   "valuerName": zod.string(),
   "valuerOrganization": zod.string().nullish(),
@@ -1771,7 +1771,7 @@ export const createValuationBodyValuerNameMin = 2;
 export const CreateValuationBody = zod.object({
   "artworkId": zod.int(),
   "valuationType": zod.string(),
-  "amountAed": zod.union([zod.string(),zod.number()]),
+  "amountAed": zod.union([zod.string().describe('Legacy name. The amount is in the currency given beside it, which is not necessarily AED.'),zod.number().describe('Legacy name. The amount is in the currency given beside it, which is not necessarily AED.')]).describe('Legacy name. The amount is in the currency given beside it, which is not necessarily AED.'),
   "currency": zod.string().nullish(),
   "valuerName": zod.string().min(createValuationBodyValuerNameMin),
   "valuerOrganization": zod.string().nullish(),
@@ -1789,7 +1789,7 @@ export const CreateValuationResponse = zod.object({
   "artworkTitle": zod.string().nullish(),
   "accessionNumber": zod.string().nullish(),
   "valuationType": zod.string(),
-  "amountAed": zod.string(),
+  "amountAed": zod.string().describe('Legacy name. The amount is in the currency given beside it, which is not necessarily AED.'),
   "currency": zod.string(),
   "valuerName": zod.string(),
   "valuerOrganization": zod.string().nullish(),
@@ -2012,6 +2012,13 @@ export const GetCompleteReportParams = zod.object({
 })
 
 export const GetCompleteReportResponse = zod.unknown()
+
+
+/**
+ * @summary Classifications carried by catalogue records
+ */
+export const ListArtworkClassificationsResponseItem = zod.string()
+export const ListArtworkClassificationsResponse = zod.array(ListArtworkClassificationsResponseItem)
 
 
 /**

@@ -1,3 +1,4 @@
+import { inputIssue } from "../../lib/input-issue";
 import { Router, type IRouter } from "express";
 import { report, settle, unsettled, type Actor } from "../../lib/import-operations";
 import crypto from "node:crypto";
@@ -66,7 +67,7 @@ router.post("/migrations/parse", requireMigrationPrecheck, uploadJsonBody, (req,
       })
       .safeParse(req.body);
     if (!body.success) {
-      res.status(400).json({ error: body.error.issues[0]?.message ?? "Invalid upload payload.", code: "VALIDATION_ERROR" });
+      res.status(400).json({ error: inputIssue(body.error, "Invalid upload payload."), code: "VALIDATION_ERROR" });
       return;
     }
     if (!requireMigrationRole(req, res, body.data.entityType)) return;
@@ -112,7 +113,7 @@ router.post("/migrations/validate", requireMigrationPrecheck, uploadJsonBody, as
       })
       .safeParse(req.body);
     if (!body.success) {
-      res.status(400).json({ error: body.error.issues[0]?.message ?? "Invalid validation payload.", code: "VALIDATION_ERROR" });
+      res.status(400).json({ error: inputIssue(body.error, "Invalid validation payload."), code: "VALIDATION_ERROR" });
       return;
     }
     if (

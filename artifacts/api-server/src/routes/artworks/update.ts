@@ -1,3 +1,5 @@
+import { classificationTerm } from "../../../../../lib/catalogue-vocabulary.mjs";
+import { refuseControlledChanges } from "../../lib/controlled-fields";
 import { Router, type IRouter } from "express";
 import { formatArtworkRow, locationNames } from "../../lib/artwork-row";
 import { and, eq, isNull } from "drizzle-orm";
@@ -95,27 +97,21 @@ router.patch("/artworks/:id", requirePermission("canMutateCatalogue"), async (re
       return;
     }
 
-    // F3: Controlled fields may only change through dedicated procedures (movements, loans, deaccessioning, inventory)
+    // F3: Controlled fields change only through their own procedures. A request that
+    // would change one is refused below, never accepted and quietly ignored.
     const {
-      currentLocationId: _ignoredCurrentLocation,
-      accessionNumber: _ignoredAccessionNumber,
-      status: _ignoredStatus,
-      legalStatus: _ignoredLegalStatus,
-      inventoryVerified: _ignoredInventoryVerified,
-      lastInventoryDate: _ignoredLastInventoryDate,
+      currentLocationId: _currentLocation,
+      accessionNumber: _accessionNumber,
+      status: _status,
+      legalStatus: _legalStatus,
+      inventoryVerified: _inventoryVerified,
+      lastInventoryDate: _lastInventoryDate,
       valuationAed: _rawValuation,
       valuationCurrency: _rawValuationCurrency,
       confirmSameAmounts: _confirmation,
       ...restPatch
     } = parsedBody.data;
-    void _ignoredCurrentLocation;
-    void _ignoredAccessionNumber;
-    void _ignoredStatus;
-    void _ignoredLegalStatus;
-    void _ignoredInventoryVerified;
-    void _ignoredLastInventoryDate;
-    void _rawValuation;
-    void _rawValuationCurrency;
+    if (restPatch.classification !== undefined) restPatch.classification = classificationTerm(restPatch.classification);
 
     const safePatch: Record<string, unknown> = {
       ...restPatch,
@@ -133,6 +129,7 @@ router.patch("/artworks/:id", requirePermission("canMutateCatalogue"), async (re
         .limit(1);
       if (!lockedBefore) return null;
       requireRevision(req.body, lockedBefore.revision);
+      refuseControlledChanges(parsedBody.data, lockedBefore);
 
       if(restPatch.isPublished===true){
         if(!mayReview(req.operator?.user.role))refuse('Publication reviewer required.',403,'FORBIDDEN');

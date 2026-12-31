@@ -9,6 +9,7 @@
 export interface ValuationInput {
   artworkId: number;
   valuationType: string;
+  /** Legacy name. The amount is in the currency given beside it, which is not necessarily AED. */
   amountAed: string | number;
   /** @nullable */
   currency?: string | null;

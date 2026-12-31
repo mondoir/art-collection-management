@@ -25,11 +25,12 @@ The demo runs in your browser with a fictional collection and shows its version 
 *The catalogue, with invented records and generated pictures.*
 
 <!-- release-notes:start -->
-## What's new in 1.1.1
+## What's new in 1.2.0
 
-- The side menu is grouped into sections, so you can find every page without a long scroll.
+- Record who has owned each object, with dates, sources, certainty and visible gaps.
+- Faults found by two independent reviews of 1.1.1 are fixed.
 
-Released 2026-12-31. [Full changelog](CHANGELOG.md).
+Released 2027-01-01. [Full changelog](CHANGELOG.md).
 <!-- release-notes:end -->
 
 ## Downloads

@@ -1,33 +1,33 @@
 // The sidebar's sections and which of them are open.
 import type { TranslationKey } from "./i18n";
 
-export type NavItem = { href: string; key: TranslationKey; proc?: string };
+export type NavItem = { href: string; key: TranslationKey; };
 export type NavGroup = { id: string; key: TranslationKey; items: NavItem[] };
 
-export const NAV_HOME: NavItem = { href: "/", key: "navOverview", proc: "00" };
+export const NAV_HOME: NavItem = { href: "/", key: "navOverview" };
 
 export const NAV_GROUPS: NavGroup[] = [
   { id: "collection", key: "navGroupCollection", items: [
-    { href: "/intake", key: "navIntake", proc: "WF" },
-    { href: "/entry-exit", key: "navEntryExit", proc: "01" },
-    { href: "/catalogue", key: "navCatalogue", proc: "02" },
-    { href: "/locations", key: "navLocations", proc: "03" },
-    { href: "/scan", key: "navScan", proc: "04" },
+    { href: "/intake", key: "navIntake" },
+    { href: "/entry-exit", key: "navEntryExit" },
+    { href: "/catalogue", key: "navCatalogue" },
+    { href: "/locations", key: "navLocations" },
+    { href: "/scan", key: "navScan" },
   ] },
   { id: "care", key: "navGroupCare", items: [
-    { href: "/condition", key: "navCondition", proc: "05" },
-    { href: "/authorities", key: "navAuthorities", proc: "06" },
+    { href: "/condition", key: "navCondition" },
+    { href: "/authorities", key: "navAuthorities" },
   ] },
   { id: "loans", key: "navGroupLoans", items: [
-    { href: "/loans", key: "navLoans", proc: "07" },
-    { href: "/valuations", key: "navValuations", proc: "08" },
-    { href: "/exhibitions", key: "navExhibitions", proc: "13" },
+    { href: "/loans", key: "navLoans" },
+    { href: "/valuations", key: "navValuations" },
+    { href: "/exhibitions", key: "navExhibitions" },
   ] },
   { id: "oversight", key: "navGroupOversight", items: [
-    { href: "/audit", key: "navAudit", proc: "09" },
-    { href: "/governance", key: "navGovernance", proc: "10" },
-    { href: "/registers", key: "navRegisters", proc: "11" },
-    { href: "/reports", key: "navReports", proc: "12" },
+    { href: "/audit", key: "navAudit" },
+    { href: "/governance", key: "navGovernance" },
+    { href: "/registers", key: "navRegisters" },
+    { href: "/reports", key: "navReports" },
   ] },
   { id: "admin", key: "administration", items: [
     { href: "/publishing", key: "navPublishing" },

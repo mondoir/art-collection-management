@@ -2,7 +2,7 @@
 // in force, and only the fields the public catalogue already shows, plus the
 // standard description and linked names. Internal notes never leave.
 import { and, asc, eq, gt, inArray, sql, type SQL } from "drizzle-orm";
-import { db, artworkAuthoritiesTable, artworkDescriptionsTable, artworksTable, authoritiesTable, orgSettingsTable } from "@workspace/db";
+import { db, artworkAuthoritiesTable, artworkDescriptionsTable, artworksTable, authoritiesTable, orgSettingsTable, provenanceEntriesTable } from "@workspace/db";
 import { published, publicColumns } from "../publication-policy";
 import type { AuthorityKind, AuthorityRole } from "../../../../../lib/authority-roles.mjs";
 
@@ -13,6 +13,8 @@ export type ExportRecord = {
   heightCm: string | null; widthCm: string | null; depthCm: string | null; edition: string | null; description: string | null;
   creditLine: string | null; rightsUri: string | null; rightsText: string | null; rightsHolder: string | null;
   imageUrl: string | null; names: Name[]; updated: string;
+  /** Only the entries a registrar marked for publication. */
+  provenance: { owner: string; uri: string | null; method: string; certainty: string; dateFrom: string | null; dateTo: string | null; place: string | null; source: string | null }[];
 };
 export type ExportSource = { organisation: string; language: string; address: string | null };
 
@@ -47,6 +49,14 @@ export async function readRecords(source: ExportSource, options: { where?: SQL; 
         .where(and(inArray(artworkAuthoritiesTable.artworkId, ids), sql`${artworkAuthoritiesTable.role} <> 'associated'`))
         .orderBy(asc(artworkAuthoritiesTable.id))
     : [];
+  // Ownership history is private unless a person marked the entry for publication.
+  const owners = ids.length
+    ? await db.select({ artworkId: provenanceEntriesTable.artworkId, owner: provenanceEntriesTable.ownerName, uri: authoritiesTable.externalUri, method: provenanceEntriesTable.method, certainty: provenanceEntriesTable.certainty,
+          dateFrom: provenanceEntriesTable.dateFrom, dateTo: provenanceEntriesTable.dateTo, place: provenanceEntriesTable.place, source: provenanceEntriesTable.source })
+        .from(provenanceEntriesTable).leftJoin(authoritiesTable, eq(authoritiesTable.id, provenanceEntriesTable.authorityId))
+        .where(and(inArray(provenanceEntriesTable.artworkId, ids), eq(provenanceEntriesTable.isPublic, true)))
+        .orderBy(asc(provenanceEntriesTable.position), asc(provenanceEntriesTable.id))
+    : [];
   const records = rows.map((row): ExportRecord => {
     const d = descriptions.find((entry) => entry.artworkId === row.id);
     return {
@@ -57,6 +67,7 @@ export async function readRecords(source: ExportSource, options: { where?: SQL; 
       description: row.publicCaption, creditLine: row.creditLine, rightsUri: d?.rightsUri ?? null, rightsText: row.rightsStatement, rightsHolder: row.rightsHolder,
       imageUrl: row.approvedMedia && source.address ? `${source.address}/api/oai/image/${row.registerId}` : null,
       names: names.filter((name) => name.artworkId === row.id).map(({ artworkId: _, ...name }) => name as Name),
+      provenance: owners.filter((entry) => entry.artworkId === row.id).map(({ artworkId: _, ...entry }) => entry),
       updated: new Date(row.changed).toISOString().replace(/\.\d{3}Z$/, "Z"),
     };
   });

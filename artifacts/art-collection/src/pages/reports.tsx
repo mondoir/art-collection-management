@@ -1,3 +1,4 @@
+import { locationLabel } from "@/lib/location-label";
 import { say } from "@/lib/i18n/phrase";
 import { useState } from "react";
 import { useListLocations } from "@workspace/api-client-react";
@@ -48,7 +49,7 @@ export default function Reports() {
               <option value="all">{say("All registered locations ({length})", { length: locations.length })}</option>
               {locations.map((l) => (
                 <option key={l.id} value={String(l.id)}>
-                  {l.code} : {l.name}
+                  {locationLabel(l)}
                 </option>
               ))}
             </select>

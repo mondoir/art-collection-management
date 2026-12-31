@@ -1,3 +1,4 @@
+import { locationLabel } from "@/lib/location-label";
 import { say } from "@/lib/i18n/phrase";
 import {usePages} from "@/features/paging/use-pages";
 import { useState } from "react";
@@ -351,7 +352,7 @@ function LoanRow({
                 <select className="inp w-full" value={arrivalLocId} onChange={(e) => setArrivalLocId(e.target.value)}>
                   <option value="">{say("Select internal location...")}</option>
                   {internalLocations.map((loc) => (
-                    <option key={loc.id} value={loc.id}>{loc.name} ({loc.code})</option>
+                    <option key={loc.id} value={loc.id}>{locationLabel(loc)}</option>
                   ))}
                 </select>
               </div>
@@ -394,7 +395,7 @@ function LoanRow({
               <select className="inp w-full" value={returnLocId} onChange={(e) => setReturnLocId(e.target.value)}>
                 <option value="">{say("Select internal location...")}</option>
                 {internalLocations.map((loc) => (
-                  <option key={loc.id} value={loc.id}>{loc.name} ({loc.code})</option>
+                  <option key={loc.id} value={loc.id}>{locationLabel(loc)}</option>
                 ))}
               </select>
             </div>

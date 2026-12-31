@@ -1,6 +1,6 @@
 # Install, stop, update and remove
 
-This covers an installation built from source, the only route available today. No container image or signed release has been published. Run every command in the installation folder.
+This covers an installation that builds the application on your server with Docker, from a clone or from the source archive of a [signed release](https://github.com/mondoir/art-collection-management/releases). No ready-made container image is published. Run every command in the installation folder.
 
 | Task | Command |
 | --- | --- |
@@ -8,6 +8,10 @@ This covers an installation built from source, the only route available today. N
 | State and logs | `docker compose ps`, `docker compose logs collection-manager` |
 | Stop, keeping data | `docker compose stop` |
 | Start again | `docker compose start` |
+
+## Running without Docker
+
+The server listens on every network interface unless `MONDOIR_CM_BIND_ADDRESS` is set. Docker publishes it to this computer only. If you run it any other way, set `MONDOIR_CM_BIND_ADDRESS=127.0.0.1` and put your web server in front of it with HTTPS.
 
 ## Update from source
 

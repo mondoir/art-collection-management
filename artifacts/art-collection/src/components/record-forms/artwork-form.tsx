@@ -1,3 +1,4 @@
+import { useClassifications } from "@/lib/use-classifications";
 import { say } from "@/lib/i18n/phrase";
 import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
@@ -6,10 +7,14 @@ import { Field, Options } from "@/components/kit";
 import { useAppRuntime } from "@/lib/settings-context";
 import { useRefresh } from "@/lib/use-refresh";
 import { ALL_CURRENCIES, unavailableCurrency } from "@/lib/geo-data";
-import { n, num, ARTWORK_STATUSES, CLASSIFICATIONS, GRADES, LEGAL } from "@/lib/format";
+import { n, num, ARTWORK_STATUSES, GRADES, LEGAL } from "@/lib/format";
 import { isStale, rebaseDraft, type Conflict } from "@/lib/rebase-draft";
 import { ConflictNotice } from "@/components/record-forms/conflict-notice";
 import { FormDialog, LocationSelect, useDone, useFS, type DP } from "@/components/record-forms/shared";
+
+// These change through their own procedures, and the server refuses an edit that
+// would change them, so an edit does not send them at all.
+const editable = ({ accessionNumber: _n, currentLocationId: _l, status: _s, legalStatus: _g, inventoryVerified: _v, ...rest }: Record<string, unknown>) => rest;
 
 export function ArtworkForm({
   open, onOpenChange, artwork, onCreated, defaultStatus, defaultInventoryVerified, defaultLocationId,
@@ -49,6 +54,7 @@ export function ArtworkForm({
     }
   }, [a, nextAcc.data?.accessionNumber, f.accessionNumber, setF]);
 
+  const classifications = useClassifications();
   const create = useCreateArtwork();
   const update = useUpdateArtwork();
   const refresh = useRefresh();
@@ -106,7 +112,7 @@ export function ArtworkForm({
       ...(!a && f.retrospectiveReason.trim() ? { retrospectiveReason: f.retrospectiveReason.trim() } : {}),
     };
     if (a?.isPublished && (data.imageUrl ?? null) !== (a.imageUrl ?? null) && !window.confirm(t("pubWithdrawConfirm"))) return;
-    if (a) update.mutate({ id: a.id, data: { ...data, revision: a.revision, accessionNumber: (data.accessionNumber as string | null) ?? undefined } as unknown as Parameters<typeof update.mutate>[0]["data"] }, { ...done, onError: (e) => (isStale(e) ? void reconcile(a) : done.onError(e)) });
+    if (a) update.mutate({ id: a.id, data: { ...editable(data), revision: a.revision } as unknown as Parameters<typeof update.mutate>[0]["data"] }, { ...done, onError: (e) => (isStale(e) ? void reconcile(a) : done.onError(e)) });
     else create.mutate({ data: data as unknown as ArtworkInput }, { ...done, onSuccess: (r) => { done.onSuccess(); onCreated?.(r.id); } });
   };
   const currency = settings?.currencyCode === "AED" ? "\u20C3" : (settings?.currencySymbol || settings?.currencyCode || say("Not configured"));
@@ -117,23 +123,23 @@ export function ArtworkForm({
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label={say("Accession number")} help={say("Permanent, unique ID assigned when an object formally joins the collection (YYYY.N with no leading zeros). Separate from temporary Entry/Exit receipt numbers.")} hint={!a ? say("Auto-assigned sequential number") : undefined}>
           <div className="relative">
-            <input placeholder={nextAcc.data?.accessionNumber ?? say("Auto-assigned")} dir="ltr" {...bind("accessionNumber")} className="inp font-mono" />
+            <input placeholder={nextAcc.data?.accessionNumber ?? say("Auto-assigned")} dir="ltr" {...bind("accessionNumber")} disabled={Boolean(a)} className="inp font-mono" />
             {!a && <Sparkles className="pointer-events-none absolute end-2.5 top-2.5 h-3.5 w-3.5 text-accent" />}
           </div>
         </Field>
         <Field label={say("Title")} className="sm:col-span-2" help={say("Official title of the artwork or descriptive object name if untitled.")}><input required {...bind("title")} /></Field>
         <Field label={say("Artist / maker")} className="sm:col-span-2" help={say("Full name of the artist, workshop, or maker. Use 'Unknown' if attribution is not yet established.")}><input required {...bind("artistMaker")} /></Field>
         <Field label={say("Creation date")} help={say("Year or date range when the work was created (for example '2023' or 'c. 1972').")}><input placeholder="c. 1972" {...bind("creationDate")} /></Field>
-        <Field label={say("Classification")} help={say("Primary medium category used for collection reporting and filtering.")}><select {...bind("classification")}><Options list={CLASSIFICATIONS} current={f.classification} /></select></Field>
+        <Field label={say("Classification")} help={say("Primary medium category used for collection reporting and filtering.")}><select {...bind("classification")}><Options list={classifications} current={f.classification} /></select></Field>
         <Field label={say("Medium / materials")} className="sm:col-span-2" help={say("Physical materials and technique (for example 'Oil and 24k gold leaf on linen').")}><input required {...bind("mediumMaterials")} /></Field>
         <Field label={say("Period / culture")} help={say("Historical period, movement, or cultural origin (for example 'Contemporary' or 'Edo period').")}><input {...bind("periodCulture")} /></Field>
         <Field label={say("Dimensions")} help={say("Physical measurements, typically Height x Width x Depth in cm (framed or unframed).")}><input placeholder={say("120 x 90 cm")} {...bind("dimensions")} /></Field>
         <Field label={say("Weight (kg)")} help={say("Total weight in kilograms for safe art handling, hanging hardware, and crating.")}><input type="number" min={0} step="0.01" {...bind("weightKg")} /></Field>
-        <Field label={say("Status")} help={say("Current operational state of the object in the museum (On Display, In Storage, On Loan, etc.).")}><select {...bind("status")}><Options list={ARTWORK_STATUSES} current={f.status} /></select></Field>
+        <fieldset disabled={Boolean(a)} title={a ? say("Changed by movements, loans, disposal and location counts.") : undefined} className="contents"><Field label={say("Status")} help={say("Current operational state of the object in the museum (On Display, In Storage, On Loan, etc.).")}><select {...bind("status")}><Options list={ARTWORK_STATUSES} current={f.status} /></select></Field></fieldset>
         {canEditCondition && (
           <Field label={say("Condition grade")} help={say("Latest overall physical state from Excellent to Critical. Updated automatically when condition reports are filed.")}><select {...bind("conditionGrade")}><Options list={GRADES} current={f.conditionGrade} /></select></Field>
         )}
-        <Field label={say("Legal status")} help={say("Ownership standing: Owned permanently, Long-term loan, Held on deposit, or Unclaimed.")}><select {...bind("legalStatus")}><Options list={LEGAL} current={f.legalStatus} /></select></Field>
+        <fieldset disabled={Boolean(a)} title={a ? say("Changed by movements, loans, disposal and location counts.") : undefined} className="contents"><Field label={say("Legal status")} help={say("Ownership standing: Owned permanently, Long-term loan, Held on deposit, or Unclaimed.")}><select {...bind("legalStatus")}><Options list={LEGAL} current={f.legalStatus} /></select></Field></fieldset>
         {canEditValuation && (
           <>
             <Field label={say("Valuation ({value})", { value: f.valuationCurrency || currency })} help={say("Current recorded insurance or appraisal value. Confidential and never exposed in the public API.")}><input type="text" inputMode="decimal" placeholder="0" {...bind("valuationAed")} /></Field>
@@ -142,7 +148,7 @@ export function ArtworkForm({
           </>
         )}
         <Field label={say("Normal location")} help={say("The object's permanent home vault or gallery when not temporarily moved for exhibitions or conservation.")}><LocationSelect blank={say("Unassigned")} value={f.normalLocationId} onChange={(v) => setF((p) => ({ ...p, normalLocationId: v }))} /></Field>
-        <Field label={say("Current location")} help={say("Where the object is physically located right now. Updated automatically whenever a movement is logged.")}><LocationSelect blank={say("Unassigned")} value={f.currentLocationId} onChange={(v) => setF((p) => ({ ...p, currentLocationId: v }))} /></Field>
+        <fieldset disabled={Boolean(a)} title={a ? say("Changed by movements, loans, disposal and location counts.") : undefined} className="contents"><Field label={say("Current location")} help={say("Where the object is physically located right now. Updated automatically whenever a movement is logged.")}><LocationSelect blank={say("Unassigned")} value={f.currentLocationId} onChange={(v) => setF((p) => ({ ...p, currentLocationId: v }))} /></Field></fieldset>
         {canEditValuation && (
           <Field label={say("Insurance policy ref")} help={say("Insurer policy or certificate number covering this artwork.")}><input {...bind("insurancePolicyRef")} /></Field>
         )}
@@ -150,7 +156,7 @@ export function ArtworkForm({
         <Field label={say("Acquisition date")} help={say("Date legal ownership transferred to the institution.")}><input type="date" {...bind("acquisitionDate")} /></Field>
         <Field label={say("Acquisition source")} help={say("Gallery, donor, estate, or auction house from which the object was acquired.")}><input {...bind("acquisitionSource")} /></Field>
         <Field label={say("Credit line")} className="sm:col-span-2" help={say("Public acknowledgement text printed on wall labels and published via the web API.")}><input {...bind("creditLine")} /></Field>
-        <Field label={say("Inventory verified")} help={say("Confirm whether staff have physically sighted this object and verified its label against this record.")}><select {...bind("inventoryVerified")}><option value="yes">{say("Verified")}</option><option value="no">{say("Not verified")}</option></select></Field>
+        <fieldset disabled={Boolean(a)} title={a ? say("Changed by movements, loans, disposal and location counts.") : undefined} className="contents"><Field label={say("Inventory verified")} help={say("Confirm whether staff have physically sighted this object and verified its label against this record.")}><select {...bind("inventoryVerified")}><option value="yes">{say("Verified")}</option><option value="no">{say("Not verified")}</option></select></Field></fieldset>
         <Field label={say("Image URL (or upload on dossier)")} className="sm:col-span-3" help={say("Optional image path. You can also upload and locally process high-res photographs directly on the artwork dossier page.")}><input {...bind("imageUrl")} /></Field>
         <Field label={say("Inscriptions / marks")} className="sm:col-span-3" help={say("Signatures, stamps, foundry marks, or labels physically visible on the front or verso.")}><input {...bind("inscriptionsMarks")} /></Field>
         <Field label={say("Brief description")} className="sm:col-span-3" help={say("Concise visual summary of the work used for identification and public web publishing.")}><textarea {...bind("briefDescription")} /></Field>

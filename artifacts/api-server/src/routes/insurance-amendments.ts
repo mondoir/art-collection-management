@@ -1,3 +1,4 @@
+import { inputIssue } from "../lib/input-issue";
 // A governed correction of an insurance record. Ordinary changes and renewals
 // stay on PATCH; this also reaches ended periods and ended policies.
 import { Router, type IRouter } from "express";
@@ -26,7 +27,7 @@ router.post("/insurance-policies/:id/amendments", requirePermission("canViewValu
     }
     const parsed = amendmentSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid policy update.", code: "VALIDATION_ERROR" });
+      res.status(400).json({ error: inputIssue(parsed.error, "Invalid policy update."), code: "VALIDATION_ERROR" });
       return;
     }
     await requireLink(req, parsed.data.changes.documentUrl, "insurance");

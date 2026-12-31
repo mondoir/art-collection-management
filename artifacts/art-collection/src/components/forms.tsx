@@ -1,3 +1,4 @@
+import { locationName } from "@/lib/location-label";
 import { say } from "@/lib/i18n/phrase";
 import {ArtworkSelect} from "@/features/paging/artwork-select";
 import { PartyField } from "@/features/counterparties/party-field";
@@ -20,7 +21,7 @@ import { FormDialog, LocationSelect, useDone, useFS, type DP, type S } from "@/c
 import { useAppRuntime } from "@/lib/settings-context";
 import { safeHref } from "@/lib/safe-url";
 import {
-  n, num, today, errMsg, ARTWORK_STATUSES, CLASSIFICATIONS, GRADES, LEGAL, LOCATION_TYPES, SECURITY,
+  n, num, today, errMsg, ARTWORK_STATUSES, GRADES, LEGAL, LOCATION_TYPES, SECURITY,
   LOAN_STATUSES, TREATMENT, PRIORITIES, VAL_TYPES, ENTRY_REASONS, EXIT_REASONS, VAT,
 } from "@/lib/format";
 
@@ -107,7 +108,7 @@ export function MovementForm({ open, onOpenChange, artworkId }: DP & { artworkId
       }}>
       <div className="grid gap-4 sm:grid-cols-2">
         {!artworkId && <Field label={say("Object")} className="sm:col-span-2" help={say("Search and select the accessioned object being physically moved.")}><ArtworkSelect value={f.artworkId} onChange={(v) => setF((p) => ({ ...p, artworkId: v }))} /></Field>}
-        {f.artworkId && moving.data && <p className="sm:col-span-2 text-sm" data-testid="text-move-from"><span className="text-muted-foreground">{t("moveFrom")}: </span>{moving.data.currentLocationName ?? t("catUnlocated")}</p>}
+        {f.artworkId && moving.data && <p className="sm:col-span-2 text-sm" data-testid="text-move-from"><span className="text-muted-foreground">{t("moveFrom")}: </span>{moving.data.currentLocationName ? locationName(moving.data.currentLocationName) : t("catUnlocated")}</p>}
         <Field label={say("Destination")} className="sm:col-span-2" help={say("The new vault, gallery, or studio where the object is being placed. Updates its Current Location automatically.")}><LocationSelect blank={say("Search destination location...")} value={f.toLocationId} onChange={(v) => setF((p) => ({ ...p, toLocationId: v }))} internalOnly /></Field>
         <Field label={say("Moved on")} help={say("Date the physical transfer took place.")}><input type="date" {...bind("movedAt")} /></Field>
         <Field label={say("Planned return")} help={say("Expected date the object should return to its Normal Location (leave blank for permanent relocation).")}><input type="date" {...bind("plannedReturnDate")} /></Field>

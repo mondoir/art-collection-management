@@ -641,7 +641,7 @@ export const itModules: Record<EnModulesKey, string> = {
   sysReview: "4. Esaminare l’effetto",
   sysReviewText: "Il ripristino sostituisce tutti i dati attuali. Prima viene creata una copia di sicurezza e tutti vengono disconnessi.",
   sysDoRestore: "5. Ripristinare",
-  sysRestoreConfirm: "Comprendo che i dati attuali saranno sostituiti",
+  sysRestoreConfirm: "Comprendo che i dati attuali saranno sostituiti, che tutti verranno disconnessi, che le chiavi di pubblicazione smetteranno di funzionare e che le opere pubblicate saranno ritirate fino a una nuova revisione",
   sysBackupVersion: "Creato dalla versione {version}. Il server usa la {current}.",
   sysNoKeyRestore: "Per la copia di sicurezza serve una chiave sul server.",
   sysExceptional: "Impossibile creare la copia di sicurezza",

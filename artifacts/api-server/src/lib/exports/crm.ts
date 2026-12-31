@@ -35,6 +35,14 @@ export function crm(record: ExportRecord, source: ExportSource) {
     production.length ? node("P108i_was_produced_by", "E12_Production", production) : "",
     record.rightsUri || record.rightsText ? node("P104_is_subject_to", "E30_Right", [leaf("rdfs:label", record.rightsText ?? record.rightsUri), link("rdfs:seeAlso", record.rightsUri)]) : "",
     record.imageUrl ? link("crm:P138i_has_representation", record.imageUrl) : "",
+    // Published ownership history, oldest first. An unknown period names no owner.
+    ...record.provenance.map((entry) => node("P24i_changed_ownership_through", "E8_Acquisition", [
+      leaf("rdfs:label", [entry.method, entry.certainty].join("; ")),
+      named("P22_transferred_title_to", "E39_Actor", entry.owner || null, entry.uri),
+      entry.dateFrom || entry.dateTo ? node("P4_has_time-span", "E52_Time-Span", [leaf("rdfs:label", `${entry.dateFrom ?? "?"} to ${entry.dateTo ?? "?"}`)]) : "",
+      named("P7_took_place_at", "E53_Place", entry.place),
+      leaf("crm:P3_has_note", entry.source),
+    ])),
     named("P50_has_current_keeper", "E74_Group", source.organisation),
   ], { "rdf:about": about });
 }

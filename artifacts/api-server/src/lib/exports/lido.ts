@@ -24,6 +24,17 @@ export function lido(record: ExportRecord, source: ExportSource) {
     el("lido:eventMaterialsTech", [leaf("lido:displayMaterialsTech", record.materials),
       materials.length ? el("lido:materialsTech", materials.map((m) => el("lido:termMaterialsTech", [concept(m.uri), term(m.label)], { "lido:type": m.role === "material" ? "material" : "technique" }))) : ""]),
   ]);
+  // One event for each published owner, oldest first.
+  const owned = record.provenance.map((entry) => el("lido:eventSet", [
+    leaf("lido:displayEvent", [entry.owner || "Ownership unknown", entry.method, entry.certainty, entry.source].filter(Boolean).join("; ")),
+    el("lido:event", [
+      el("lido:eventType", [term("Provenance")]),
+      entry.owner ? el("lido:eventActor", [el("lido:actorInRole", [el("lido:actor", [leaf("lido:actorID", entry.uri, { "lido:type": "http://terminology.lido-schema.org/lido00099" }), el("lido:nameActorSet", [appellation(entry.owner)])])])]) : "",
+      entry.dateFrom || entry.dateTo ? el("lido:eventDate", [leaf("lido:displayDate", `${entry.dateFrom ?? "?"} to ${entry.dateTo ?? "?"}`)]) : "",
+      entry.place ? el("lido:eventPlace", [el("lido:place", [el("lido:namePlaceSet", [appellation(entry.place)])])]) : "",
+      el("lido:eventMethod", [term(entry.method)]),
+    ]),
+  ]));
   const measure = (type: string, value: string | null) =>
     value ? el("lido:measurementsSet", [leaf("lido:measurementType", type), leaf("lido:measurementUnit", "cm"), leaf("lido:measurementValue", value)]) : "";
   const subjects = namesIn(record, "subject", "depicted");
@@ -43,7 +54,7 @@ export function lido(record: ExportRecord, source: ExportSource) {
               record.heightCm || record.widthCm || record.depthCm ? el("lido:objectMeasurements", [measure("height", record.heightCm), measure("width", record.widthCm), measure("depth", record.depthCm)]) : ""])]
           : []),
       ]),
-      el("lido:eventWrap", [el("lido:eventSet", [event])]),
+      el("lido:eventWrap", [el("lido:eventSet", [event]), ...owned]),
       subjects.length ? el("lido:objectRelationWrap", [el("lido:subjectWrap", [el("lido:subjectSet", [el("lido:subject", subjects.map((s) => named("lido:subjectConcept", s)))])])]) : "",
     ], { "xml:lang": source.language }),
     el("lido:administrativeMetadata", [

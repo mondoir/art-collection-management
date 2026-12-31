@@ -641,7 +641,7 @@ export const nlModules: Record<EnModulesKey, string> = {
   sysReview: "4. Bekijk het effect",
   sysReviewText: "Herstellen vervangt alle huidige gegevens. Eerst wordt een veiligheidskopie gemaakt en iedereen wordt afgemeld.",
   sysDoRestore: "5. Herstellen",
-  sysRestoreConfirm: "Ik begrijp dat de huidige gegevens worden vervangen",
+  sysRestoreConfirm: "Ik begrijp dat de huidige gegevens worden vervangen, iedereen wordt afgemeld, publicatiesleutels niet meer werken en gepubliceerde werken worden ingetrokken tot ze opnieuw zijn beoordeeld",
   sysBackupVersion: "Gemaakt met versie {version}. Deze server draait {current}.",
   sysNoKeyRestore: "Voor de veiligheidskopie is een herstelsleutel op de server nodig.",
   sysExceptional: "De veiligheidskopie is mislukt",

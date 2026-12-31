@@ -7,27 +7,25 @@ export type Variant = keyof typeof limits;
 export class InvalidDerivative extends Error {
   readonly code = "INVALID_BINARY_SIGNATURE";
   readonly statusCode = 400;
-  constructor() {
-    super("Invalid image format, size or dimensions.");
+  constructor(message = "The file is not a complete JPEG, PNG or WebP image of the type given.") {
+    super(message);
   }
 }
-function required(value: unknown): asserts value {
-  if (!value) throw new InvalidDerivative();
+const TOO_LARGE = "The image is larger than the size limit.";
+function required(value: unknown, message?: string): asserts value {
+  if (!value) throw new InvalidDerivative(message);
 }
 export function decodePayload(raw: string, variant: Variant) {
   const text = raw.replace(/^data:image\/[a-z+]+;base64,/, "");
-  required(
-    text.length > 0 &&
-      text.length % 4 === 0 &&
-      text.length <= 4 * Math.ceil(limits[variant].bytes / 3) &&
-      !/[^a-zA-Z0-9+/=]/.test(text),
-  );
+  const unreadable = "The image data is not valid base64.";
+  required(text.length <= 4 * Math.ceil(limits[variant].bytes / 3), TOO_LARGE);
+  required(text.length > 0 && text.length % 4 === 0 && !/[^a-zA-Z0-9+/=]/.test(text), unreadable);
   const size =
     (text.length / 4) * 3 -
     (text.endsWith("==") ? 2 : text.endsWith("=") ? 1 : 0);
-  required(size <= limits[variant].bytes);
+  required(size <= limits[variant].bytes, TOO_LARGE);
   const result = Buffer.from(text, "base64");
-  required(result.length === size && result.toString("base64") === text);
+  required(result.length === size && result.toString("base64") === text, unreadable);
   return result;
 }
 function png(b: Buffer) {
@@ -125,7 +123,8 @@ export function inspectImage(
   expected?: { width: number; height: number },
 ) {
   const { bytes, edge } = limits[variant];
-  required(b.length >= 16 && b.length <= bytes);
+  required(b.length <= bytes, TOO_LARGE);
+  required(b.length >= 16);
   const read =
     mime === "image/jpeg"
       ? jpeg
@@ -136,6 +135,7 @@ export function inspectImage(
           : null;
   required(read);
   const [w, h] = read(b);
-  required(w > 0 && h > 0 && w <= edge && h <= edge);
-  if (expected) required(expected.width === w && expected.height === h);
+  required(w > 0 && h > 0);
+  required(w <= edge && h <= edge, `The image is wider or taller than the limit of ${edge} pixels.`);
+  if (expected) required(expected.width === w && expected.height === h, "The stated width and height do not match the image.");
 }

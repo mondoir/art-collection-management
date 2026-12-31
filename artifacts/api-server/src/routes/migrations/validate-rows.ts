@@ -1,3 +1,4 @@
+import { classificationTerm } from "../../../../../lib/catalogue-vocabulary.mjs";
 import { organisationCurrency } from "../../lib/organisation-currency";
 import crypto from "node:crypto";
 import { db, artworksTable, locationsTable, valuationsTable } from "@workspace/db";
@@ -181,7 +182,7 @@ export async function validateMappedRows(
       const objectNumber = explicitObjNum || accessionNumber || `MIG-OBJ-${fileTag}-${rowIndex}`;
       const title = getVal(raw, "title");
       const artistMaker = getVal(raw, "artistMaker");
-      const classification = getVal(raw, "classification") || "Artwork";
+      const classification = classificationTerm(getVal(raw, "classification")) || "Artwork";
       const mediumMaterials = getVal(raw, "mediumMaterials") || "Unspecified";
 
       if (!title) errors.push("Title is required.");

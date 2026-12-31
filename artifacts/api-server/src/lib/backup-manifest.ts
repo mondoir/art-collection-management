@@ -6,10 +6,11 @@ import * as tables from "@workspace/db";
  *   3     explicit currency on every record
  *   4     counterparties is mandatory, rows and count, also when empty
  *   5     authorities, their links and links between works, exhibitions and standard descriptions are mandatory, rows and count
+ *   6     the ownership history is mandatory, rows and count
  * A dataset added later names its revision in `since`. An older archive may lack
  * both its rows and its count. One that has either must have both.
  */
-export const MANIFEST_VERSION = 5;
+export const MANIFEST_VERSION = 6;
 
 /**
  * R8-03: Single canonical manifest of EVERY dataset table written by createBackupSnapshot
@@ -35,6 +36,7 @@ export const ARCHIVE_DATASET_MANIFEST = [
   { table: tables.exhibitionObjectsTable, dataKey: "exhibitionObjects", countKey: "exhibitionObjects", since: 5 },
   { table: tables.exhibitionRecordsTable, dataKey: "exhibitionRecords", countKey: "exhibitionRecords", since: 5 },
   { table: tables.artworkDescriptionsTable, dataKey: "artworkDescriptions", countKey: "artworkDescriptions", since: 5 },
+  { table: tables.provenanceEntriesTable, dataKey: "provenanceEntries", countKey: "provenanceEntries", since: 6 },
   { table: tables.movementsTable, dataKey: "movements", countKey: "movements" },
   {
     table: tables.entryExitsTable,

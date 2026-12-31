@@ -1,10 +1,14 @@
 import { say, serverText } from "@/lib/i18n/phrase";
 import { History } from "@/features/records/history";
 import {Vault} from "@/features/documents/vault";
+import { ArtworkAuthorities } from "@/features/authorities/links";
+import { StandardDescription } from "@/features/description/panel";
+import { ArtworkExhibitions } from "@/features/exhibitions/history";
+import { ArtworkRelations } from "@/features/relations/panel";
 import {CustodyPanel} from "@/features/disposal/custody-panel";
 import { useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "wouter";
-import { ArrowLeft, Pencil, Archive, Trash2, MoveRight, Stethoscope, Coins, Handshake, ArrowLeftRight, ImageOff, Loader2, Upload, Hash } from "lucide-react";
+import { ArrowLeft, Pencil, Archive, Trash2, MoveRight, Stethoscope, Coins, Handshake, ArrowLeftRight, ImageOff, Loader2, Upload, Hash, QrCode } from "lucide-react";
 import { useGetArtwork, getGetArtworkQueryKey, useDeleteArtwork, useUploadMediaAsset, useListMediaAssets } from "@workspace/api-client-react";
 import { Page, Panel, Pill, ResponsiveTable, SkeletonRows, ErrorState, Th, Td } from "@/components/kit";
 import { getCsrfToken } from "@/components/auth-gate";
@@ -175,6 +179,7 @@ export default function ArtworkDetailPage() {
             )}
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
+            <QA icon={QrCode} label={say("Print label")} onClick={() => nav(`/labels?objects=${id}`)} id="label" />
             {can?.canMutateCatalogue && <QA icon={MoveRight} label={t("artLogMovement")} onClick={() => setDlg("move")} id="move" />}
             {can?.canLogCondition && <QA icon={Stethoscope} label={t("artConditionReport")} onClick={() => setDlg("cond")} id="condition" />}
             {can?.canViewValuations && <QA icon={Coins} label={t("artValuation")} onClick={() => setDlg("val")} id="valuation" />}
@@ -222,6 +227,10 @@ export default function ArtworkDetailPage() {
                 </dl>
                 {[[say("Provenance"), a.provenance], [say("Curatorial notes"), a.curatorialNotes]].map(([k, v]) => v && <div key={k} className="border-b border-border px-5 py-4 last:border-0"><div className="eyebrow">{k}</div><p className="mt-1 whitespace-pre-line text-sm">{v}</p></div>)}
               </Panel>
+              <div className="mt-4"><StandardDescription key={id} artworkId={id} /></div>
+              <div className="mt-4"><ArtworkAuthorities key={id} artworkId={id} /></div>
+              <div className="mt-4"><ArtworkRelations key={id} artworkId={id} /></div>
+              <div className="mt-4"><ArtworkExhibitions key={id} artworkId={id} /></div>
             </TabsContent>
             <TabsContent value="documents"><Vault key={id} id={id} title={a.title}/></TabsContent>
             <TabsContent value="movements"><History artworkId={a.id} kind="movements" first={a.movements} total={a.historyTotals?.movements}>{(rows) => <Table empty={say("No movements logged")} head={[say("Date"), say("From"), say("To"), say("Reason"), say("Authorised")]} rows={rows.map((m) => [fmtDate(m.movedAt), m.fromLocationName ?? say("Origin"), <b className="font-medium">{m.toLocationName}</b>, m.reason, m.authorizedBy])} />}</History></TabsContent>

@@ -30,6 +30,14 @@ import {
   checklistProgressTable,
   loanObjectsTable,
   counterpartiesTable,
+  authoritiesTable,
+  artworkAuthoritiesTable,
+  artworkRelationsTable,
+  exhibitionsTable,
+  artworkDescriptionsTable,
+  exhibitionVenuesTable,
+  exhibitionObjectsTable,
+  exhibitionRecordsTable,
   entryExitObjectsTable,
   collectionUsesTable,
   collectionReviewsTable,
@@ -181,6 +189,10 @@ async function executeRestoreBackupArchiveTransactional(archive:BackupArchivePay
     await tx.delete(documentationPlansTable);
     await tx.delete(locationAuditsTable);
     await tx.delete(acquisitionsTable);
+    await tx.delete(exhibitionRecordsTable);
+    await tx.delete(exhibitionObjectsTable);
+    await tx.delete(exhibitionVenuesTable);
+    await tx.delete(exhibitionsTable);
     await tx.delete(movementsTable);
     await tx.delete(entryExitsTable);
     await tx.delete(conditionReportsTable);
@@ -188,6 +200,10 @@ async function executeRestoreBackupArchiveTransactional(archive:BackupArchivePay
     await tx.delete(valuationsTable);
     await tx.delete(mediaAssetsTable);
     await tx.delete(documentAssetsTable);
+    await tx.delete(artworkDescriptionsTable);
+    await tx.delete(artworkRelationsTable);
+    await tx.delete(artworkAuthoritiesTable);
+    await tx.delete(authoritiesTable);
     await tx.delete(artworksTable);
     await tx.delete(locationsTable);
     await tx.delete(counterpartiesTable);
@@ -202,11 +218,15 @@ async function executeRestoreBackupArchiveTransactional(archive:BackupArchivePay
     // exceeds the PostgreSQL protocol at 1,366 fully described artworks.
     const refill=(table:PgTable,rows:Record<string,unknown>[]|undefined)=>
       insertRows(tx,table,rows??[],batch=>hydrateTableDates(table,batch));
-    await refill(orgSettingsTable,d.orgSettings);
+    await refill(orgSettingsTable,d.orgSettings?.map(row=>({...row,harvestEnabled:false})));
     if (d.orgUsers?.length) await insertRows(tx,orgUsersTable,users);
     await refill(counterpartiesTable,d.counterparties);
     await refill(locationsTable,d.locations);
     await insertRows(tx,artworksTable,d.artworks,batch=>hydrateTableDates(artworksTable,batch.map(row=>({...row,isPublished:false}))));
+    await refill(authoritiesTable,d.authorities);
+    await refill(artworkAuthoritiesTable,d.artworkAuthorities);
+    await refill(artworkRelationsTable,d.artworkRelations);
+    await refill(artworkDescriptionsTable,d.artworkDescriptions);
     await refill(mediaAssetsTable,rewrittenMediaAssets);
     await refill(documentAssetsTable,rewrittenDocumentAssets);
     await refill(movementsTable,d.movements);
@@ -214,6 +234,10 @@ async function executeRestoreBackupArchiveTransactional(archive:BackupArchivePay
     await refill(conditionReportsTable,d.conditionReports);
     await refill(loansTable,d.loans);
     await refill(valuationsTable,d.valuations);
+    await refill(exhibitionsTable,d.exhibitions);
+    await refill(exhibitionVenuesTable,d.exhibitionVenues);
+    await refill(exhibitionObjectsTable,d.exhibitionObjects);
+    await refill(exhibitionRecordsTable,d.exhibitionRecords);
     await refill(acquisitionsTable,d.acquisitions);
     await refill(locationAuditsTable,d.locationAudits);
     await refill(documentationPlansTable,d.documentationPlans);
@@ -242,6 +266,13 @@ async function executeRestoreBackupArchiveTransactional(archive:BackupArchivePay
       "org_settings",
       "org_users",
       "counterparties",
+      "authorities",
+      "artwork_authorities",
+      "artwork_relations",
+      "exhibitions",
+      "exhibition_venues",
+      "exhibition_objects",
+      "exhibition_records",
       "locations",
       "media_assets",
       "document_assets",

@@ -30,6 +30,7 @@ jobs:
           cache: false
       - name: Install, audit, typecheck and build
         run: |
+          node scripts/release-notes.mjs check
           pnpm install --frozen-lockfile
           pnpm audit --prod --audit-level high
           pnpm run typecheck

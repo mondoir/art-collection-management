@@ -4,10 +4,6 @@
 
 | Package | Declared licence | Packaged files |
 | --- | --- | --- |
-| [estraverse@5.3.0](https://www.npmjs.com/package/estraverse/v/5.3.0) | BSD-2-Clause | [LICENSE.BSD](https://unpkg.com/estraverse@5.3.0/LICENSE.BSD) |
-| [esutils@2.0.3](https://www.npmjs.com/package/esutils/v/2.0.3) | BSD-2-Clause | [LICENSE.BSD](https://unpkg.com/esutils@2.0.3/LICENSE.BSD) |
-| [etag@1.8.1](https://www.npmjs.com/package/etag/v/1.8.1) | MIT | [LICENSE](https://unpkg.com/etag@1.8.1/LICENSE) |
-| [execa@9.6.1](https://www.npmjs.com/package/execa/v/9.6.1) | MIT | [license](https://unpkg.com/execa@9.6.1/license) |
 | [express@5.3.0](https://www.npmjs.com/package/express/v/5.3.0) | MIT | [LICENSE](https://unpkg.com/express@5.3.0/LICENSE) |
 | [fast-copy@4.3.6](https://www.npmjs.com/package/fast-copy/v/4.3.6) | MIT | [LICENSE](https://unpkg.com/fast-copy@4.3.6/LICENSE) |
 | [fast-deep-equal@3.1.3](https://www.npmjs.com/package/fast-deep-equal/v/3.1.3) | MIT | [LICENSE](https://unpkg.com/fast-deep-equal@3.1.3/LICENSE) |
@@ -16,6 +12,7 @@
 | [fdir@6.5.0](https://www.npmjs.com/package/fdir/v/6.5.0) | MIT | [LICENSE](https://unpkg.com/fdir@6.5.0/LICENSE) |
 | [figures@6.1.0](https://www.npmjs.com/package/figures/v/6.1.0) | MIT | [license](https://unpkg.com/figures@6.1.0/license) |
 | [finalhandler@2.1.1](https://www.npmjs.com/package/finalhandler/v/2.1.1) | MIT | [LICENSE](https://unpkg.com/finalhandler@2.1.1/LICENSE) |
+| [find-up@4.1.0](https://www.npmjs.com/package/find-up/v/4.1.0) | MIT | [license](https://unpkg.com/find-up@4.1.0/license) |
 | [forwarded@0.2.0](https://www.npmjs.com/package/forwarded/v/0.2.0) | MIT | [LICENSE](https://unpkg.com/forwarded@0.2.0/LICENSE) |
 | [framer-motion@15.0.3](https://www.npmjs.com/package/framer-motion/v/15.0.3) | MIT | [LICENSE.md](https://unpkg.com/framer-motion@15.0.3/LICENSE.md) |
 | [fresh@2.0.0](https://www.npmjs.com/package/fresh/v/2.0.0) | MIT | [LICENSE](https://unpkg.com/fresh@2.0.0/LICENSE) |
@@ -38,6 +35,7 @@
 | [inherits@2.0.4](https://www.npmjs.com/package/inherits/v/2.0.4) | ISC | [LICENSE](https://unpkg.com/inherits@2.0.4/LICENSE) |
 | [input-otp@1.5.0](https://www.npmjs.com/package/input-otp/v/1.5.0) | MIT | [LICENSE](https://unpkg.com/input-otp@1.5.0/LICENSE) |
 | [ipaddr.js@1.9.1](https://www.npmjs.com/package/ipaddr.js/v/1.9.1) | MIT | [LICENSE](https://unpkg.com/ipaddr.js@1.9.1/LICENSE) |
+| [is-fullwidth-code-point@3.0.0](https://www.npmjs.com/package/is-fullwidth-code-point/v/3.0.0) | MIT | [license](https://unpkg.com/is-fullwidth-code-point@3.0.0/license) |
 | [is-plain-obj@4.1.0](https://www.npmjs.com/package/is-plain-obj/v/4.1.0) | MIT | [license](https://unpkg.com/is-plain-obj@4.1.0/license) |
 | [is-promise@4.0.0](https://www.npmjs.com/package/is-promise/v/4.0.0) | MIT | [LICENSE](https://unpkg.com/is-promise@4.0.0/LICENSE) |
 | [is-stream@4.0.1](https://www.npmjs.com/package/is-stream/v/4.0.1) | MIT | [license](https://unpkg.com/is-stream@4.0.1/license) |
@@ -45,12 +43,14 @@
 | [isexe@2.0.0](https://www.npmjs.com/package/isexe/v/2.0.0) | ISC | [LICENSE](https://unpkg.com/isexe@2.0.0/LICENSE) |
 | [jiti@2.7.0](https://www.npmjs.com/package/jiti/v/2.7.0) | MIT | [LICENSE](https://unpkg.com/jiti@2.7.0/LICENSE) |
 | [joycon@3.1.1](https://www.npmjs.com/package/joycon/v/3.1.1) | MIT | [LICENSE](https://unpkg.com/joycon@3.1.1/LICENSE) |
-| [js-yaml@4.3.2](https://www.npmjs.com/package/js-yaml/v/4.3.2) | MIT | [LICENSE](https://unpkg.com/js-yaml@4.3.2/LICENSE) |
+| [js-yaml@4.3.3](https://www.npmjs.com/package/js-yaml/v/4.3.3) | MIT | [LICENSE](https://unpkg.com/js-yaml@4.3.3/LICENSE) |
+| [jsbarcode@3.12.3](https://www.npmjs.com/package/jsbarcode/v/3.12.3) | MIT | Check upstream |
 | [jsesc@3.1.0](https://www.npmjs.com/package/jsesc/v/3.1.0) | MIT | [LICENSE-MIT.txt](https://unpkg.com/jsesc@3.1.0/LICENSE-MIT.txt) |
 | [json-schema-traverse@1.0.0](https://www.npmjs.com/package/json-schema-traverse/v/1.0.0) | MIT | [LICENSE](https://unpkg.com/json-schema-traverse@1.0.0/LICENSE) |
 | [json5@2.2.3](https://www.npmjs.com/package/json5/v/2.2.3) | MIT | [LICENSE.md](https://unpkg.com/json5@2.2.3/LICENSE.md) |
 | [lightningcss-linux-x64-gnu@1.33.0](https://www.npmjs.com/package/lightningcss-linux-x64-gnu/v/1.33.0) | MPL-2.0 | [LICENSE](https://unpkg.com/lightningcss-linux-x64-gnu@1.33.0/LICENSE) |
 | [lightningcss@1.33.0](https://www.npmjs.com/package/lightningcss/v/1.33.0) | MPL-2.0 | [LICENSE](https://unpkg.com/lightningcss@1.33.0/LICENSE) |
+| [locate-path@5.0.0](https://www.npmjs.com/package/locate-path/v/5.0.0) | MIT | [license](https://unpkg.com/locate-path@5.0.0/license) |
 | [lucide-react@1.96.0](https://www.npmjs.com/package/lucide-react/v/1.96.0) | ISC | [LICENSE](https://unpkg.com/lucide-react@1.96.0/LICENSE) |
 | [magic-string@1.5.3](https://www.npmjs.com/package/magic-string/v/1.5.3) | MIT | [LICENSE](https://unpkg.com/magic-string@1.5.3/LICENSE) |
 | [math-intrinsics@1.1.0](https://www.npmjs.com/package/math-intrinsics/v/1.1.0) | MIT | [LICENSE](https://unpkg.com/math-intrinsics@1.1.0/LICENSE) |
@@ -75,8 +75,12 @@
 | [once@1.4.0](https://www.npmjs.com/package/once/v/1.4.0) | ISC | [LICENSE](https://unpkg.com/once@1.4.0/LICENSE) |
 | [orval@8.55.0](https://www.npmjs.com/package/orval/v/8.55.0) | MIT | Check upstream |
 | [oxc-parser@0.159.0](https://www.npmjs.com/package/oxc-parser/v/0.159.0) | MIT | [LICENSE](https://unpkg.com/oxc-parser@0.159.0/LICENSE) |
+| [p-limit@2.3.0](https://www.npmjs.com/package/p-limit/v/2.3.0) | MIT | [license](https://unpkg.com/p-limit@2.3.0/license) |
+| [p-locate@4.1.0](https://www.npmjs.com/package/p-locate/v/4.1.0) | MIT | [license](https://unpkg.com/p-locate@4.1.0/license) |
+| [p-try@2.2.0](https://www.npmjs.com/package/p-try/v/2.2.0) | MIT | [license](https://unpkg.com/p-try@2.2.0/license) |
 | [parse-ms@4.0.0](https://www.npmjs.com/package/parse-ms/v/4.0.0) | MIT | [license](https://unpkg.com/parse-ms@4.0.0/license) |
 | [parseurl@1.3.3](https://www.npmjs.com/package/parseurl/v/1.3.3) | MIT | [LICENSE](https://unpkg.com/parseurl@1.3.3/LICENSE) |
+| [path-exists@4.0.0](https://www.npmjs.com/package/path-exists/v/4.0.0) | MIT | [license](https://unpkg.com/path-exists@4.0.0/license) |
 | [path-key@3.1.1](https://www.npmjs.com/package/path-key/v/3.1.1) | MIT | [license](https://unpkg.com/path-key@3.1.1/license) |
 | [path-key@4.0.0](https://www.npmjs.com/package/path-key/v/4.0.0) | MIT | [license](https://unpkg.com/path-key@4.0.0/license) |
 | [path-to-regexp@8.4.2](https://www.npmjs.com/package/path-to-regexp/v/8.4.2) | MIT | [LICENSE](https://unpkg.com/path-to-regexp@8.4.2/LICENSE) |
@@ -96,6 +100,7 @@
 | [pino-pretty@13.2.0](https://www.npmjs.com/package/pino-pretty/v/13.2.0) | MIT | [LICENSE](https://unpkg.com/pino-pretty@13.2.0/LICENSE) |
 | [pino-std-serializers@7.1.0](https://www.npmjs.com/package/pino-std-serializers/v/7.1.0) | MIT | [LICENSE](https://unpkg.com/pino-std-serializers@7.1.0/LICENSE) |
 | [pino@10.4.0](https://www.npmjs.com/package/pino/v/10.4.0) | MIT | [LICENSE](https://unpkg.com/pino@10.4.0/LICENSE) |
+| [pngjs@5.0.0](https://www.npmjs.com/package/pngjs/v/5.0.0) | MIT | [LICENSE](https://unpkg.com/pngjs@5.0.0/LICENSE) |
 | [postcss-selector-parser@7.2.1](https://www.npmjs.com/package/postcss-selector-parser/v/7.2.1) | MIT | [LICENSE-MIT](https://unpkg.com/postcss-selector-parser@7.2.1/LICENSE-MIT) |
 | [postcss@8.5.35](https://www.npmjs.com/package/postcss/v/8.5.35) | MIT | [LICENSE](https://unpkg.com/postcss@8.5.35/LICENSE) |
 | [postgres-array@2.0.0](https://www.npmjs.com/package/postgres-array/v/2.0.0) | MIT | [license](https://unpkg.com/postgres-array@2.0.0/license) |
@@ -107,6 +112,7 @@
 | [process-warning@5.1.1](https://www.npmjs.com/package/process-warning/v/5.1.1) | MIT | [LICENSE](https://unpkg.com/process-warning@5.1.1/LICENSE) |
 | [proxy-addr@2.0.8](https://www.npmjs.com/package/proxy-addr/v/2.0.8) | MIT | [LICENSE](https://unpkg.com/proxy-addr@2.0.8/LICENSE) |
 | [pump@3.0.4](https://www.npmjs.com/package/pump/v/3.0.4) | MIT | [LICENSE](https://unpkg.com/pump@3.0.4/LICENSE) |
+| [qrcode@1.5.4](https://www.npmjs.com/package/qrcode/v/1.5.4) | MIT | [license](https://unpkg.com/qrcode@1.5.4/license) |
 | [qs@6.17.2](https://www.npmjs.com/package/qs/v/6.17.2) | BSD-3-Clause | [LICENSE.md](https://unpkg.com/qs@6.17.2/LICENSE.md) |
 | [quick-format-unescaped@4.0.4](https://www.npmjs.com/package/quick-format-unescaped/v/4.0.4) | MIT | [LICENSE](https://unpkg.com/quick-format-unescaped@4.0.4/LICENSE) |
 | [range-parser@1.3.0](https://www.npmjs.com/package/range-parser/v/1.3.0) | MIT | [LICENSE](https://unpkg.com/range-parser@1.3.0/LICENSE) |
@@ -121,7 +127,9 @@
 | [readdirp@5.1.1](https://www.npmjs.com/package/readdirp/v/5.1.1) | MIT | [LICENSE](https://unpkg.com/readdirp@5.1.1/LICENSE) |
 | [real-require@1.0.0](https://www.npmjs.com/package/real-require/v/1.0.0) | MIT | [LICENSE.md](https://unpkg.com/real-require@1.0.0/LICENSE.md) |
 | [regexparam@3.0.0](https://www.npmjs.com/package/regexparam/v/3.0.0) | MIT | [license](https://unpkg.com/regexparam@3.0.0/license) |
+| [require-directory@2.1.1](https://www.npmjs.com/package/require-directory/v/2.1.1) | MIT | [LICENSE](https://unpkg.com/require-directory@2.1.1/LICENSE) |
 | [require-from-string@2.0.2](https://www.npmjs.com/package/require-from-string/v/2.0.2) | MIT | [license](https://unpkg.com/require-from-string@2.0.2/license) |
+| [require-main-filename@2.0.0](https://www.npmjs.com/package/require-main-filename/v/2.0.0) | ISC | [LICENSE.txt](https://unpkg.com/require-main-filename@2.0.0/LICENSE.txt) |
 | [resolve-pkg-maps@1.0.0](https://www.npmjs.com/package/resolve-pkg-maps/v/1.0.0) | MIT | [LICENSE](https://unpkg.com/resolve-pkg-maps@1.0.0/LICENSE) |
 | [rolldown@1.5.1](https://www.npmjs.com/package/rolldown/v/1.5.1) | MIT | [LICENSE](https://unpkg.com/rolldown@1.5.1/LICENSE) |
 | [router@2.3.0](https://www.npmjs.com/package/router/v/2.3.0) | MIT | [LICENSE](https://unpkg.com/router@2.3.0/LICENSE) |
@@ -131,6 +139,7 @@
 | [secure-json-parse@4.1.1](https://www.npmjs.com/package/secure-json-parse/v/4.1.1) | BSD-3-Clause | [LICENSE](https://unpkg.com/secure-json-parse@4.1.1/LICENSE) |
 | [send@1.2.1](https://www.npmjs.com/package/send/v/1.2.1) | MIT | [LICENSE](https://unpkg.com/send@1.2.1/LICENSE) |
 | [serve-static@2.2.1](https://www.npmjs.com/package/serve-static/v/2.2.1) | MIT | [LICENSE](https://unpkg.com/serve-static@2.2.1/LICENSE) |
+| [set-blocking@2.0.0](https://www.npmjs.com/package/set-blocking/v/2.0.0) | ISC | [LICENSE.txt](https://unpkg.com/set-blocking@2.0.0/LICENSE.txt) |
 | [setprototypeof@1.2.0](https://www.npmjs.com/package/setprototypeof/v/1.2.0) | ISC | [LICENSE](https://unpkg.com/setprototypeof@1.2.0/LICENSE) |
 | [shebang-command@2.0.0](https://www.npmjs.com/package/shebang-command/v/2.0.0) | MIT | [license](https://unpkg.com/shebang-command@2.0.0/license) |
 | [shebang-regex@3.0.0](https://www.npmjs.com/package/shebang-regex/v/3.0.0) | MIT | [license](https://unpkg.com/shebang-regex@3.0.0/license) |
@@ -148,6 +157,8 @@
 | [split2@4.2.0](https://www.npmjs.com/package/split2/v/4.2.0) | ISC | [LICENSE](https://unpkg.com/split2@4.2.0/LICENSE) |
 | [statuses@2.0.2](https://www.npmjs.com/package/statuses/v/2.0.2) | MIT | [LICENSE](https://unpkg.com/statuses@2.0.2/LICENSE) |
 | [string-argv@0.3.2](https://www.npmjs.com/package/string-argv/v/0.3.2) | MIT | [LICENSE](https://unpkg.com/string-argv@0.3.2/LICENSE) |
+| [string-width@4.2.3](https://www.npmjs.com/package/string-width/v/4.2.3) | MIT | [license](https://unpkg.com/string-width@4.2.3/license) |
+| [strip-ansi@6.0.1](https://www.npmjs.com/package/strip-ansi/v/6.0.1) | MIT | [license](https://unpkg.com/strip-ansi@6.0.1/license) |
 | [strip-final-newline@4.0.0](https://www.npmjs.com/package/strip-final-newline/v/4.0.0) | MIT | [license](https://unpkg.com/strip-final-newline@4.0.0/license) |
 | [strip-json-comments@5.1.0](https://www.npmjs.com/package/strip-json-comments/v/5.1.0) | MIT | [license](https://unpkg.com/strip-json-comments@5.1.0/license) |
 | [tagged-tag@1.0.0](https://www.npmjs.com/package/tagged-tag/v/1.0.0) | MIT | [license](https://unpkg.com/tagged-tag@1.0.0/license) |
@@ -157,6 +168,7 @@
 | [thread-stream@4.2.1](https://www.npmjs.com/package/thread-stream/v/4.2.1) | MIT | [LICENSE](https://unpkg.com/thread-stream@4.2.1/LICENSE) |
 | [tinyglobby@0.2.17](https://www.npmjs.com/package/tinyglobby/v/0.2.17) | MIT | [LICENSE](https://unpkg.com/tinyglobby@0.2.17/LICENSE) |
 | [toidentifier@1.0.1](https://www.npmjs.com/package/toidentifier/v/1.0.1) | MIT | [LICENSE](https://unpkg.com/toidentifier@1.0.1/LICENSE) |
+| [ts-custom-error@3.3.1](https://www.npmjs.com/package/ts-custom-error/v/3.3.1) | MIT | [LICENSE](https://unpkg.com/ts-custom-error@3.3.1/LICENSE) |
 | [tslib@2.9.1](https://www.npmjs.com/package/tslib/v/2.9.1) | 0BSD | [LICENSE.txt](https://unpkg.com/tslib@2.9.1/LICENSE.txt) |
 | [tsx@4.23.16](https://www.npmjs.com/package/tsx/v/4.23.16) | MIT | [LICENSE](https://unpkg.com/tsx@4.23.16/LICENSE) |
 | [tw-animate-css@1.5.0](https://www.npmjs.com/package/tw-animate-css/v/1.5.0) | MIT | [LICENSE](https://unpkg.com/tw-animate-css@1.5.0/LICENSE) |
@@ -175,10 +187,15 @@
 | [vaul@1.1.2](https://www.npmjs.com/package/vaul/v/1.1.2) | MIT | [LICENSE.md](https://unpkg.com/vaul@1.1.2/LICENSE.md) |
 | [vite@8.4.5](https://www.npmjs.com/package/vite/v/8.4.5) | MIT | [LICENSE.md](https://unpkg.com/vite@8.4.5/LICENSE.md) |
 | [vscode-jsonrpc@10.0.2](https://www.npmjs.com/package/vscode-jsonrpc/v/10.0.2) | MIT | [License.txt](https://unpkg.com/vscode-jsonrpc@10.0.2/License.txt) |
+| [which-module@2.0.1](https://www.npmjs.com/package/which-module/v/2.0.1) | ISC | [LICENSE](https://unpkg.com/which-module@2.0.1/LICENSE) |
 | [which@2.0.2](https://www.npmjs.com/package/which/v/2.0.2) | ISC | [LICENSE](https://unpkg.com/which@2.0.2/LICENSE) |
 | [wouter@3.13.0](https://www.npmjs.com/package/wouter/v/3.13.0) | Unlicense | Check upstream |
+| [wrap-ansi@6.2.0](https://www.npmjs.com/package/wrap-ansi/v/6.2.0) | MIT | [license](https://unpkg.com/wrap-ansi@6.2.0/license) |
 | [wrappy@1.0.2](https://www.npmjs.com/package/wrappy/v/1.0.2) | ISC | [LICENSE](https://unpkg.com/wrappy@1.0.2/LICENSE) |
 | [xtend@4.0.2](https://www.npmjs.com/package/xtend/v/4.0.2) | MIT | [LICENSE](https://unpkg.com/xtend@4.0.2/LICENSE) |
+| [y18n@4.0.3](https://www.npmjs.com/package/y18n/v/4.0.3) | ISC | [LICENSE](https://unpkg.com/y18n@4.0.3/LICENSE) |
 | [yaml@2.9.1](https://www.npmjs.com/package/yaml/v/2.9.1) | ISC | [LICENSE](https://unpkg.com/yaml@2.9.1/LICENSE) |
+| [yargs-parser@18.1.3](https://www.npmjs.com/package/yargs-parser/v/18.1.3) | ISC | [LICENSE.txt](https://unpkg.com/yargs-parser@18.1.3/LICENSE.txt) |
+| [yargs@15.4.1](https://www.npmjs.com/package/yargs/v/15.4.1) | MIT | [LICENSE](https://unpkg.com/yargs@15.4.1/LICENSE) |
 | [yoctocolors@2.2.0](https://www.npmjs.com/package/yoctocolors/v/2.2.0) | MIT | [license](https://unpkg.com/yoctocolors@2.2.0/license) |
 | [zod@4.6.7](https://www.npmjs.com/package/zod/v/4.6.7) | MIT | [LICENSE](https://unpkg.com/zod@4.6.7/LICENSE) |

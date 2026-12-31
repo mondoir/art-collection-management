@@ -277,6 +277,8 @@ export const nlModules: Record<EnModulesKey, string> = {
   legDesc: "Licentievoorwaarden, gegevenssoevereiniteit en aansprakelijkheidsgrenzen voor zelfgehoste installaties.",
 
   navHelp: "Help & Handboek",
+
+  navWhatsNew: "Wat is nieuw",
   settingsAdminBlockedTitle: "Beheerderstoegang vereist",
   settingsAdminBlockedDesc: "Systeeminstellingen, regionale configuratie, goedkeuringen en terminologie zijn uitsluitend toegankelijk voor Superbeheerders. Uw huidige rol is {{role}}.",
   settingsAdminBlockedAction: "Terug naar overzicht",

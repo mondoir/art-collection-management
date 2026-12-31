@@ -6,6 +6,7 @@ const budgets = {
   backup: 65536,
   manifest: 1024 * 1024,
   diagnostics: 512 * 1024,
+  vocabulary: 512 * 1024,
 };
 const maxDuration = 30000;
 const maxUpload = 10 * 60000;
@@ -118,4 +119,5 @@ export const outbound = {
   backup: requestFor("backup"),
   github: requestFor("manifest"),
   diagnostics: requestFor("diagnostics"),
+  vocabulary: requestFor("vocabulary"),
 };

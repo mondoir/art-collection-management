@@ -174,6 +174,19 @@ router.patch("/settings", requirePermission("canManageSettings"), async (req, re
         );
       }
 
+      const harvest: { harvestEnabled?: boolean; harvestEmail?: string | null } = {};
+      if (typeof raw["harvestEnabled"] === "boolean") harvest.harvestEnabled = raw["harvestEnabled"];
+      if (raw["harvestEmail"] !== undefined) {
+        const email = typeof raw["harvestEmail"] === "string" ? raw["harvestEmail"].trim() : "";
+        if (email && (email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)))
+          throw Object.assign(new Error("Enter a valid contact email address."), { statusCode: 400, code: "VALIDATION_ERROR" });
+        harvest.harvestEmail = email || null;
+      }
+      const address = normalizedPublicBaseUrl !== undefined ? normalizedPublicBaseUrl : base.publicBaseUrl;
+      const contact = harvest.harvestEmail !== undefined ? harvest.harvestEmail : base.harvestEmail;
+      if ((harvest.harvestEnabled ?? base.harvestEnabled) && (!address || !contact))
+        throw Object.assign(new Error("Harvesting needs a public address and a contact email address."), { statusCode: 400, code: "VALIDATION_ERROR" });
+
       const [row] = await tx
         .update(orgSettingsTable)
         .set({
@@ -183,6 +196,8 @@ router.patch("/settings", requirePermission("canManageSettings"), async (req, re
           ...(normalizedPublicBaseUrl !== undefined ? { publicBaseUrl: normalizedPublicBaseUrl } : {}),
           ...(normalizedLang ? { language: normalizedLang } : {}),
           ...(normalizedInstitutionType ? { institutionType: normalizedInstitutionType } : {}),
+          ...(typeof raw["vocabularyLookup"] === "boolean" ? { vocabularyLookup: raw["vocabularyLookup"] } : {}),
+          ...harvest,
           updatedAt: new Date(),
         })
         .where(eq(orgSettingsTable.id, base.id))
@@ -196,7 +211,7 @@ router.patch("/settings", requirePermission("canManageSettings"), async (req, re
         entityType: "settings",
         entityId: row!.id,
         summary: `Updated regional and currency settings (${row!.regionCountry}, ${row!.currencyCode}, ${row!.taxLabel} ${row!.taxRatePct}%).`,
-        details: parsed.data as Record<string, unknown>,
+        details: { ...parsed.data, ...harvest, ...(typeof raw["vocabularyLookup"] === "boolean" ? { vocabularyLookup: raw["vocabularyLookup"] } : {}) },
       });
 
       return row!;

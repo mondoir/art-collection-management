@@ -8,6 +8,7 @@ import { latestReleaseUrl, releaseRepository, repositoryUrl } from "../../../../
 import { emptyNotes, highlightsOf } from "../lib/release-discovery";
 import { askReleaseChannel } from "../lib/release-channel";
 import { updateStatus } from "../lib/release-status";
+import { releaseNotesSince } from "../lib/release-history";
 
 const APP_RELEASE_DATE = process.env["MONDOIR_CM_RELEASE_DATE"] || "2026-12-20";
 import { requirePermission } from "../lib/auth";
@@ -78,6 +79,17 @@ async function buildStatusPayload() {
 router.get("/system/updates/status", requirePermission("canManageSettings"), async (_req, res, next) => {
   try {
     res.json(await buildStatusPayload());
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/system/updates/notes", requirePermission("canManageSettings"), async (_req, res, next) => {
+  try {
+    const settings = await getOrCreateBackupSettings();
+    const offered = settings.lastKnownVersion;
+    const releases = offered && updateStatus(settings, APP_VERSION) === "available" ? await releaseNotesSince(APP_VERSION, offered) : null;
+    res.json({ releases });
   } catch (err) {
     next(err);
   }

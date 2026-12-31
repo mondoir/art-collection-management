@@ -25,6 +25,15 @@ import insuranceAmendmentsRouter from "./insurance-amendments";
 import migrationsRouter from "./migrations";
 import systemOpsRouter from "./system-ops";
 import intakeRouter from "./intake";
+import labelsRouter from "./labels";
+import exhibitionRecordsRouter from "./exhibitions/records";
+import exhibitionObjectsRouter from "./exhibitions/objects";
+import artworkDescriptionRouter from "./artworks/description";
+import artworkRelationsRouter from "./artworks/relations";
+import authorityRecordsRouter from "./authorities/records";
+import authorityLinksRouter from "./authorities/links";
+import authorityLookupRouter from "./authorities/lookup";
+import { exportsAdminRouter, harvestRouter } from "./exports";
 import integrationsRouter from "./integrations";
 import { requireAuth, requireCsrf, requirePasswordCurrent } from "../lib/auth";
 
@@ -34,6 +43,7 @@ publicRouter.use(authPublicRouter);
 publicRouter.use(passwordRecoveryRouter);
 publicRouter.use(publishingPublicRouter);
 publicRouter.use(instanceInfoRouter);
+publicRouter.use(harvestRouter);
 
 // 3. Deny-by-default authenticated + CSRF-protected collection APIs (C1, C4, H3)
 export const protectedRouter: IRouter = Router();
@@ -67,5 +77,14 @@ protectedRouter.use(insuranceAmendmentsRouter);
 protectedRouter.use(migrationsRouter);
 protectedRouter.use(systemOpsRouter);
 protectedRouter.use(intakeRouter);
+protectedRouter.use(labelsRouter);
+protectedRouter.use(exportsAdminRouter);
+protectedRouter.use(artworkDescriptionRouter);
+protectedRouter.use(artworkRelationsRouter);
+protectedRouter.use(exhibitionRecordsRouter);
+protectedRouter.use(exhibitionObjectsRouter);
+protectedRouter.use(authorityRecordsRouter);
+protectedRouter.use(authorityLinksRouter);
+protectedRouter.use(authorityLookupRouter);
 protectedRouter.use(integrationsRouter);
 protectedRouter.use(systemExportRouter);

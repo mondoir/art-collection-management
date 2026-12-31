@@ -277,6 +277,8 @@ export const faModules: Record<EnModulesKey, string> = {
   legDesc: "شرایط مجوز، اطلاعیه حاکمیت داده‌ها و حدود مسئولیت برای استقرارهای محلی.",
 
   navHelp: "راهنما و کتابچه کاربری",
+
+  navWhatsNew: "تازه‌ها",
   settingsAdminBlockedTitle: "نیاز به دسترسی مدیر ارشد",
   settingsAdminBlockedDesc: "تنظیمات سیستم، پیکربندی منطقه‌ای، تأییدیه‌ها و واژگان فقط برای حساب‌های مدیر ارشد (Super Admin) قابل مشاهده و ویرایش است. نقش فعلی شما {{role}} است.",
   settingsAdminBlockedAction: "بازگشت به نمای کلی",

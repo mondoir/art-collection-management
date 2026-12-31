@@ -288,6 +288,7 @@ export const enModules = {
 
   // Navigation & Access Control
   navHelp: "Help & Guidebook",
+  navWhatsNew: "What's New",
   settingsAdminBlockedTitle: "Administrator Access Required",
   settingsAdminBlockedDesc: "System Settings, Regional Configuration, Approvals, and Terminology are restricted to Super Admin accounts. Your current role is {{role}}.",
   settingsAdminBlockedAction: "Return to Overview",

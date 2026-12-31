@@ -277,6 +277,8 @@ export const arModules: Record<EnModulesKey, string> = {
   legDesc: "شروط الترخيص وإشعار سيادة البيانات وحدود المسؤولية للخوادم المستضافة محلياً.",
 
   navHelp: "الدليل والمساعدة",
+
+  navWhatsNew: "الجديد",
   settingsAdminBlockedTitle: "مطلوب صلاحية المشرف العام",
   settingsAdminBlockedDesc: "إعدادات النظام واللغة والمنطقة والاعتمادات محصورة بحسابات المشرف العام فقط. دورك الحالي هو {{role}}.",
   settingsAdminBlockedAction: "العودة إلى النظرة العامة",

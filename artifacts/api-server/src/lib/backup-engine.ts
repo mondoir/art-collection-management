@@ -110,7 +110,8 @@ async function captureSnapshot(opts: SnapshotOptions) {
         counts,
         files,
         project:{
-          orgSettings: ({publicBaseUrl: _local, ...collection})=>collection,
+          // The address, and whether outsiders may harvest it, belong to this server alone.
+          orgSettings: ({publicBaseUrl: _local, harvestEnabled: _harvest, ...collection})=>collection,
           orgUsers: ({id,identity,email,role,fullName,department,status,createdAt,updatedAt})=>({id,identity,email,role,fullName,department,status,createdAt,updatedAt}),
         },
       },passphrase,opts.progress && (done=>opts.progress!(Math.min(done,total),total)));

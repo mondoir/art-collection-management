@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAppRuntime } from "@/lib/settings-context";
 import { RIGHTS_STATEMENTS, errMsg } from "@/lib/format";
+import { StandardExports } from "@/features/exports/standards-panel";
 
 export default function Publishing() {
   const { operator, t, tEnum, tError } = useAppRuntime();
@@ -139,6 +140,7 @@ export default function Publishing() {
 
       </div>
 
+      <div className="mb-5"><StandardExports /></div>
       {canManageKeys && <ApiAccess />}
       {canManageKeys && <DemoPublicApi />}
       <ConfirmDialog

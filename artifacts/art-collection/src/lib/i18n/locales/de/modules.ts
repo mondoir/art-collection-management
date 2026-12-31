@@ -277,6 +277,8 @@ export const deModules: Record<EnModulesKey, string> = {
   legDesc: "Lizenzbedingungen, Datensouveränität und Haftungsgrenzen für selbst gehostete Installationen.",
 
   navHelp: "Hilfe & Handbuch",
+
+  navWhatsNew: "Neuigkeiten",
   settingsAdminBlockedTitle: "Administratorzugriff erforderlich",
   settingsAdminBlockedDesc: "Systemeinstellungen, Regionskonfiguration, Freigaben und Terminologie sind ausschließlich Super-Admin-Konten vorbehalten. Ihre aktuelle Rolle ist {{role}}.",
   settingsAdminBlockedAction: "Zur Übersicht zurückkehren",

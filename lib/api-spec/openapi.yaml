@@ -2377,13 +2377,13 @@ components:
 
     MovementInput:
       type: object
-      required: [artworkId, toLocationId, reason, authorizedBy]
+      required: [artworkId, toLocationId, reason]
       properties:
         artworkId: { type: integer }
         toLocationId: { type: integer }
         movedAt: { type: ["string", "null"] }
         reason: { type: string, minLength: 2 }
-        authorizedBy: { type: string, minLength: 2 }
+        authorizedBy: { type: string, minLength: 2, description: "Ignored. The signed-in user is recorded as authorising the movement." }
         handlerName: { type: ["string", "null"] }
         plannedReturnDate: { type: ["string", "null"] }
         notes: { type: ["string", "null"] }

@@ -25,11 +25,11 @@ The demo runs in your browser with a fictional collection and shows its version 
 *The catalogue, with invented records and generated pictures.*
 
 <!-- release-notes:start -->
-## What's new in 1.2.1
+## What's new in 1.3.0
 
-- Fixes from two outside audits of 1.2.0: custody status after a move, clearer ownership history, and private sources hidden from Viewers.
+- A faster overview, your password asked again before sensitive actions, and stronger protection for passwords and administrator sessions.
 
-Released 2027-01-01. [Full changelog](CHANGELOG.md).
+Released 2027-01-02. [Full changelog](CHANGELOG.md).
 <!-- release-notes:end -->
 
 ## Downloads

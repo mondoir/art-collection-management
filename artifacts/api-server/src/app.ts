@@ -16,6 +16,7 @@ import { collectionGuard } from "./lib/collection-guard";
 import { extractPgUniqueConflictMessage } from "./lib/validators";
 import { proxyTrust } from "./lib/network-address";
 import { enforceNetwork } from "./lib/network-policy";
+import { compressedAssets } from "./lib/static-compressed";
 
 const app: Express = express();
 
@@ -147,6 +148,7 @@ const staticDir =
   (fs.existsSync("/app/public/index.html") ? "/app/public" : null);
 
 if (staticDir && fs.existsSync(path.join(staticDir, "index.html"))) {
+  app.use(compressedAssets(staticDir));
   app.use(
     express.static(staticDir, {
       index: "index.html",

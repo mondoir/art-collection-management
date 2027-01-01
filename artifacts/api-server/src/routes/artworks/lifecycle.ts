@@ -255,6 +255,9 @@ router.post("/artworks/:id/renumber", requirePermission("canManageSettings"), as
       }
 
       const prevNum = existing.accessionNumber ?? existing.objectNumber;
+      if (newNumber === prevNum.toUpperCase()) {
+        throw Object.assign(new Error("That is already the number of this record."), { statusCode: 409, code: "NUMBER_UNCHANGED" });
+      }
       if (await numberInUse(tx, newNumber, existing.id)) {
         throw Object.assign(new Error("That number already belongs, or once belonged, to another record."), { statusCode: 409, code: "NUMBER_IN_USE" });
       }

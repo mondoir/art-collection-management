@@ -1,4 +1,4 @@
-import { scrypt } from "node:crypto";
+import { scrypt, type ScryptOptions } from "node:crypto";
 const maxActive = 4,
   maxPending = 16;
 let active = 0;
@@ -8,6 +8,8 @@ export async function deriveKey(
   input: string,
   salt: string | Buffer,
   size: 32 | 64,
+  // Backup keys are derived with these settings, which their files do not record.
+  cost: ScryptOptions = { N: 16384, r: 8, p: 1 },
 ) {
   if (active >= maxActive) {
     if (pending.length >= maxPending)
@@ -19,7 +21,7 @@ export async function deriveKey(
   } else active++;
   try {
     return await new Promise<Buffer>((resolve, reject) =>
-      scrypt(input, salt, size, { N: 16384, r: 8, p: 1 }, (error, key) =>
+      scrypt(input, salt, size, cost, (error, key) =>
         error ? reject(error) : resolve(key),
       ),
     );

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link } from "wouter";
 import {
   ArrowLeftRight, BookOpen, ChevronDown, ClipboardCheck, Coins, Contact, FileBarChart2, Frame, Globe, Handshake,
@@ -46,11 +46,12 @@ function NavLink({ item, location, onNavigate }: { item: NavItem; location: stri
 export function ShellNav({ location, onNavigate }: { location: string; onNavigate: () => void }) {
   const { t, operator } = useAppRuntime();
   const current = groupOf(location);
+  const ids = useId();
   const [open, setOpen] = useState<string[]>(() => [...new Set([...readOpenGroups(), ...(current ? [current] : [])])]);
 
   // Arriving on a page opens its section. It stays open until the reader closes it.
   useEffect(() => {
-    if (current) setOpen((ids) => (ids.includes(current) ? ids : [...ids, current]));
+    if (current) setOpen((all) => (all.includes(current) ? all : [...all, current]));
   }, [current]);
   useEffect(() => saveOpenGroups(open), [open]);
 
@@ -66,9 +67,9 @@ export function ShellNav({ location, onNavigate }: { location: string; onNavigat
             <button
               type="button"
               aria-expanded={expanded}
-              aria-controls={`nav-group-${group.id}`}
+              aria-controls={`${ids}-${group.id}`}
               data-testid={`button-nav-group-${group.id}`}
-              onClick={() => setOpen((ids) => (expanded ? ids.filter((id) => id !== group.id) : [...ids, group.id]))}
+              onClick={() => setOpen((all) => (expanded ? all.filter((id) => id !== group.id) : [...all, group.id]))}
               className={cn(
                 "flex min-h-11 w-full items-center gap-2 rounded px-3 py-1.5 text-start text-[12px] font-semibold transition-colors hover:bg-sidebar-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring lg:min-h-8",
                 group.id === current ? "text-sidebar-primary" : "text-sidebar-foreground",
@@ -77,7 +78,7 @@ export function ShellNav({ location, onNavigate }: { location: string; onNavigat
               <span className="flex-1">{t(group.key)}</span>
               <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none", !expanded && "-rotate-90 rtl:rotate-90")} />
             </button>
-            <div id={`nav-group-${group.id}`} hidden={!expanded}>
+            <div id={`${ids}-${group.id}`} hidden={!expanded}>
               {items.map((item) => <NavLink key={item.href} item={item} location={location} onNavigate={onNavigate} />)}
             </div>
           </div>

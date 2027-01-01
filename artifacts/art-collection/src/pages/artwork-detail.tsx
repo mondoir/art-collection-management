@@ -124,7 +124,7 @@ export default function ArtworkDetailPage() {
 
   return (
     <Page>
-      <Link href="/catalogue" className="eyebrow mb-5 inline-flex items-center gap-1.5 hover:!text-foreground" data-testid="link-back"><ArrowLeft className="h-3 w-3" />{" "}{say("Accession register")}</Link>
+      <Link href="/catalogue" className="eyebrow mb-5 inline-flex items-center gap-1.5 hover:!text-foreground" data-testid="link-back"><ArrowLeft className="h-3 w-3" />{" "}{say("Catalogue")}</Link>
       <div className="grid gap-8 xl:grid-cols-[360px_1fr]">
         <div>
           <div className="aspect-[4/5] overflow-hidden rounded-md border border-card-border bg-[hsl(224_30%_18%)] shadow-[0_30px_60px_-30px_hsl(224_48%_15%/.6)]">
@@ -158,6 +158,7 @@ export default function ArtworkDetailPage() {
               {processingImg || uploadMedia.isPending ? t("processingImage") : t("uploadImage")}
             </Button>
             )}
+            {can?.canMutateCatalogue && <p className="mt-1.5 text-xs text-muted-foreground">{say("Each upload becomes the main picture, which Viewer accounts can see.")}</p>}
             {mediaList && mediaList.length > 0 && (
               <>
                 <ul className="mt-2 flex flex-wrap gap-2" aria-label={t("artPhotographs")}>

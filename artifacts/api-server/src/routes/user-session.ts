@@ -18,6 +18,8 @@ import {
 } from "../lib/auth";
 import { recordAuditEvent } from "../lib/audit";
 import { recordFailedCredential } from "../lib/credential-failures";
+import { confirmOperatorPassword } from "../lib/account-changes";
+import { hasRecentPassword } from "../lib/recent-password";
 export const sessionRouter: IRouter = Router();
 const ChangePasswordBody = {
   safeParse(
@@ -184,6 +186,25 @@ sessionRouter.post("/auth/switch", async (req, res, next) => {
       permissions: getPermissionsForRole(target.role),
       csrfToken: session.csrfToken,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Giving the password again, before an action that asks for a recent one.
+sessionRouter.get("/auth/confirm-password", requireAuth, async (req, res, next) => {
+  try {
+    res.json({ recent: await hasRecentPassword(req) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+sessionRouter.post("/auth/confirm-password", requireAuth, requireCsrf, capacity("credentials"), async (req, res, next) => {
+  try {
+    await confirmOperatorPassword(req);
+    await db.update(userSessionsTable).set({ confirmedAt: new Date() }).where(eq(userSessionsTable.id, req.operator!.sessionId));
+    res.json({ recent: true });
   } catch (err) {
     next(err);
   }

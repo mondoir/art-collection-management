@@ -3,6 +3,7 @@ import { db, orgSettingsTable } from "@workspace/db";
 import { exportCollection } from "../lib/collection-export";
 import { APP_VERSION } from "../lib/version";
 import { requirePermission } from "../lib/auth";
+import { requireRecentPassword } from "../lib/recent-password";
 
 const router: IRouter = Router();
 export const systemExportRouter: IRouter = Router();
@@ -33,6 +34,7 @@ router.get("/instance-info", async (req, res, next) => {
 systemExportRouter.get(
   "/system/export",
   requirePermission("canManageSettings"),
+  requireRecentPassword,
   exportCollection,
 );
 

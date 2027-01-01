@@ -113,7 +113,7 @@ export default function Catalogue() {
                     <Td className="whitespace-nowrap font-mono text-xs text-accent" dir="ltr">{a.accessionNumber ?? a.objectNumber}</Td>
                     <Td className="min-w-[200px]">
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 shrink-0 overflow-hidden rounded-sm border border-border bg-muted">{a.imageUrl ? <img src={a.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" /> : <ImageOff className="m-3 h-4 w-4 text-muted-foreground" />}</div>
+                        <div className="h-10 w-10 shrink-0 overflow-hidden rounded-sm border border-border bg-muted">{a.imageUrl ? <img src={a.imageUrl.replace(/^(\/api\/media\/[^/]+)\/display$/, "$1/thumb")} alt="" loading="lazy" className="h-full w-full object-cover" /> : <ImageOff className="m-3 h-4 w-4 text-muted-foreground" />}</div>
                         <div className="min-w-0"><Link href={`/catalogue/${a.id}`} onClick={(e) => e.stopPropagation()} title={a.title} className="block truncate font-display text-[15px] hover:underline">{a.title}</Link><div className="truncate text-xs text-muted-foreground">{a.artistMaker}{a.creationDate && `, ${a.creationDate}`}</div></div>
                       </div>
                     </Td>

@@ -1064,7 +1064,7 @@ export const CreateMovementBody = zod.object({
   "toLocationId": zod.int(),
   "movedAt": zod.string().nullish(),
   "reason": zod.string().min(createMovementBodyReasonMin),
-  "authorizedBy": zod.string().min(createMovementBodyAuthorizedByMin),
+  "authorizedBy": zod.string().min(createMovementBodyAuthorizedByMin).optional().describe('Ignored. The signed-in user is recorded as authorising the movement.'),
   "handlerName": zod.string().nullish(),
   "plannedReturnDate": zod.string().nullish(),
   "notes": zod.string().nullish()

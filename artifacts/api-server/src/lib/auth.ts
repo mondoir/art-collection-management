@@ -3,7 +3,7 @@ import {limitsFor,sessionPolicy} from "./session-policy";
 import {hashSessionToken,reconcileSignOutAudits,SESSION_COOKIE_NAME} from "./sessions";
 import {logger} from "./logger";
 import {deriveKey} from "./derive-key";
-import {STORED_PASSWORD} from "./credential-format";
+import { PASSWORD_COST, PASSWORD_PREFIX, STORED_PASSWORD } from "./credential-format";
 import {ROLE_PERMISSIONS,type RoleName,type RolePermissions} from "../../../../lib/role-permissions.mjs";
 import crypto from "node:crypto";
 import type { Request, Response, NextFunction } from "express";
@@ -39,30 +39,23 @@ export function assertRequiredRuntimeSecrets(): void {
 
 /**
  * Offline-capable password hashing using Node.js built-in scrypt (zero network or external dependencies).
- * Format: scrypt$<saltHex>$<derivedKeyHex>
+ * The stored form is described in credential-format.ts.
  */
 export async function hashPassword(password: string): Promise<string> {
   const salt = crypto.randomBytes(16).toString("hex");
-  const derived = (await deriveKey(password,salt,64)).toString("hex");
-  return `scrypt$${salt}$${derived}`;
+  const derived = (await deriveKey(password, salt, 64, PASSWORD_COST)).toString("hex");
+  return `${PASSWORD_PREFIX}${salt}$${derived}`;
 }
 
 export async function verifyPassword(password: string, storedHash: string | null | undefined): Promise<boolean> {
-  if (!storedHash || !STORED_PASSWORD.test(storedHash)) {
-    // Same work as a real comparison, so an unusable account looks like any other.
-    await deriveKey(password, "0".repeat(32), 64);
-    return false;
-  }
-  const parts = storedHash.split("$");
-  if (parts.length !== 3) return false;
-  const [, salt, expectedHex] = parts;
-  if (!salt || !expectedHex) return false;
-  {
-    const derived = (await deriveKey(password,salt,64));
-    const expected = Buffer.from(expectedHex, "hex");
-    if (derived.length !== expected.length) return false;
-    return crypto.timingSafeEqual(derived, expected);
-  }
+  const current = !!storedHash && STORED_PASSWORD.test(storedHash) && storedHash.startsWith(PASSWORD_PREFIX);
+  // The same work for an old, an unusable or a missing password as for a current
+  // one, so that accounts cannot be told apart by how long a refusal takes.
+  if (!current) await deriveKey(password, "0".repeat(32), 64, PASSWORD_COST);
+  if (!storedHash || !STORED_PASSWORD.test(storedHash)) return false;
+  const [salt, expectedHex] = storedHash.split("$").slice(-2) as [string, string];
+  const derived = await deriveKey(password, salt, 64, current ? PASSWORD_COST : undefined);
+  return crypto.timingSafeEqual(derived, Buffer.from(expectedHex, "hex"));
 }
 
 export interface RequestOperator {

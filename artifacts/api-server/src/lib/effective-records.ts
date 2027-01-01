@@ -13,6 +13,17 @@ export const value = sql<
 export const currency = sql<string>`coalesce((SELECT v.currency ${latest}),"artworks".valuation_currency)`;
 const lastInspection = sql`FROM condition_reports c WHERE c.artwork_id="artworks".id AND c.inspection_date BETWEEN '0001-01-01' AND ${asOf} ORDER BY c.inspection_date DESC,c.id DESC LIMIT 1`;
 export const grade = sql<string>`coalesce((SELECT c.condition_grade ${lastInspection}),"artworks".condition_grade)`;
+// For totals over the whole collection: the same rules, reading the newest row of
+// every work in one pass instead of looking each work up.
+export const latestValuations = sql`(SELECT DISTINCT ON (v.artwork_id) v.artwork_id, v.valuation_type, v.amount_aed, v.currency
+  FROM valuations v WHERE v.valuation_date BETWEEN '0001-01-01' AND ${asOf}
+  ORDER BY v.artwork_id, v.valuation_date DESC, v.id DESC) AS newest_value`;
+export const valueOfNewest = sql<string | null>`(CASE WHEN newest_value.artwork_id IS NULL THEN "artworks".valuation_aed WHEN newest_value.valuation_type='valuation_withdrawn' THEN NULL ELSE newest_value.amount_aed END)`;
+export const currencyOfNewest = sql<string>`coalesce(newest_value.currency,"artworks".valuation_currency)`;
+export const latestInspections = sql`(SELECT DISTINCT ON (c.artwork_id) c.artwork_id, c.condition_grade
+  FROM condition_reports c WHERE c.inspection_date BETWEEN '0001-01-01' AND ${asOf}
+  ORDER BY c.artwork_id, c.inspection_date DESC, c.id DESC) AS newest_grade`;
+export const gradeOfNewest = sql<string>`coalesce(newest_grade.condition_grade,"artworks".condition_grade)`;
 export const projections = {
   valuationAed: value.as("current_amount"),
   valuationCurrency: currency.as("current_currency"),

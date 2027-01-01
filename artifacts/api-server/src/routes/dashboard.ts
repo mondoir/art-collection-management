@@ -1,10 +1,4 @@
-import {
-  active,
-  currency,
-  value,
-  grade,
-  due,
-} from "../lib/effective-records";
+import { active, due, latestValuations, valueOfNewest, currencyOfNewest, latestInspections, gradeOfNewest } from "../lib/effective-records";
 import { today } from "../lib/calendar-date";
 import { METRICS, overdueLoan } from "../lib/collection-metrics";
 import { Router, type IRouter } from "express";
@@ -54,11 +48,12 @@ router.get("/dashboard/summary", async (req, res, next) => {
         canViewValuations
           ? tx
               .select({
-                currency: currency.as("valuation_group"),
-                total: sql<string>`COALESCE(SUM(${value}), 0)::text`,
-                count: sql<number>`count(*) FILTER (WHERE ${value} IS NOT NULL)::int`,
+                currency: currencyOfNewest.as("valuation_group"),
+                total: sql<string>`COALESCE(SUM(${valueOfNewest}), 0)::text`,
+                count: sql<number>`count(*) FILTER (WHERE ${valueOfNewest} IS NOT NULL)::int`,
               })
               .from(artworksTable)
+              .leftJoin(latestValuations, sql`newest_value.artwork_id = "artworks".id`)
               .where(active)
               .groupBy(sql`1`)
           : Promise.resolve(
@@ -88,8 +83,9 @@ router.get("/dashboard/summary", async (req, res, next) => {
           })
           .from(loansTable),
         tx
-          .select({ grade: grade.as("grade_group"), count: count() })
+          .select({ grade: gradeOfNewest.as("grade_group"), count: count() })
           .from(artworksTable)
+          .leftJoin(latestInspections, sql`newest_grade.artwork_id = "artworks".id`)
           .where(active)
           .groupBy(sql`1`),
         tx

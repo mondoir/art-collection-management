@@ -9,6 +9,7 @@ import { ConnectionLost, longCall, Refused, uploadBackup } from "./transfer";
 import { saveReceipt } from "./restore-receipt";
 import { askRestore, usePendingRestore } from "./restore-outcome";
 import { newRestoreId, readPending, keepPending, clearPending, announcePending } from "./restore-pending";
+import { ensureRecentPassword } from "../confirm-password/ensure";
 
 /** Neither failed nor done: the server has not said yet. */
 class OutcomeUnknown extends Error {}
@@ -86,6 +87,7 @@ export function useRestore() {
   const restore = (currentPassword?: string) =>
     perform("restore", say("Restore failed"), async () => {
       if (!file || !verified || !confirmed || readPending()) return;
+      if (!(await ensureRecentPassword())) return;
       const operationId = newRestoreId();
       keepPending(operationId);
       const res = await run<RestoreReply>(

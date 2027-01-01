@@ -15,6 +15,7 @@ import { requirePermission } from "../lib/auth";
 import { recordAuditEvent } from "../lib/audit";
 import { longReply } from "../lib/long-reply";
 import { createSnapshotInternal, getOrCreateBackupSettings } from "../lib/backup-engine";
+import { requireRecentPassword } from "../lib/recent-password";
 
 const router: IRouter = Router();
 
@@ -125,7 +126,7 @@ router.post("/system/updates/check", requirePermission("canManageSettings"), asy
   }
 });
 
-router.post("/system/updates/apply", requirePermission("canManageSettings"), longReply, async (req, res, next) => {
+router.post("/system/updates/apply", requirePermission("canManageSettings"), requireRecentPassword, longReply, async (req, res, next) => {
   try {
     const repo = getConfiguredRepo();
     const state = readUpdaterState();

@@ -1,6 +1,6 @@
 import { say } from "@/lib/i18n/phrase";
 import { endSession } from "@/lib/sign-out";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import * as Drawer from "@radix-ui/react-dialog";
 import { SessionsDialog } from "@/components/users/sessions-dialog";
 import { usePresence } from "@/hooks/use-presence";
@@ -12,10 +12,14 @@ import { human } from "@/lib/format";
 import { useAppRuntime } from "@/lib/settings-context";
 import { Mark } from "@/components/brand-mark";
 import { ShellNav } from "@/components/shell-nav";
+import { PasswordPrompt } from "@/features/confirm-password/prompt";
 
 export function Shell({ instanceInfo, children }: { instanceInfo: InstanceInfo; children: ReactNode }) {
   const [loc] = useLocation();
   const [open, setOpen] = useState(false);
+  // Escape goes back to the menu button. Following a link leaves focus on the new page.
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const escaped = useRef(false);
   const [dismissedUpdate, setDismissedUpdate] = useState(false);
   const [appVersion, setAppVersion] = useState<string>(
     typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "",
@@ -209,10 +213,11 @@ export function Shell({ instanceInfo, children }: { instanceInfo: InstanceInfo; 
         {nav}
         {badge}
       </aside>
+      <PasswordPrompt />
       <Drawer.Root open={open} onOpenChange={setOpen}>
         <Drawer.Portal>
           <Drawer.Overlay className="fixed inset-0 z-50 bg-black/40 lg:hidden" />
-          <Drawer.Content className="fixed inset-y-0 start-0 z-50 flex w-72 max-w-[85vw] flex-col bg-sidebar lg:hidden" aria-describedby={undefined}>
+          <Drawer.Content className="fixed inset-y-0 start-0 z-50 flex w-72 max-w-[85vw] flex-col bg-sidebar lg:hidden" aria-describedby={undefined} id="mobile-menu" onEscapeKeyDown={() => { escaped.current = true; }} onCloseAutoFocus={(e) => { if (escaped.current) { e.preventDefault(); menuButton.current?.focus(); } escaped.current = false; }}>
             <Drawer.Title className="sr-only">{t("brandName")}</Drawer.Title>
             {brand}
             {nav}
@@ -244,6 +249,8 @@ export function Shell({ instanceInfo, children }: { instanceInfo: InstanceInfo; 
             onClick={() => setOpen(!open)}
             aria-label={open ? say("Close navigation menu") : say("Open navigation menu")}
             aria-expanded={open}
+            aria-controls={open ? "mobile-menu" : undefined}
+            ref={menuButton}
             className="flex h-10 w-10 items-center justify-center rounded text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             data-testid="button-menu"
           >

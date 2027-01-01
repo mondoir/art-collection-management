@@ -15,6 +15,7 @@ import { logger } from "../lib/logger";
 import { recordAuditEvent } from "../lib/audit";
 import { getCustomLanguageCodeSet, normalizeLanguageCode, resolveDefaultLanguage } from "../lib/i18n";
 import { createRateLimiter } from "../lib/rate-limit";
+import { needsRehash } from "../lib/credential-format";
 
 export const authPublicRouter: IRouter = Router();
 const loginLimiter = createRateLimiter({
@@ -270,6 +271,8 @@ authPublicRouter.post("/auth/login", loginLimiter, capacity("credentials"), asyn
     // MCM-073-09 & MCM-074-05: Re-verify active status, lock state, and credential revision AND insert
     // the new session inside ONE FOR UPDATE transaction so a concurrent password reset or disable
     // cannot interleave session revocation before session insertion.
+    // A password stored with the earlier, weaker settings is stored again now that it is known.
+    const rehashed = needsRehash(target.passwordHash) ? await hashPassword(parsed.data.password) : null;
     const signInResult = await db.transaction(async (tx) => {
       await lockAccounts(tx);
       const [lockedRow] = await tx
@@ -292,6 +295,7 @@ authPublicRouter.post("/auth/login", loginLimiter, capacity("credentials"), asyn
           failedLoginAttempts: 0,
           lockedUntil: null,
           lastLoginAt: txNow,
+          ...(rehashed ? { passwordHash: rehashed } : {}),
           updatedAt: txNow,
         })
         .where(eq(orgUsersTable.id, lockedRow.id))

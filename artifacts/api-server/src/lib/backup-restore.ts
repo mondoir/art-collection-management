@@ -4,6 +4,7 @@ import {mergeReceipts} from "./receipt-archive";
 import {mergeRegister,linkLegacy} from "./register-archive";
 import {mergeHistory} from "./portable-history";
 import {insertRows} from "./batch-insert";
+import {correctArchivedLocations} from "./restore-corrections";
 import {publishFiles} from "./file-publication";
 import path from "node:path";
 import { getTableColumns, sql, and, eq, isNull } from "drizzle-orm";
@@ -90,6 +91,7 @@ export function restoreBackupArchiveTransactional(archive: BackupArchivePayload,
 }
 async function executeRestoreBackupArchiveTransactional(archive:BackupArchivePayload,owner:string,event?:RestoreEvent,options?:RecoveryOptions,contents?:ArchiveContents,onCommit?:OnCommit) {
   const { data: d } = validateArchiveIntegrity(archive,contents);
+  correctArchivedLocations(d,archive.appVersion);
   const local=await sameInstallation(archive);
   ensureSystemDirs();
 

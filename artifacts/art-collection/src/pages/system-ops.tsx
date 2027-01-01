@@ -23,6 +23,7 @@ import { useRestore } from "@/features/backups/use-restore";
 import { RestoreReceipt } from "@/features/backups/restore-receipt";
 import { Overview, type Target } from "@/features/system/overview";
 import { SETTINGS_KEY, usePolicy } from "@/features/system/use-policy";
+import { ensureRecentPassword } from "@/features/confirm-password/ensure";
 
 const SECTIONS = [["", "sysTabOverview"], ["backups", "sysTabBackups"], ["restore", "sysTabRestore"], ["updates", "sysTabUpdates"], ["advanced", "sysTabAdvanced"]] as const;
 const STATUS_KEY = ["system-backup-status"];
@@ -106,6 +107,7 @@ export default function SystemOps() {
   const refreshBackups = () => Promise.all([qc.invalidateQueries({ queryKey: [SNAPSHOTS_KEY] }), qc.invalidateQueries({ queryKey: STATUS_KEY })]);
 
   const createBackup = async () => {
+    if (!(await ensureRecentPassword())) return;
     setCreating(true);
     try {
       const snap = await longCall<BackupSnapshot & { restoreNotice?: string | null }>(
@@ -152,6 +154,7 @@ export default function SystemOps() {
   };
 
   const applyUpdate = async () => {
+    if (!(await ensureRecentPassword())) return;
     setApplying(true);
     try {
       const res = await longCall<{ message: string }>(apiFetch, "/system/updates/apply", { targetVersion: updates.data?.latestVersion, recoveryNonce: updates.data?.recoveryNonce ?? undefined }, () => {});

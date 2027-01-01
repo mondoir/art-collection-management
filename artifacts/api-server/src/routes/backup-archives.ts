@@ -25,6 +25,7 @@ import { claimRestore, describeRestore, failRestore, findRestore, NOTHING_CHANGE
 import { capacity } from "../lib/runtime-capacity";
 import { uploadOwner } from "../lib/upload-owner";
 import { isOwnPassword } from "../lib/account-changes";
+import { requireRecentPassword } from "../lib/recent-password";
 
 const router: IRouter = Router();
 const manage = requirePermission("canManageSettings");
@@ -32,7 +33,7 @@ const archiveJson = express.json({ limit: "64mb", inflate: false });
 const INTERACTIVE_WAIT_MS = 5000;
 const CONFIRMATION_REQUIRED = "CONFIRMATION_REQUIRED";
 
-router.post("/system/backups/create", manage, longReply, async (req, res, next) => {
+router.post("/system/backups/create", manage, requireRecentPassword, longReply, async (req, res, next) => {
   try {
     const { passphrase } = (req.body ?? {}) as { passphrase?: unknown };
     if (
@@ -65,7 +66,7 @@ router.post("/system/backups/create", manage, longReply, async (req, res, next) 
   }
 });
 
-router.get("/system/backups/:id/download", manage, async (req, res, next) => {
+router.get("/system/backups/:id/download", manage, requireRecentPassword, async (req, res, next) => {
   try {
     const id = Number(req.params["id"]);
     if (!Number.isInteger(id) || id <= 0) {
@@ -188,7 +189,7 @@ router.post("/system/backups/verify", ...archiveBody, async (req, res) => {
   }
 });
 
-router.post("/system/backups/restore", ...archiveBody, async (req, res) => {
+router.post("/system/backups/restore", requireRecentPassword, ...archiveBody, async (req, res) => {
   let replacing = false;
   let operation: string | null = null;
   try {

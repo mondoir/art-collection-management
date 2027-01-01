@@ -10,6 +10,7 @@ import { useAppRuntime } from "@/lib/settings-context";
 import { ReplicaStatus } from "./replica-status";
 import { apiFetch, SYSTEM_OPS_API as API, type BackupSettings, type BackupSnapshot } from "./types";
 import { useKeepInRange } from "@/features/paging/keep-in-range";
+import { confirmThenDownload } from "@/features/confirm-password/ensure";
 
 export const SNAPSHOTS_KEY = "system-backups";
 
@@ -106,6 +107,7 @@ export function SnapshotPanel({ settings, passphrase, onPassphrase, creating, pr
                     <a
                       href={`${API}/system/backups/${s.id}/download`}
                       className="inline-flex min-h-11 items-center gap-1.5 rounded border border-border bg-card px-3 text-xs font-medium text-foreground hover:border-accent"
+                      onClick={confirmThenDownload}
                       data-testid={`link-download-backup-${s.id}`}
                     >
                       <Download className="h-3.5 w-3.5 text-accent" /> {t("download")}

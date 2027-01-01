@@ -13,8 +13,11 @@ export interface MovementInput {
   movedAt?: string | null;
   /** @minLength 2 */
   reason: string;
-  /** @minLength 2 */
-  authorizedBy: string;
+  /**
+     * Ignored. The signed-in user is recorded as authorising the movement.
+     * @minLength 2
+     */
+  authorizedBy?: string;
   /** @nullable */
   handlerName?: string | null;
   /** @nullable */

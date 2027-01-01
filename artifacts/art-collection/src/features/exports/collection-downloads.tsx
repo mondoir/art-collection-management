@@ -1,6 +1,7 @@
 import { say } from "@/lib/i18n/phrase";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { confirmThenDownload } from "@/features/confirm-password/ensure";
 // Read when drawn, so it follows the language.
 const options = () => [
   ["metadata", say("Metadata only (JSON)")],
@@ -16,6 +17,7 @@ export function CollectionDownloads({ api }: { api: string }) {
             <a
               href={`${api}/system/export?mode=${mode}`}
               data-testid={`export-${mode}`}
+              onClick={confirmThenDownload}
             >
               <Download aria-hidden="true" className="size-4" />
               {label}

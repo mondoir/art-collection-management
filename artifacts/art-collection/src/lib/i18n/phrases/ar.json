@@ -1511,4 +1511,9 @@
 "Recorded as authorised by {name}.":"يُسجَّل بتفويض {name}.",
 "Choose":"اختر",
 "Last page":"الصفحة الأخيرة",
-"Skip to content":"الانتقال إلى المحتوى"}
+"Skip to content":"الانتقال إلى المحتوى",
+"Each upload becomes the main picture, which Viewer accounts can see.":"تصبح كل صورة مرفوعة الصورة الرئيسية التي تراها حسابات المشاهد.",
+"Catalogue":"الفهرس",
+"Enter your password to continue.":"أدخل كلمة المرور للمتابعة.",
+"This is asked before exports, backups, restores and updates, unless you signed in or entered it in the last 15 minutes.":"يُطلب ذلك قبل التصدير والنسخ الاحتياطي والاستعادة والتحديثات، ما لم تكن قد سجّلت الدخول أو أدخلتها خلال آخر 15 دقيقة.",
+"Password":"كلمة المرور"}

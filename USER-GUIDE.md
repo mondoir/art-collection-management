@@ -62,6 +62,10 @@ Mondoir Collection Manager includes full multi-user role-based access control ou
 | `conservator` | **Conservator** | Objects or paintings conservator | Logs condition reports, conservation treatments, and damage/loss incidents (`canLogCondition`). Read-only on catalogue records; cannot view confidential valuations or manage loans. |
 | `viewer` | **Viewer** | Read-only scholar, intern, or auditor | Read-only. All 8 write and confidential permissions are disabled. Sees catalogued works, including the written provenance, and each work’s main picture. Does not see emergency plans, incident reports, other uploaded images, the source and note of private ownership entries, or a place’s building, room, shelf, security tier and notes. |
 
+**Before you give someone a Viewer account.** Viewers see each place’s code, name and type, where each work is now and belongs, and its movement history, so name places as if Viewers will read the names. Each picture uploaded to a work becomes its main picture, which Viewers see, so do not upload a photograph there that they must not see. Curators and Conservators are staff roles: they read incident reports, emergency plans, full place details, private ownership sources and notes, and every picture. Give those roles only to people you trust with that.
+
+A work moved to a transit area is recorded as **In Storage**, with the transit area as its location. There is no separate in-transit status.
+
 ### Exact Server-Side Permission Matrix
 
 | Permission Flag | `super_admin` | `registrar` | `curator` | `conservator` | `viewer` |
@@ -82,10 +86,11 @@ Mondoir Collection Manager includes full multi-user role-based access control ou
 ### Security Best Practices for Teams
 - Create an individual account for each staff member so the **Audit Log** attributes every create, update, approval, and movement accurately.
 - Never share Super Admin credentials across staff.
+- **Password again:** exporting the collection, making, downloading or restoring a backup, applying an update and creating an API key ask for your password unless you signed in or entered it in the last 15 minutes. A script that uses a staff sign-in for these either signs in first, or sends `{"currentPassword": "..."}` to `POST /api/auth/confirm-password` before the action; otherwise it receives `403 REAUTH_REQUIRED`.
 - Every password an administrator sets or generates must be replaced at first sign-in, before any collection data is shown.
 - **Network access** on the same page limits sign-in to private or listed addresses. Check the address shown there first. If everyone is shut out, run `docker compose run --rm --no-deps -T collection-manager node /app/api/index.mjs reset-network` on the server.
 - **Email** is off until a Super Admin sets it up on the **Email** page: the address of this installation, the mail server, port, encryption, user name, password and sender. **Test these settings** tries them without saving. Saving applies at once and changes nothing if any part is refused. The address of this installation is accepted only while you are using the application at that address; to use a different one, set `MONDOIR_CM_PUBLIC_URL` on the server. Changing it cancels reset links that were not yet used. **Turn email off** pauses sending and keeps the settings and password; **Remove** deletes them. The password is stored encrypted and is never shown again. A mail server entered there must have a public name and use port 25, 465, 587 or 2525; a private relay has to be allowed by the operator with `MONDOIR_CM_SMTP_PRIVATE_RELAYS=host:port`. Server variables in `.env` keep working until settings are saved on the page. With email on, the sign-in page offers **Forgot your password?** and people choose alerts under **My sessions**. Whoever controls a person's mailbox can reset that person's password.
-- Users and Access shows who is recently active and each account's sessions. Limits and expiry are set there. Defaults: no limit, 7 days idle, 30 days at most. Everyone can review their own under **My sessions**.
+- Users and Access shows who is recently active and each account's sessions. Limits and expiry are set there. Defaults: no limit, 7 days idle, 30 days at most, and for Super Admins 12 hours idle, 7 days at most. Everyone can review their own under **My sessions**.
 - Changing a role, suspending, reactivating, resetting or removing an account, and creating a Super Admin, ask for your own password. If the account changed in the meantime, nothing happens and the screen shows its current state.
 
 ---
@@ -388,6 +393,6 @@ Current valuation means the latest effective valuation, not necessarily insuranc
 
 All workers must use the same PostgreSQL database with session connections. Request limits are shared. A busy server may return HTTP 429. Wait before retrying. Only one online backup verification or restore can run at a time. Send the backup file itself, not an HTTP-compressed body. The binary request limit is 257 MiB including framing; expanded recovery data is limited to 256 MiB. Use host recovery for larger collections.
 
-Sessions expire after seven days of inactivity, with at most one sliding refresh per hour. Password changes invalidate prior sessions. Keep CSV exports private. Import untrusted text columns as text rather than formulas.
+Sessions expire after seven days of inactivity (12 hours for Super Admins), with at most one sliding refresh per hour. Password changes invalidate prior sessions. Keep CSV exports private. Import untrusted text columns as text rather than formulas.
 
 Use a direct HTTPS regional endpoint on port 443 for remote backups. Redirects, private addresses, custom ports and compressed responses are refused. Use a provider that returns its lifecycle response within 64 KiB. The local copy remains available if the provider is offline.

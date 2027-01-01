@@ -1511,4 +1511,9 @@
 "Recorded as authorised by {name}.":"با تأیید {name} ثبت می‌شود.",
 "Choose":"انتخاب کنید",
 "Last page":"صفحهٔ آخر",
-"Skip to content":"رفتن به محتوا"}
+"Skip to content":"رفتن به محتوا",
+"Each upload becomes the main picture, which Viewer accounts can see.":"هر تصویر بارگذاری‌شده تصویر اصلی می‌شود که حساب‌های بیننده می‌توانند آن را ببینند.",
+"Catalogue":"فهرست",
+"Enter your password to continue.":"برای ادامه گذرواژه خود را وارد کنید.",
+"This is asked before exports, backups, restores and updates, unless you signed in or entered it in the last 15 minutes.":"پیش از خروجی گرفتن، پشتیبان‌گیری، بازیابی و به‌روزرسانی پرسیده می‌شود، مگر اینکه در ۱۵ دقیقه گذشته وارد شده یا آن را وارد کرده باشید.",
+"Password":"گذرواژه"}

@@ -7,6 +7,7 @@ import { requirePermission } from "../lib/auth";
 import { recordAuditEvent } from "../lib/audit";
 import { createRateLimiter } from "../lib/rate-limit";
 import { isCalendarDate } from "../lib/calendar-date";
+import { requireRecentPassword } from "../lib/recent-password";
 
 export const publishingAdminRouter: IRouter = Router();
 
@@ -76,7 +77,7 @@ publishingAdminRouter.get("/api-keys", requirePermission("canManageApiKeys"), as
   }
 });
 
-publishingAdminRouter.post("/api-keys", requirePermission("canManageApiKeys"), async (req, res, next) => {
+publishingAdminRouter.post("/api-keys", requirePermission("canManageApiKeys"), requireRecentPassword, async (req, res, next) => {
   try {
     const parsed = CreateApiKeyBody.safeParse(req.body);
     if (!parsed.success) {

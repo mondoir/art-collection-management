@@ -1511,4 +1511,9 @@
 "Recorded as authorised by {name}.":"Wordt vastgelegd als geautoriseerd door {name}.",
 "Choose":"Kies",
 "Last page":"Laatste pagina",
-"Skip to content":"Naar de inhoud"}
+"Skip to content":"Naar de inhoud",
+"Each upload becomes the main picture, which Viewer accounts can see.":"Elke geüploade afbeelding wordt de hoofdafbeelding, die zichtbaar is voor kijkersaccounts.",
+"Catalogue":"Catalogus",
+"Enter your password to continue.":"Voer uw wachtwoord in om door te gaan.",
+"This is asked before exports, backups, restores and updates, unless you signed in or entered it in the last 15 minutes.":"Dit wordt gevraagd vóór exports, back-ups, herstel en updates, tenzij u in de afgelopen 15 minuten bent aangemeld of het hebt ingevoerd.",
+"Password":"Wachtwoord"}

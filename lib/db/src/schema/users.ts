@@ -40,6 +40,7 @@ export const userSessionsTable = pgTable(
     // Set when a sign-out took effect but its audit entry could not be written yet.
     signOutAuditPendingAt: timestamp("sign_out_audit_pending_at", { withTimezone: true }),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).defaultNow().notNull(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [

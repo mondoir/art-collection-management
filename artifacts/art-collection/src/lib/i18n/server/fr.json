@@ -925,4 +925,6 @@
 "Choose a location type from the list.":"Choisissez un type d’emplacement dans la liste.",
 "That number already belongs, or once belonged, to another record.":"Ce numéro appartient ou a appartenu à une autre fiche.",
 "Choose a scope from the list.":"Choisissez une portée dans la liste.",
-"Your role does not include this information.":"Votre rôle ne comprend pas ces informations."}
+"Your role does not include this information.":"Votre rôle ne comprend pas ces informations.",
+"That is already the number of this record.":"C’est déjà le numéro de cette fiche.",
+"Enter your password to continue.":"Saisissez votre mot de passe pour continuer."}

@@ -1511,4 +1511,9 @@
 "Recorded as authorised by {name}.":"Se registra como autorizado por {name}.",
 "Choose":"Elegir",
 "Last page":"Última página",
-"Skip to content":"Saltar al contenido"}
+"Skip to content":"Saltar al contenido",
+"Each upload becomes the main picture, which Viewer accounts can see.":"Cada imagen subida pasa a ser la principal, que las cuentas de lector pueden ver.",
+"Catalogue":"Catálogo",
+"Enter your password to continue.":"Introduzca su contraseña para continuar.",
+"This is asked before exports, backups, restores and updates, unless you signed in or entered it in the last 15 minutes.":"Se pide antes de exportar, hacer copias de seguridad, restaurar y actualizar, salvo que haya iniciado sesión o la haya introducido en los últimos 15 minutos.",
+"Password":"Contraseña"}

@@ -8,13 +8,25 @@ import { useAppRuntime } from "@/lib/settings-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
+// The first page keeps the browser's own focus; later ones are announced.
+let pageShown = false;
+
 export function PageHeader({ eyebrow, title, desc, actions }: { eyebrow: string; title: string; desc?: string; actions?: ReactNode }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (pageShown) {
+      window.scrollTo(0, 0);
+      heading.current?.focus({ preventScroll: true });
+    }
+    pageShown = true;
+  }, []);
+  useEffect(() => { document.title = `${title} · Mondoir Collection Manager`; }, [title]);
   return (
     <header className="mb-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 flex-[1_1_16rem]">
           <div className="eyebrow mb-2">{eyebrow}</div>
-          <h1 className="font-display text-3xl md:text-[2.6rem] leading-[1.05] font-light tracking-tight break-words">{title}</h1>
+          <h1 ref={heading} tabIndex={-1} className="outline-none font-display text-3xl md:text-[2.6rem] leading-[1.05] font-light tracking-tight break-words">{title}</h1>
           {desc && <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{desc}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -238,7 +250,7 @@ export function Seg<T extends string>({ value, onChange, options, testid }: { va
   return (
     <div className="inline-flex max-w-full flex-wrap rounded border border-border bg-card p-0.5">
       {options.map((o) => (
-        <button key={o.value} data-testid={`${testid}-${o.value || "all"}`} onClick={() => onChange(o.value)}
+        <button key={o.value} type="button" aria-pressed={value === o.value} data-testid={`${testid}-${o.value || "all"}`} onClick={() => onChange(o.value)}
           className={cn("relative rounded-sm px-3 py-1 text-xs transition-colors", value === o.value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
           {o.label}
         </button>

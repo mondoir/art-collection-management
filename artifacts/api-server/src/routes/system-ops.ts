@@ -15,6 +15,8 @@ import {
 } from "@workspace/db";
 import { requirePermission, verifyPassword } from "../lib/auth";
 import { recordAuditEvent } from "../lib/audit";
+import { unlocked } from "../lib/admin-continuity";
+import { recordFailedCredential } from "../lib/credential-failures";
 import { validateOutboundUrl } from "../lib/ssrf";
 import { requireRevision } from "../lib/revision";
 import backupStatusRouter from "./backup-status";
@@ -173,8 +175,8 @@ router.patch("/system/backups/settings", requirePermission("canManageSettings"),
       }
       if (changingOffsiteTarget || disablingEncryption) {
         const currentPassword = typeof b["currentPassword"] === "string" ? b["currentPassword"] : "";
-        if (!await verifyPassword(currentPassword, req.operator?.user.passwordHash)) {
-          return { kind: "reauth" as const };
+        if (!unlocked(req.operator!.user) || !await verifyPassword(currentPassword, req.operator?.user.passwordHash)) {
+          return { kind: "reauth" as const, wrong: currentPassword !== "" };
         }
       }
 
@@ -231,6 +233,8 @@ router.patch("/system/backups/settings", requirePermission("canManageSettings"),
       res.status(400).json({error:"Off-site replication requires encryption, a bucket and a dedicated prefix."});return;
     }
     if (txResult.kind === "reauth") {
+      // Counted once the transaction has released its locks.
+      if (txResult.wrong) await recordFailedCredential(req, req.operator!.user.id);
       res.status(401).json({
         error: "Please re-enter your current administrator password to change backup protection.",
         code: "REAUTH_REQUIRED",

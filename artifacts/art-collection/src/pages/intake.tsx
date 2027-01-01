@@ -102,9 +102,9 @@ export default function IntakeWorkflow() {
           <ul className="divide-y divide-border px-5 py-2 text-sm">
             {data.receiptItems.map((row) => (
               <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <Button type="button" variant="outline" className="min-h-11" aria-current={row.id === item ? "true" : undefined} onClick={() => choose(row.id, track, row.receiptId, members)} data-testid={`button-item-${row.id}`}>
+                <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal" aria-current={row.id === item ? "true" : undefined} onClick={() => choose(row.id, track, row.receiptId, members)} data-testid={`button-item-${row.id}`}>
                   <span className="font-mono text-xs" dir="ltr">{row.number}</span>
-                  <span className="ms-2 max-w-48 truncate">{row.title}</span>
+                  <span className="ms-2 min-w-0 break-words text-start">{row.title}</span>
                 </Button>
                 <Outstanding steps={row.outstanding} />
               </li>

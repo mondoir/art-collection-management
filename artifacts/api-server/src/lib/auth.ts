@@ -48,7 +48,11 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 export async function verifyPassword(password: string, storedHash: string | null | undefined): Promise<boolean> {
-  if (!storedHash || !STORED_PASSWORD.test(storedHash)) return false;
+  if (!storedHash || !STORED_PASSWORD.test(storedHash)) {
+    // Same work as a real comparison, so an unusable account looks like any other.
+    await deriveKey(password, "0".repeat(32), 64);
+    return false;
+  }
   const parts = storedHash.split("$");
   if (parts.length !== 3) return false;
   const [, salt, expectedHex] = parts;

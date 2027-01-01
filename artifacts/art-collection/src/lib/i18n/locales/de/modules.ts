@@ -186,7 +186,7 @@ export const deModules: Record<EnModulesKey, string> = {
   settingsPanelEyebrow: "Aktive Installation",
   settingsOrgName: "Name der Institution / Organisation",
   settingsLanguage: "Benutzeroberflächensprache",
-  settingsLanguageHint: "Wird sofort auf die gesamte Anwendung, Berichte und RTL/LTR-Ausrichtung angewendet. Standardwert per MONDOIR_DEFAULT_LANGUAGE konfigurierbar.",
+  settingsLanguageHint: "Wird beim Speichern auf die gesamte Anwendung, Berichte und RTL/LTR-Ausrichtung angewendet. Standardwert per MONDOIR_DEFAULT_LANGUAGE konfigurierbar.",
   settingsCountry: "Land / Region",
   settingsTimezone: "Zeitzone",
   settingsCurrency: "Währung",
@@ -559,7 +559,7 @@ export const deModules: Record<EnModulesKey, string> = {
   sysBackupNow: "Jetzt sichern",
   sysPassphrase: "Wiederherstellungs-Passphrase",
   sysPassphraseServer: "Leer lassen, um den Serverschlüssel zu verwenden.",
-  sysPassphraseNeeded: "Mindestens acht Zeichen eingeben und getrennt vom Server aufbewahren.",
+  sysPassphraseNeeded: "Mindestens zwölf Zeichen eingeben und getrennt vom Server aufbewahren.",
   sysPassphrasePlain: "Leer lassen für ein unverschlüsseltes lokales Backup.",
   sysBackupMade: "Backup erstellt",
   sysBackupFailed: "Backup fehlgeschlagen",
@@ -653,6 +653,7 @@ export const deModules: Record<EnModulesKey, string> = {
 
 export const deEnums: Record<string, string> = {
   super_admin: "Super-Admin",
+  self_hosted: "Selbst gehostet",
   registrar: "Registrar",
   curator: "Kurator",
   conservator: "Restaurator",

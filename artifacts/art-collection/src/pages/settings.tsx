@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { useAppRuntime } from "@/lib/settings-context";
+import { loadLocale, normalizeLangCode, translate } from "@/lib/i18n";
 import { CURRENCY_PRESETS, errMsg } from "@/lib/format";
 import { ALL_COUNTRIES, ALL_CURRENCIES, unavailableCurrency } from "@/lib/geo-data";
 import { TranslationEditor } from "@/components/translation-editor";
@@ -77,10 +78,12 @@ export default function Settings() {
         qc.setQueryData(getGetOrgSettingsQueryKey(), updated);
         if (updated.language) setLang(updated.language);
         qc.invalidateQueries();
-        toast({
-          title: t("settingsSavedToast"),
+        // Said in the language just saved, once its words have arrived.
+        const next = normalizeLangCode(updated.language || lang);
+        void loadLocale(next).then(() => toast({
+          title: translate(next, "settingsSavedToast"),
           description: `${updated.regionCountry} : ${updated.currencyCode}`,
-        });
+        }));
       },
       onError: (e) => {
         if (isStale(e)) setStale(true);

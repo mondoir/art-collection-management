@@ -9,12 +9,14 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import express, { Router, type IRouter } from "express";
-import { desc, eq, and } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { db, mediaAssetsTable, documentAssetsTable, artworksTable } from "@workspace/db";
 import { UploadMediaAssetBody, ListMediaAssetsQueryParams, UploadDocumentAssetBody } from "@workspace/api-zod";
 import { requirePermission } from "../lib/auth";
 import { recordAuditEvent } from "../lib/audit";
 import { createRateLimiter } from "../lib/rate-limit";
+import { stripImageMetadata } from "../lib/image-metadata";
+import { isViewer } from "../lib/viewer-scope";
 
 const router: IRouter = Router();
 const admitUpload:express.RequestHandler=async (req,res,next) => {
@@ -64,22 +66,22 @@ function formatMediaRow(row: Omit<typeof mediaAssetsTable.$inferSelect,"displayD
   };
 }
 
+const mainPicture = sql`EXISTS (SELECT 1 FROM artworks a WHERE a.deleted_at IS NULL
+  AND a.image_url = '/api/media/' || ${mediaAssetsTable.publicId}::text || '/display')`;
+
 router.get("/media", async (req, res, next) => {
   try {
     const parsed = ListMediaAssetsQueryParams.safeParse(req.query);
     const artworkId = parsed.success ? parsed.data.artworkId : undefined;
 
-    const rows = artworkId
-      ? await db
-          .select(metadata)
-          .from(mediaAssetsTable)
-          .where(eq(mediaAssetsTable.artworkId, artworkId))
-          .orderBy(desc(mediaAssetsTable.createdAt))
-      : await db
-          .select(metadata)
-          .from(mediaAssetsTable)
-          .orderBy(desc(mediaAssetsTable.createdAt))
-          .limit(100);
+    // A Viewer sees the picture each work is shown by, and no other upload.
+    const visible = isViewer(req) ? mainPicture : undefined;
+    const rows = await db
+      .select(metadata)
+      .from(mediaAssetsTable)
+      .where(and(artworkId ? eq(mediaAssetsTable.artworkId, artworkId) : undefined, visible))
+      .orderBy(desc(mediaAssetsTable.createdAt))
+      .limit(artworkId ? 1000 : 100);
 
     res.json(rows.map(formatMediaRow));
   } catch (err) {
@@ -110,10 +112,12 @@ router.post(
         return;
       }
 
-      const displayBuf=decodePayload(data.displayDataBase64,'display');
-      const thumbBuf=decodePayload(data.thumbDataBase64,'thumb');
-      inspectImage(displayBuf,data.mimeType,'display',data);
-      inspectImage(thumbBuf,data.mimeType,'thumb');
+      const sentDisplay=decodePayload(data.displayDataBase64,'display');
+      const sentThumb=decodePayload(data.thumbDataBase64,'thumb');
+      inspectImage(sentDisplay,data.mimeType,'display',data);
+      inspectImage(sentThumb,data.mimeType,'thumb');
+      const displayBuf=stripImageMetadata(sentDisplay,data.mimeType);
+      const thumbBuf=stripImageMetadata(sentThumb,data.mimeType);
 
       const checksumSha256 = crypto.createHash("sha256").update(displayBuf).digest("hex");
       const safeFilename = data.filename.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120);
@@ -205,7 +209,7 @@ router.get("/media/:id/:variant", async (req, res, next) => {
     const [row] = await db
       .select(metadata)
       .from(mediaAssetsTable)
-      .where(eq(mediaAssetsTable.publicId, rawId))
+      .where(and(eq(mediaAssetsTable.publicId, rawId), isViewer(req) ? mainPicture : undefined))
       .limit(1);
 
     if (!row) {

@@ -73,7 +73,9 @@ async function changed(req: Request, tx: Tx, artworkId: number, action: string, 
 
 router.get("/artworks/:id/provenance", async (req, res) => {
   const rows = await ordered(db, identifier(req.params["id"]));
-  res.json(rows.map(view));
+  // Viewers see who held the work, but not the evidence for entries kept private.
+  const viewer = req.operator?.user.role === "viewer";
+  res.json(rows.map((row) => (viewer && !row.isPublic ? { ...view(row), source: null, note: null, restricted: true } : view(row))));
 });
 
 router.post("/artworks/:id/provenance", requirePermission("canMutateCatalogue"), async (req, res) => {

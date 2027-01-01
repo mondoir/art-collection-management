@@ -38,14 +38,14 @@ export const ENTITY_FIELDS: Record<MigrationEntityType, MigrationFieldSpec[]> = 
   locations: [
     { key: "code", label: "Location Code", required: true, example: "STORE-01", aliases: ["location code", "loc_code", "code", "site code", "vault code"] },
     { key: "name", label: "Location Name", required: true, example: "Climate store A", aliases: ["location name", "name", "location", "site name", "storage location"] },
-    { key: "locationType", label: "Location Type", required: true, example: "vault", aliases: ["location type", "location_type", "type", "category"] },
+    { key: "locationType", label: "Location Type", required: true, example: "storage_vault", aliases: ["location type", "location_type", "type", "category"] },
     { key: "building", label: "Building / Facility", required: true, example: "Main storage building", aliases: ["building", "facility", "site", "premises"] },
     { key: "floor", label: "Floor", required: false, example: "Ground", aliases: ["floor", "level"] },
     { key: "room", label: "Room / Bay", required: false, example: "Vault 1", aliases: ["room", "bay", "gallery"] },
     { key: "storageUnit", label: "Storage Unit / Rack", required: false, example: "Rack B-04", aliases: ["storage unit", "storage_unit", "rack", "shelf", "cabinet", "bin"] },
     { key: "temperatureTargetC", label: "Target Temp (C)", required: false, example: "20", aliases: ["target temp", "temperature", "temperature_target_c", "temp c"] },
     { key: "humidityTargetPct", label: "Target RH (%)", required: false, example: "50", aliases: ["target rh", "humidity", "humidity_target_pct", "rh %"] },
-    { key: "securityTier", label: "Security Tier", required: false, example: "tier_3_vault", aliases: ["security tier", "security_tier", "security"] },
+    { key: "securityTier", label: "Security Tier", required: false, example: "tier_3_standard", aliases: ["security tier", "security_tier", "security"] },
     { key: "notes", label: "Notes", required: false, example: "24/7 environmental monitoring", aliases: ["notes", "remarks", "description"] },
   ],
   artworks: [
@@ -196,10 +196,11 @@ export { inspectHeaderCurrency, validateHeaderCurrencyAgainstBase, detectHeaderC
 export { parseExactDecimalAmount, parseNumericAmount } from "./import-decimal";
 
 const LOCATION_TYPE_MAP: Record<string, string> = {
-  vault: "vault",
-  storage: "storage",
-  store: "storage",
-  storeroom: "storage",
+  vault: "storage_vault",
+  storage: "storage_vault",
+  store: "storage_vault",
+  storeroom: "storage_vault",
+  storage_vault: "storage_vault",
   gallery: "gallery",
   exhibition: "gallery",
   conservation: "conservation_lab",

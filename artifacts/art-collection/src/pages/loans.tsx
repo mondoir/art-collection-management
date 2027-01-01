@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { Plus, Handshake, ChevronRight, Truck, Loader2, ExternalLink, Pencil } from "lucide-react";
 import {  useListLocations, useUpdateLoan, type LoanRecord } from "@workspace/api-client-react";
-import { Page, PageHeader, Panel, Pill, ResponsiveTable, SkeletonRows, ErrorState, EmptyState, Seg, Options, Th, Td } from "@/components/kit";
+import { Page, PageHeader, Panel, Pill, ResponsiveTable, SkeletonRows, ErrorState, EmptyState, Seg, Options, Th, Td, Field } from "@/components/kit";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LoanForm } from "@/components/forms";
@@ -234,40 +234,32 @@ function LoanRow({
 
           {editing ? (
             <div className="grid gap-3 py-2 text-sm sm:grid-cols-2">
-              <div>
-                <label className="eyebrow mb-1 block">{say("Partner contact name")}</label>
+              <Field label={say("Partner contact name")}>
                 <input className="inp w-full" value={editContactName} onChange={(e) => setEditContactName(e.target.value)} />
-              </div>
-              <div>
-                <label className="eyebrow mb-1 block">{say("Partner contact email")}</label>
+              </Field>
+              <Field label={say("Partner contact email")}>
                 <input type="email" className="inp w-full" value={editContactEmail} onChange={(e) => setEditContactEmail(e.target.value)} />
-              </div>
-              <div>
-                <label className="eyebrow mb-1 block">{say("Exhibition")}</label>
+              </Field>
+              <Field label={say("Exhibition")}>
                 <input className="inp w-full" value={editExhibition} onChange={(e) => setEditExhibition(e.target.value)} />
-              </div>
-              <div>
-                <label className="eyebrow mb-1 block">{say("Insurance value (")}{currencyLabel(l.currency) || say("Currency unavailable")})</label>
+              </Field>
+              <Field label={`${say("Insurance value (")}${currencyLabel(l.currency) || say("Currency unavailable")})`}>
                 <input type="text" inputMode="decimal" dir="ltr" className="inp w-full font-mono" value={editInsurance} onChange={(e) => setEditInsurance(e.target.value)} />
-              </div>
+              </Field>
               {l.status === "active" && (
-                <div className="sm:col-span-2">
-                  <label className="eyebrow mb-1 block">{say("Active loan amendment reason (required for material changes)")}</label>
+                <Field label={say("Active loan amendment reason (required for material changes)")} className="sm:col-span-2">
                   <input className="inp w-full" value={editAmendmentReason} onChange={(e) => setEditAmendmentReason(e.target.value)} placeholder={say("Signed insurer endorsement or registrar authorization reference...")} />
-                </div>
+                </Field>
               )}
-              <div className="sm:col-span-2">
-                <label className="eyebrow mb-1 block">{say("Agreement document URL")}</label>
+              <Field label={say("Agreement document URL")} className="sm:col-span-2">
                 <input className="inp w-full" value={editAgreementUrl} onChange={(e) => setEditAgreementUrl(e.target.value)} placeholder="https://... or /api/media/..." />
-              </div>
-              <div className="sm:col-span-2">
-                <label className="eyebrow mb-1 block">{say("Special conditions")}</label>
+              </Field>
+              <Field label={say("Special conditions")} className="sm:col-span-2">
                 <textarea className="inp w-full" rows={2} value={editConditions} onChange={(e) => setEditConditions(e.target.value)} />
-              </div>
-              <div className="sm:col-span-2">
-                <label className="eyebrow mb-1 block">{say("Notes")}</label>
+              </Field>
+              <Field label={say("Notes")} className="sm:col-span-2">
                 <textarea className="inp w-full" rows={2} value={editNotes} onChange={(e) => setEditNotes(e.target.value)} />
-              </div>
+              </Field>
             </div>
           ) : (
             <div className="space-y-4 py-2 text-sm">
@@ -334,33 +326,30 @@ function LoanRow({
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 py-2 text-sm">
-            <div>
-              <label className="eyebrow mb-1 block">{say("Signed by institution staff")}</label>
+            <Field label={say("Signed by institution staff")}>
               <input className="inp w-full" value={signedStaff} onChange={(e) => setSignedStaff(e.target.value)} placeholder={say("Registrar or Director")} />
-            </div>
-            <div>
-              <label className="eyebrow mb-1 block">{say("Signed by counterparty ({institutionName})", { institutionName: l.institutionName })}</label>
+            </Field>
+            <Field label={say("Signed by counterparty ({institutionName})", { institutionName: l.institutionName })}>
               <input className="inp w-full" value={signedCounterparty} onChange={(e) => setSignedCounterparty(e.target.value)} placeholder={say("Counterparty signatory")} />
-            </div>
-            <div>
-              <label className="eyebrow mb-1 block">{say("Agreement signed date")}</label>
+            </Field>
+            <Field label={say("Agreement signed date")}>
               <input type="date" className="inp w-full" value={signedAt} onChange={(e) => setSignedAt(e.target.value)} />
-            </div>
+            </Field>
             {l.loanType === "loan_in" && (
-              <div>
-                <label className="eyebrow mb-1 block">{say("Internal arrival / deposit location")}</label>
+              <Field label={say("Internal arrival / deposit location")}>
                 <select className="inp w-full" value={arrivalLocId} onChange={(e) => setArrivalLocId(e.target.value)}>
                   <option value="">{say("Select internal location...")}</option>
                   {internalLocations.map((loc) => (
                     <option key={loc.id} value={loc.id}>{locationLabel(loc)}</option>
                   ))}
                 </select>
-              </div>
+              </Field>
             )}
             <div>
               <ArrivalClaims claims={claims} claimed={claimed} onChange={setClaimed} />
-              <label className="eyebrow mb-1 block">{say("Agreement document URL (optional)")}</label>
-              <input className="inp w-full" value={docUrl} onChange={(e) => setDocUrl(e.target.value)} placeholder="https://... or /api/media/..." />
+              <Field label={say("Agreement document URL (optional)")}>
+                <input className="inp w-full" value={docUrl} onChange={(e) => setDocUrl(e.target.value)} placeholder="https://... or /api/media/..." />
+              </Field>
             </div>
           </div>
           <DialogFooter>
@@ -390,15 +379,14 @@ function LoanRow({
             <DialogDescription>{say("Select the internal institutional location where {artworkTitle} is being received from {institutionName}.", { artworkTitle: l.artworkTitle, institutionName: l.institutionName })}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 py-2 text-sm">
-            <div>
-              <label className="eyebrow mb-1 block">{say("Receiving internal location")}</label>
+            <Field label={say("Receiving internal location")}>
               <select className="inp w-full" value={returnLocId} onChange={(e) => setReturnLocId(e.target.value)}>
                 <option value="">{say("Select internal location...")}</option>
                 {internalLocations.map((loc) => (
                   <option key={loc.id} value={loc.id}>{locationLabel(loc)}</option>
                 ))}
               </select>
-            </div>
+            </Field>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setReturnOpen(false)}>{say("Cancel")}</Button>

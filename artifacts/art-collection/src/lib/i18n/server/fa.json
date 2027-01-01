@@ -921,4 +921,8 @@
 "An accession number is changed by renumbering the object.":"شماره ثبت با شماره‌گذاری دوباره تغییر می‌کند.",
 "Status changes through movements, loans and disposal.":"وضعیت با جابه‌جایی، امانت و خروج از مجموعه تغییر می‌کند.",
 "Legal status changes through acquisition, loans and disposal.":"وضعیت حقوقی با تملک، امانت و خروج از مجموعه تغییر می‌کند.",
-"An object is verified by a location count.":"اثر با شمارش مکان تأیید می‌شود."}
+"An object is verified by a location count.":"اثر با شمارش مکان تأیید می‌شود.",
+"Choose a location type from the list.":"نوع مکان را از فهرست انتخاب کنید.",
+"That number already belongs, or once belonged, to another record.":"این شماره به رکورد دیگری تعلق دارد یا داشته است.",
+"Choose a scope from the list.":"دامنه‌ای را از فهرست انتخاب کنید.",
+"Your role does not include this information.":"نقش شما این اطلاعات را در بر نمی‌گیرد."}

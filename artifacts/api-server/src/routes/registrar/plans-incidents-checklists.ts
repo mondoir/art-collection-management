@@ -7,6 +7,7 @@ import { reject } from "../../lib/receipt-policy";
 import { requirePermission } from "../../lib/auth";
 import { recordAuditEvent } from "../../lib/audit";
 import { today } from "../../lib/calendar-date";
+import { staffOnly } from "../../lib/viewer-scope";
 
 const router: IRouter = Router();
 
@@ -121,7 +122,7 @@ router.patch("/documentation-plans/:id", requirePermission("canMutateCatalogue")
 
 // --- 4. Damage & Loss Incident Register ---
 
-router.get("/incidents", async (req, res, next) => {
+router.get("/incidents", staffOnly, async (req, res, next) => {
   try {
     const rows = await listPage(req, res, incidentsTable, incidentsTable.createdAt);
     res.json(

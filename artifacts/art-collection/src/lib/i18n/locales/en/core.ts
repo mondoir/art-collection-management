@@ -11,7 +11,7 @@ export const enCore = {
   navGroupHelp: "Help",
   navOverview: "Overview",
   navIntake: "Intake & Backlog",
-  navCatalogue: "Accession Register",
+  navCatalogue: "Catalogue",
   navLocations: "Locations",
   navEntryExit: "Entry and Exit",
   navScan: "Labels and scanning",
@@ -221,7 +221,7 @@ export const enCore = {
 
   // Catalogue
   catEyebrow: "Registrar : Acquisition, accessioning and cataloguing",
-  catTitle: "Accession Register",
+  catTitle: "Catalogue",
   catDesc: "Every object in your care, whether accessioned or held temporarily.",
   catAddBtn: "Accession object",
   catSearchPlaceholder: "Title, maker or accession number",
@@ -243,7 +243,7 @@ export const enCore = {
   catClearFilters: "Clear filters",
 
   // Artwork Detail
-  artBack: "Accession register",
+  artBack: "Catalogue",
   artNoPhoto: "No photograph on file",
   artRecordedValuation: "Recorded valuation",
   artDeaccession: "Deaccession",

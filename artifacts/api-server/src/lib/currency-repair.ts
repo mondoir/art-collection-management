@@ -10,6 +10,8 @@ import {
 import { RepairCurrencyBody, z } from "@workspace/api-zod";
 import { recordAuditEvent } from "./audit";
 import { verifyPassword } from "./auth";
+import { unlocked } from "./admin-continuity";
+import { recordFailedCredential } from "./credential-failures";
 import {
   currencyError,
   requireCurrency,
@@ -68,7 +70,7 @@ export async function currencyReview(
   const op = req.operator;
   if (!op || op.user.role !== "super_admin")
     currencyError("Super administrator required.", 403, "FORBIDDEN");
-  return db.transaction(async (tx) => {
+  const repaired = db.transaction(async (tx) => {
     const [actor] = await tx
       .select()
       .from(users)
@@ -97,7 +99,7 @@ export async function currencyReview(
         403,
         "FORBIDDEN",
       );
-    if (input && !await verifyPassword(input.currentPassword, actor.passwordHash))
+    if (input && (!unlocked(actor) || !await verifyPassword(input.currentPassword, actor.passwordHash)))
       currencyError("Reauthentication failed.", 403, "REAUTH_REQUIRED");
     const { id, view } = await review(tx, !!input);
     if (!input) return view;
@@ -130,5 +132,10 @@ export async function currencyReview(
       },
     });
     return (await review(tx, false)).view;
+  });
+  // A wrong password is counted once the transaction has released the account.
+  return repaired.catch(async (error: unknown) => {
+    if (input && (error as { code?: string }).code === "REAUTH_REQUIRED") await recordFailedCredential(req, op.user.id);
+    throw error;
   });
 }

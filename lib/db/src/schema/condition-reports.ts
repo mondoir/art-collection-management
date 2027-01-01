@@ -27,6 +27,7 @@ export const conditionReportsTable = pgTable(
   },
   (t) => [
     index("idx_condition_reports_artwork_id").on(t.artworkId),
+    index("condition_reports_latest_idx").on(t.artworkId, t.inspectionDate.desc(), t.id.desc()),
     index("idx_condition_reports_dated").on(t.inspectionDate.desc(), t.id.desc()),
   ],
 );

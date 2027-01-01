@@ -186,7 +186,7 @@ export const nlModules: Record<EnModulesKey, string> = {
   settingsPanelEyebrow: "Actieve installatie",
   settingsOrgName: "Naam instelling / organisatie",
   settingsLanguage: "Interfacetaal",
-  settingsLanguageHint: "Wordt direct toegepast op de gehele applicatie, rapporten en RTL/LTR-indeling. Standaardwaarde instelbaar via MONDOIR_DEFAULT_LANGUAGE.",
+  settingsLanguageHint: "Wordt bij opslaan toegepast op de gehele applicatie, rapporten en RTL/LTR-indeling. Standaardwaarde instelbaar via MONDOIR_DEFAULT_LANGUAGE.",
   settingsCountry: "Land / regio",
   settingsTimezone: "Tijdzone",
   settingsCurrency: "Valuta",
@@ -559,7 +559,7 @@ export const nlModules: Record<EnModulesKey, string> = {
   sysBackupNow: "Nu back-up maken",
   sysPassphrase: "Herstelwachtwoordzin",
   sysPassphraseServer: "Leeg laten om de serversleutel te gebruiken.",
-  sysPassphraseNeeded: "Voer minstens acht tekens in en bewaar ze buiten deze server.",
+  sysPassphraseNeeded: "Voer minstens twaalf tekens in en bewaar ze buiten deze server.",
   sysPassphrasePlain: "Leeg laten voor een onversleutelde lokale back-up.",
   sysBackupMade: "Back-up gemaakt",
   sysBackupFailed: "Back-up mislukt",
@@ -653,6 +653,7 @@ export const nlModules: Record<EnModulesKey, string> = {
 
 export const nlEnums: Record<string, string> = {
   super_admin: "Superbeheerder",
+  self_hosted: "Zelf gehost",
   registrar: "Registrar",
   curator: "Conservator",
   conservator: "Restaurator",

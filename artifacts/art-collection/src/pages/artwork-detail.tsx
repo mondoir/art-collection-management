@@ -12,7 +12,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { ArrowLeft, Pencil, Archive, Trash2, MoveRight, Stethoscope, Coins, Handshake, ArrowLeftRight, ImageOff, Loader2, Upload, Hash, QrCode } from "lucide-react";
 import { useGetArtwork, getGetArtworkQueryKey, useDeleteArtwork, useUploadMediaAsset, useListMediaAssets } from "@workspace/api-client-react";
-import { Page, Panel, Pill, ResponsiveTable, SkeletonRows, ErrorState, Th, Td } from "@/components/kit";
+import { Page, Panel, Pill, ResponsiveTable, SkeletonRows, ErrorState, Th, Td, Field } from "@/components/kit";
 import { getCsrfToken } from "@/components/auth-gate";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -276,39 +276,33 @@ export default function ArtworkDetailPage() {
             <DialogDescription>{say("Approval removes {accessionNumber} from the public catalogue. Its location stays on record until physical handover or destruction is verified.", { accessionNumber: a.accessionNumber ?? a.objectNumber })}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 py-2 text-sm">
-            <div>
-              <label className="eyebrow mb-1 block">{say("Governing approval body")}</label>
+            <Field label={say("Governing approval body")}>
               <input className="inp w-full" value={deaccApprovedBy} onChange={(e) => setDeaccApprovedBy(e.target.value)} placeholder={say("Board of Trustees / Collections Committee")} />
-            </div>
+            </Field>
             <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="eyebrow mb-1 block">{say("Approval date")}</label>
+              <Field label={say("Approval date")}>
                 <input type="date" className="inp w-full" value={deaccDate} onChange={(e) => setDeaccDate(e.target.value)} />
-              </div>
-              <div>
-                <label className="eyebrow mb-1 block">{say("Minute / resolution reference")}</label>
+              </Field>
+              <Field label={say("Minute / resolution reference")}>
                 <input className="inp w-full" value={deaccRef} onChange={(e) => setDeaccRef(e.target.value)} placeholder={say("MIN-2026-04")} />
-              </div>
+              </Field>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="eyebrow mb-1 block">{say("Disposal method")}</label>
+              <Field label={say("Disposal method")}>
                 <select className="inp w-full" value={deaccMethod} onChange={(e) => setDeaccMethod(e.target.value)}>
                   <option value="transfer">{say("Transfer to another institution")}</option>
                   <option value="sale">{say("Sale")}</option>
                   <option value="return">{say("Return to donor / owner")}</option>
                   <option value="destruction">{say("Destruction (irreparable)")}</option>
                 </select>
-              </div>
-              <div>
-                <label className="eyebrow mb-1 block">{say("Recipient (if applicable)")}</label>
+              </Field>
+              <Field label={say("Recipient (if applicable)")}>
                 <input className="inp w-full" value={deaccRecipient} onChange={(e) => setDeaccRecipient(e.target.value)} placeholder={say("Receiving museum or buyer")} />
-              </div>
+              </Field>
             </div>
-            <div>
-              <label className="eyebrow mb-1 block">{say("Reason for deaccession")}</label>
+            <Field label={say("Reason for deaccession")}>
               <textarea className="inp w-full min-h-[72px]" value={deaccReason} onChange={(e) => setDeaccReason(e.target.value)} placeholder={say("Outside collecting policy, duplicate, irreparable condition...")} />
-            </div>
+            </Field>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDlg(null)}>{say("Cancel")}</Button>
@@ -348,14 +342,12 @@ export default function ArtworkDetailPage() {
             <DialogDescription>{say("Previous number {accessionNumber} will be preserved automatically in Other Numbers and the audit trail.", { accessionNumber: a.accessionNumber ?? a.objectNumber })}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 py-2 text-sm">
-            <div>
-              <label className="eyebrow mb-1 block">{say("New object / accession number")}</label>
+            <Field label={say("New object / accession number")}>
               <input className="inp w-full font-mono" value={newNumber} onChange={(e) => setNewNumber(e.target.value)} />
-            </div>
-            <div>
-              <label className="eyebrow mb-1 block">{say("Reason for renumbering")}</label>
+            </Field>
+            <Field label={say("Reason for renumbering")}>
               <textarea className="inp w-full min-h-[72px]" value={renumberReason} onChange={(e) => setRenumberReason(e.target.value)} placeholder={say("Correcting transcription error from legacy paper register...")} />
-            </div>
+            </Field>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDlg(null)}>{say("Cancel")}</Button>

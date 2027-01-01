@@ -9,6 +9,19 @@ const refuse = (statusCode: number, code: string, message: string) =>
   Object.assign(Error(message), { statusCode, code });
 
 /**
+ * Whether the signed-in person gave their own password. A wrong one counts
+ * toward the same lockout as a wrong sign-in, and a locked account is refused.
+ */
+export async function isOwnPassword(req: Request, supplied: unknown): Promise<boolean> {
+  if (typeof supplied !== "string" || !supplied || supplied.length > 200) return false;
+  const [actor] = await db.select().from(orgUsersTable).where(eq(orgUsersTable.id, req.operator!.user.id));
+  if (!actor || !unlocked(actor)) return false;
+  if (await verifyPassword(supplied, actor.passwordHash)) return true;
+  await recordFailedCredential(req, actor.id);
+  return false;
+}
+
+/**
  * A sensitive account change needs the administrator's own password at the time
  * of the change. A borrowed or unattended session is not enough.
  */

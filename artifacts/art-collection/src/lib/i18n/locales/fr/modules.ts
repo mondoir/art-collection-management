@@ -186,7 +186,7 @@ export const frModules: Record<EnModulesKey, string> = {
   settingsPanelEyebrow: "Installation active",
   settingsOrgName: "Nom de l'institution / organisation",
   settingsLanguage: "Langue de l'interface",
-  settingsLanguageHint: "S'applique immédiatement à tout le poste de travail, aux rapports et à la direction RTL/LTR. La langue par défaut peut être préconfigurée via MONDOIR_DEFAULT_LANGUAGE.",
+  settingsLanguageHint: "S'applique à l'enregistrement, à tout le poste de travail, aux rapports et à la direction RTL/LTR. La langue par défaut peut être préconfigurée via MONDOIR_DEFAULT_LANGUAGE.",
   settingsCountry: "Pays / Région",
   settingsTimezone: "Fuseau horaire",
   settingsCurrency: "Devise",
@@ -559,7 +559,7 @@ export const frModules: Record<EnModulesKey, string> = {
   sysBackupNow: "Sauvegarder maintenant",
   sysPassphrase: "Phrase secrète de récupération",
   sysPassphraseServer: "Laisser vide pour utiliser la clé du serveur.",
-  sysPassphraseNeeded: "Saisissez au moins huit caractères et conservez-les hors de ce serveur.",
+  sysPassphraseNeeded: "Saisissez au moins douze caractères et conservez-les hors de ce serveur.",
   sysPassphrasePlain: "Laisser vide pour une sauvegarde locale non chiffrée.",
   sysBackupMade: "Sauvegarde créée",
   sysBackupFailed: "Échec de la sauvegarde",
@@ -653,6 +653,7 @@ export const frModules: Record<EnModulesKey, string> = {
 
 export const frEnums: Record<string, string> = {
   super_admin: "Super Administrateur",
+  self_hosted: "Auto-hébergé",
   registrar: "Régisseur",
   curator: "Conservateur",
   conservator: "Restaurateur",

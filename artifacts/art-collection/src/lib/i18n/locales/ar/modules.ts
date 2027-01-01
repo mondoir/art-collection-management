@@ -186,7 +186,7 @@ export const arModules: Record<EnModulesKey, string> = {
   settingsPanelEyebrow: "التثبيت النشط",
   settingsOrgName: "اسم المؤسسة / الجهة",
   settingsLanguage: "لغة الواجهة",
-  settingsLanguageHint: "تُطبق فوراً على كامل النظام والتقارير واتجاه العرض (RTL/LTR). يمكن ضبط اللغة الافتراضية مسبقاً عبر MONDOIR_DEFAULT_LANGUAGE.",
+  settingsLanguageHint: "تُطبق عند الحفظ على كامل النظام والتقارير واتجاه العرض (RTL/LTR). يمكن ضبط اللغة الافتراضية مسبقاً عبر MONDOIR_DEFAULT_LANGUAGE.",
   settingsCountry: "الدولة / المنطقة",
   settingsTimezone: "المنطقة الزمنية",
   settingsCurrency: "العملة",
@@ -559,7 +559,7 @@ export const arModules: Record<EnModulesKey, string> = {
   sysBackupNow: "نسخ احتياطي الآن",
   sysPassphrase: "عبارة مرور الاسترداد",
   sysPassphraseServer: "اتركه فارغاً لاستخدام مفتاح الخادم.",
-  sysPassphraseNeeded: "أدخل ثمانية أحرف على الأقل واحفظها بعيداً عن هذا الخادم.",
+  sysPassphraseNeeded: "أدخل اثني عشر حرفاً على الأقل واحفظها بعيداً عن هذا الخادم.",
   sysPassphrasePlain: "اتركه فارغاً لإنشاء نسخة محلية غير مشفرة.",
   sysBackupMade: "تم إنشاء النسخة",
   sysBackupFailed: "فشل النسخ الاحتياطي",
@@ -653,6 +653,7 @@ export const arModules: Record<EnModulesKey, string> = {
 
 export const arEnums: Record<string, string> = {
   super_admin: "مشرف عام",
+  self_hosted: "مستضاف ذاتياً",
   registrar: "أمين سجل",
   curator: "قيّم فني",
   conservator: "مرمم",

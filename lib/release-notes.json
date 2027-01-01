@@ -1,6 +1,49 @@
 {
   "releases": [
     {
+      "version": "1.2.1",
+      "date": "2027-01-01",
+      "highlights": [
+        "Fixes from two outside audits of 1.2.0: custody status after a move, clearer ownership history, and private sources hidden from Viewers."
+      ],
+      "features": [],
+      "improvements": [
+        "A new ownership entry no longer starts as Purchased and Certain. You choose both.",
+        "A gap in an ownership history now names the missing years.",
+        "Dates that overlap an earlier owner are flagged for checking.",
+        "The Accession Register menu item and screen are now called Catalogue. The Accession Register report keeps its name.",
+        "Deaccessioned is listed apart from the places an object can be in the status filter.",
+        "Long titles in the intake list are shown in full.",
+        "Keyboard and screen reader use is better: a skip link, focus on the new page heading, named first and last page buttons, labelled fields in disposal, renumbering and loan forms, and a mobile menu that keeps focus.",
+        "The overview reads large collections through two new indexes."
+      ],
+      "fixes": [
+        "Places added with the location form or a spreadsheet import could leave a moved work marked as on display. The places and the affected works are corrected when you update.",
+        "Movement and receipt forms no longer ask for an authoriser name that was not kept. The signed-in person is recorded, as before.",
+        "The language setting says that it applies when you save, and the confirmation appears in the new language.",
+        "The translation editor's tabs and the server type in the top bar are translated.",
+        "A number used now or before by another record can no longer be given out by renumbering.",
+        "New numbers take the year where your organisation is, not where the server is."
+      ],
+      "security": [
+        "Viewers no longer see emergency plans, incident reports, storage details of a place, or uploaded images other than each work's main picture.",
+        "Viewers can no longer read the source or note of ownership entries that are not marked for publication.",
+        "A wrong password on a confirmation screen or when changing your password counts toward the account lockout.",
+        "A backup passphrase typed by hand must be at least 12 characters. Existing backups and recovery keys still work.",
+        "Location, device and text details are removed from newly uploaded photographs. Images already stored are not changed.",
+        "Unknown scopes are refused when creating a programme key, and an address in the Europeana export is escaped."
+      ],
+      "breaking": [
+        "Programs that add a location with a type outside the offered list now receive an error.",
+        "Programs that create a manual backup with a passphrase shorter than 12 characters now receive an error.",
+        "Programs that create an API key with an unknown scope now receive an error.",
+        "Viewer accounts now receive an error when reading emergency plans or incident reports."
+      ],
+      "actions": [
+        "Update through your usual host procedure. A verified backup is taken before the switch."
+      ]
+    },
+    {
       "version": "1.2.0",
       "date": "2027-01-01",
       "highlights": [

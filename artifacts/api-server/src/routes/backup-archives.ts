@@ -2,7 +2,7 @@ import express, { Router, type IRouter, type Response } from "express";
 import { MaintenanceBusy, sessionGeneration } from "@workspace/db";
 import { jsonAdmission, NoArchive, refused, withArchive } from "../lib/archive-request";
 import { recordAuditEvent } from "../lib/audit";
-import { requirePermission, verifyPassword } from "../lib/auth";
+import { requirePermission } from "../lib/auth";
 import { recordFileCheck } from "../lib/backup-status";
 import { stageBackup } from "../lib/backup-stage";
 import { sendBackup } from "../lib/backup-download";
@@ -24,6 +24,7 @@ import { restoreCollection } from "../lib/restore-collection";
 import { claimRestore, describeRestore, failRestore, findRestore, NOTHING_CHANGED, operationId, recentRestores, settleRestore, shownRestore } from "../lib/restore-operations";
 import { capacity } from "../lib/runtime-capacity";
 import { uploadOwner } from "../lib/upload-owner";
+import { isOwnPassword } from "../lib/account-changes";
 
 const router: IRouter = Router();
 const manage = requirePermission("canManageSettings");
@@ -211,7 +212,7 @@ router.post("/system/backups/restore", ...archiveBody, async (req, res) => {
       ? req.headers["x-disaster-recovery"] === "true"
       : body["disasterRecoveryMode"] === true;
     // Replacing data without a safety copy is exceptional and needs the password again.
-    if (disasterRecoveryMode && !(await verifyPassword(typeof body["currentPassword"] === "string" ? body["currentPassword"] : "", req.operator?.user.passwordHash))) {
+    if (disasterRecoveryMode && !(await isOwnPassword(req, body["currentPassword"]))) {
       res.status(401).json({ error: "Enter your current password to restore without a safety copy.", code: "REAUTH_REQUIRED" });
       return;
     }

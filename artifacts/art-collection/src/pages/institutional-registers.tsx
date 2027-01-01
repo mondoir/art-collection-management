@@ -18,13 +18,14 @@ type Tab = "uses" | "reviews" | "treatments" | "insurance" | "emergency" | "repr
 export default function InstitutionalRegistersPage() {
   const { t, operator } = useAppRuntime();
   const insured = Boolean(operator?.permissions.canViewValuations);
+  const staff = operator?.user.role !== "viewer";
   const [tab, setTab] = useHistoryState<Tab>("registers.tab", "uses");
   const lists = {
     uses: usePages("collection-uses"),
     reviews: usePages("collection-reviews"),
     treatments: usePages("conservation-treatments"),
     insurance: usePages("insurance-policies", {}, insured),
-    emergency: usePages("emergency-plans"),
+    emergency: usePages("emergency-plans", {}, staff),
     reproductions: usePages("reproductions"),
   };
   const tabs = [
@@ -36,7 +37,7 @@ export default function InstitutionalRegistersPage() {
     { id: "reproductions", label: say("Reproductions"), icon: Camera },
   ] as const;
   // Insurance terms are financial, and are only for those who may see values.
-  const shown = tabs.filter((item) => item.id !== "insurance" || insured);
+  const shown = tabs.filter((item) => (item.id !== "insurance" || insured) && (item.id !== "emergency" || staff));
   return (
     <Page>
       <PageHeader eyebrow={t("regEyebrow")} title={t("regTitle")} desc={t("regDesc")} />
@@ -53,7 +54,7 @@ export default function InstitutionalRegistersPage() {
       {tab === "reviews" && <Reviews list={lists.reviews} />}
       {tab === "treatments" && <Treatments list={lists.treatments} />}
       {tab === "insurance" && insured && <InsurancePanel list={lists.insurance} />}
-      {tab === "emergency" && <EmergencyPlans list={lists.emergency} />}
+      {tab === "emergency" && staff && <EmergencyPlans list={lists.emergency} />}
       {tab === "reproductions" && <Reproductions list={lists.reproductions} />}
       <ListFooter list={lists[tab]} />
     </Page>

@@ -1,12 +1,13 @@
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import { db } from "@workspace/db";
-import { requirePermission, verifyPassword } from "../lib/auth";
+import { requirePermission } from "../lib/auth";
 import { recordAuditEvent } from "../lib/audit";
 import { createRateLimiter } from "../lib/rate-limit";
 import { INTEGRATIONS, IntegrationRefused, type Integration } from "../lib/integration-input";
 import { sendMail, describeMailError } from "../lib/mail";
 import { candidateMail, clearIntegration, describeIntegration, rotateSecretKey, saveIntegration, saveMail } from "../lib/integration-store";
 import { SecretUnreadable } from "../lib/secret-box";
+import { isOwnPassword } from "../lib/account-changes";
 
 const router: IRouter = Router();
 const manage = requirePermission("canManageSettings");
@@ -21,7 +22,7 @@ function named(req: Request): Integration {
 /** Every change asks for the administrator's own password again. */
 async function confirmed(req: Request) {
   const given = (req.body as { currentPassword?: unknown } | undefined)?.currentPassword;
-  if (typeof given !== "string" || !(await verifyPassword(given, req.operator?.user.passwordHash)))
+  if (!(await isOwnPassword(req, given)))
     throw new IntegrationRefused("Enter your own password to confirm this change.", 403, "REAUTH_REQUIRED");
 }
 // Errors are answered here so that no request body reaches the error log.

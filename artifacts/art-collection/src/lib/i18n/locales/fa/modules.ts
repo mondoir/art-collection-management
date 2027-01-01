@@ -186,7 +186,7 @@ export const faModules: Record<EnModulesKey, string> = {
   settingsPanelEyebrow: "نصب فعال",
   settingsOrgName: "نام مؤسسه / سازمان",
   settingsLanguage: "زبان رابط کاربری",
-  settingsLanguageHint: "بلافاصله روی کل سامانه، گزارش‌ها و جهت چیدمان (RTL/LTR) اعمال می‌شود. پیش‌فرض نصب از طریق MONDOIR_DEFAULT_LANGUAGE قابل تنظیم است.",
+  settingsLanguageHint: "پس از ذخیره روی کل سامانه، گزارش‌ها و جهت چیدمان (RTL/LTR) اعمال می‌شود. پیش‌فرض نصب از طریق MONDOIR_DEFAULT_LANGUAGE قابل تنظیم است.",
   settingsCountry: "کشور / منطقه",
   settingsTimezone: "منطقه زمانی",
   settingsCurrency: "ارز",
@@ -559,7 +559,7 @@ export const faModules: Record<EnModulesKey, string> = {
   sysBackupNow: "اکنون پشتیبان بگیر",
   sysPassphrase: "عبارت عبور بازیابی",
   sysPassphraseServer: "برای استفاده از کلید سرور خالی بگذارید.",
-  sysPassphraseNeeded: "دست‌کم هشت نویسه وارد کنید و آن را دور از این سرور نگه دارید.",
+  sysPassphraseNeeded: "دست‌کم دوازده نویسه وارد کنید و آن را دور از این سرور نگه دارید.",
   sysPassphrasePlain: "برای پشتیبان محلی بدون رمزنگاری خالی بگذارید.",
   sysBackupMade: "پشتیبان ساخته شد",
   sysBackupFailed: "پشتیبان‌گیری ناموفق بود",
@@ -653,6 +653,7 @@ export const faModules: Record<EnModulesKey, string> = {
 
 export const faEnums: Record<string, string> = {
   super_admin: "مدیر ارشد",
+  self_hosted: "میزبانی شخصی",
   registrar: "ثبت‌کننده آثار",
   curator: "کیوریتور",
   conservator: "مرمت‌گر",

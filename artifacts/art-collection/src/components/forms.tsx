@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Field, Options } from "@/components/kit";
 import { SearchableSelect } from "@/components/searchable-select";
-import { FormDialog, LocationSelect, useDone, useFS, type DP, type S } from "@/components/record-forms/shared";
+import { FormDialog, LocationSelect, useAuthoriser, useDone, useFS, type DP, type S } from "@/components/record-forms/shared";
 import { useAppRuntime } from "@/lib/settings-context";
 import { safeHref } from "@/lib/safe-url";
 import {
@@ -91,7 +91,8 @@ function PdfUploadField({
 }
 
 export function MovementForm({ open, onOpenChange, artworkId }: DP & { artworkId?: number }) {
-  const { f, setF, bind } = useFS({ artworkId: artworkId?.toString() ?? "", toLocationId: "", movedAt: today(), reason: "", authorizedBy: "", handlerName: "", plannedReturnDate: "", notes: "" });
+  const authoriser = useAuthoriser();
+  const { f, setF, bind } = useFS({ artworkId: artworkId?.toString() ?? "", toLocationId: "", movedAt: today(), reason: "", handlerName: "", plannedReturnDate: "", notes: "" });
   const m = useCreateMovement();
   const { t } = useAppRuntime();
   const moving = useGetArtwork(Number(f.artworkId), { query: { enabled: !!f.artworkId, queryKey: getGetArtworkQueryKey(Number(f.artworkId)) } });
@@ -104,7 +105,7 @@ export function MovementForm({ open, onOpenChange, artworkId }: DP & { artworkId
           toast({ title: say("Select object and destination"), variant: "destructive" });
           return;
         }
-        m.mutate({ data: { artworkId: Number(f.artworkId), toLocationId: Number(f.toLocationId), movedAt: n(f.movedAt), reason: f.reason.trim(), authorizedBy: f.authorizedBy.trim(), handlerName: n(f.handlerName), plannedReturnDate: n(f.plannedReturnDate), notes: n(f.notes) } }, done);
+        m.mutate({ data: { artworkId: Number(f.artworkId), toLocationId: Number(f.toLocationId), movedAt: n(f.movedAt), reason: f.reason.trim(), authorizedBy: authoriser.name, handlerName: n(f.handlerName), plannedReturnDate: n(f.plannedReturnDate), notes: n(f.notes) } }, done);
       }}>
       <div className="grid gap-4 sm:grid-cols-2">
         {!artworkId && <Field label={say("Object")} className="sm:col-span-2" help={say("Search and select the accessioned object being physically moved.")}><ArtworkSelect value={f.artworkId} onChange={(v) => setF((p) => ({ ...p, artworkId: v }))} /></Field>}
@@ -113,16 +114,16 @@ export function MovementForm({ open, onOpenChange, artworkId }: DP & { artworkId
         <Field label={say("Moved on")} help={say("Date the physical transfer took place.")}><input type="date" {...bind("movedAt")} /></Field>
         <Field label={say("Planned return")} help={say("Expected date the object should return to its Normal Location (leave blank for permanent relocation).")}><input type="date" {...bind("plannedReturnDate")} /></Field>
         <Field label={say("Reason")} className="sm:col-span-2" help={say("Operational reason for moving the work (exhibition hang, conservation check, photography, vault reorganization).")}><input required minLength={2} placeholder={say("Rotation into Gallery 3 hang")} {...bind("reason")} /></Field>
-        <Field label={say("Authorised by")} help={say("Registrar or curator who approved the move.")}><input required minLength={2} {...bind("authorizedBy")} /></Field>
         <Field label={say("Handler")} help={say("Art handler or technician who physically carried out the move.")}><input {...bind("handlerName")} /></Field>
         <Field label={say("Notes")} className="sm:col-span-2" help={say("Handling instructions, crate details, or observations during transit.")}><textarea {...bind("notes")} /></Field>
+        {authoriser.note}
       </div>
     </FormDialog>
   );
 }
 
 export function LocationForm({ open, onOpenChange }: DP) {
-  const { f, bind } = useFS({ code: "", name: "", locationType: "vault", building: "", floor: "", room: "", storageUnit: "", temperatureTargetC: "21", humidityTargetPct: "50", securityTier: "tier_1", notes: "" });
+  const { f, bind } = useFS({ code: "", name: "", locationType: "storage_vault", building: "", floor: "", room: "", storageUnit: "", temperatureTargetC: "21", humidityTargetPct: "50", securityTier: "tier_1_high_security", notes: "" });
   const m = useCreateLocation();
   const done = useDone(onOpenChange, say("Location registered"));
   return (
@@ -146,6 +147,7 @@ export function LocationForm({ open, onOpenChange }: DP) {
 }
 
 export function EntryExitForm({ open, onOpenChange, artworkId, defaultType = "entry", onCreated }: DP & { artworkId?: number; defaultType?: EntryExitInputRecordType; onCreated?: (artworkId: number) => void }) {
+  const authoriser = useAuthoriser();
   const { f, setF, bind } = useFS({
     recordType: defaultType,
     referenceNumber: "",
@@ -158,7 +160,6 @@ export function EntryExitForm({ open, onOpenChange, artworkId, defaultType = "en
     reason: defaultType === "entry" ? "deposit" : "dispatch",
     recordedDate: today(),
     returnDate: "",
-    authorizedBy: "",
 
     termsAccepted: "no",
     liabilityTerms: "",
@@ -216,7 +217,7 @@ export function EntryExitForm({ open, onOpenChange, artworkId, defaultType = "en
               reason: f.reason,
               recordedDate: f.recordedDate,
               returnDate: n(f.returnDate),
-              authorizedBy: f.authorizedBy.trim(),
+              authorizedBy: authoriser.name,
 
               termsAccepted: f.termsAccepted === "yes",
               liabilityTerms: n(f.liabilityTerms),
@@ -279,7 +280,7 @@ export function EntryExitForm({ open, onOpenChange, artworkId, defaultType = "en
         <Field label={say("Signed by staff")} help={say("Name of institution staff signatory on the receipt.")}><input {...bind("signedByStaff")} /></Field>
         <Field label={say("Liability & custody terms")} className="sm:col-span-2" help={say("Summary of insurance responsibility, time limits, and unclaimed-deposit terms.")}><input placeholder={say("Standard institutional custody terms apply; insured under nail-to-nail policy.")} {...bind("liabilityTerms")} /></Field>
         <Field label={say("Risk / handling notes")} className="sm:col-span-2" help={say("Known pests, hazards, fragile gilding, or special climate requirements noticed on arrival.")}><input {...bind("riskNotes")} /></Field>
-        <Field label={say("Authorised by")} className="sm:col-span-2" help={say("Staff member who inspected the transfer and authorized the receipt.")}><input required {...bind("authorizedBy")} /></Field>
+        {authoriser.note}
         <Field label={say("Notes")} className="sm:col-span-2" help={say("Condition on arrival/departure, crate condition, or special custody terms.")}><textarea {...bind("notes")} /></Field>
       </div>
     </FormDialog>

@@ -71,7 +71,7 @@ export default function Catalogue() {
       />
       <div className="mb-4 grid gap-2 md:grid-cols-[1.6fr_repeat(4,1fr)]">
         <div className="relative"><Search className="pointer-events-none absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" /><input className="inp !ps-9" placeholder={t("catSearchPlaceholder")} aria-label={t("catSearchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} data-testid="input-search" /></div>
-        <select className="inp" value={status} onChange={(e) => setStatus(e.target.value)} data-testid="select-status" aria-label={t("catAllStatuses")}><Options blank={t("catAllStatuses")} list={ARTWORK_STATUSES} /></select>
+        <select className="inp" value={status} onChange={(e) => setStatus(e.target.value)} data-testid="select-status" aria-label={t("catAllStatuses")}><Options blank={t("catAllStatuses")} list={ARTWORK_STATUSES.filter((s) => s !== "deaccessioned")} /><optgroup label={say("No longer in the collection")}><Options list={["deaccessioned"]} /></optgroup></select>
         <select className="inp" value={classification} onChange={(e) => setClassification(e.target.value)} data-testid="select-classification" aria-label={t("catAllClassifications")}><Options blank={t("catAllClassifications")} list={classifications} /></select>
         <select className="inp" value={grade} onChange={(e) => setGrade(e.target.value)} data-testid="select-grade" aria-label={t("catAnyCondition")}><Options blank={t("catAnyCondition")} list={GRADES} /></select>
         <select className="inp" value={loc} onChange={(e) => setLoc(e.target.value)} data-testid="select-location-filter" aria-label={t("catAnyLocation")}><option value="">{t("catAnyLocation")}</option>{locations?.map((l) => <option key={l.id} value={l.id}>{locationLabel(l)}</option>)}</select>
@@ -114,7 +114,7 @@ export default function Catalogue() {
                     <Td className="min-w-[200px]">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 shrink-0 overflow-hidden rounded-sm border border-border bg-muted">{a.imageUrl ? <img src={a.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" /> : <ImageOff className="m-3 h-4 w-4 text-muted-foreground" />}</div>
-                        <div className="min-w-0"><Link href={`/catalogue/${a.id}`} onClick={(e) => e.stopPropagation()} className="block truncate font-display text-[15px] hover:underline">{a.title}</Link><div className="truncate text-xs text-muted-foreground">{a.artistMaker}{a.creationDate && `, ${a.creationDate}`}</div></div>
+                        <div className="min-w-0"><Link href={`/catalogue/${a.id}`} onClick={(e) => e.stopPropagation()} title={a.title} className="block truncate font-display text-[15px] hover:underline">{a.title}</Link><div className="truncate text-xs text-muted-foreground">{a.artistMaker}{a.creationDate && `, ${a.creationDate}`}</div></div>
                       </div>
                     </Td>
                     <Td className="whitespace-nowrap text-muted-foreground">{tEnum(a.classification)}</Td>

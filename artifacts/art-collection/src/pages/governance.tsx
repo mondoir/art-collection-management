@@ -14,13 +14,14 @@ import { useHistoryState } from "@/lib/use-history-state";
 type Tab = "acquisitions" | "audits" | "plans" | "incidents";
 
 export default function GovernancePage() {
-  const { t } = useAppRuntime();
+  const { t, operator } = useAppRuntime();
+  const staff = operator?.user.role !== "viewer";
   const [tab, setTab] = useHistoryState<Tab>("governance.tab", "acquisitions");
   const lists = {
     acquisitions: usePages("acquisitions"),
     audits: usePages("location-audits"),
     plans: usePages("documentation-plans"),
-    incidents: usePages("incidents"),
+    incidents: usePages("incidents", {}, staff),
   };
   const tabs = [
     { id: "acquisitions", label: say("Acquisitions & Title"), icon: FileSignature },
@@ -32,7 +33,7 @@ export default function GovernancePage() {
     <Page>
       <PageHeader eyebrow={t("govEyebrow")} title={t("govTitle")} desc={t("govDesc")} />
       <div className="mb-5 flex flex-wrap gap-2 border-b border-border pb-3">
-        {tabs.map((item) => (
+        {tabs.filter((item) => staff || item.id !== "incidents").map((item) => (
           <Button key={item.id} size="sm" variant={tab === item.id ? "default" : "outline"} aria-pressed={tab === item.id} onClick={() => setTab(item.id)}>
             <item.icon className="me-1.5 h-3.5 w-3.5" />
             {item.label}
@@ -43,7 +44,7 @@ export default function GovernancePage() {
       {tab === "acquisitions" && <Acquisitions list={lists.acquisitions} />}
       {tab === "audits" && <LocationAudits list={lists.audits} />}
       {tab === "plans" && <Plans list={lists.plans} />}
-      {tab === "incidents" && <Incidents list={lists.incidents} />}
+      {tab === "incidents" && staff && <Incidents list={lists.incidents} />}
       <ListFooter list={lists[tab]} />
     </Page>
   );

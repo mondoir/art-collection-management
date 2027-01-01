@@ -6,9 +6,21 @@ import { Button } from "@/components/ui/button";
 import { say } from "@/lib/i18n/phrase";
 import { errMsg } from "@/lib/format";
 import { useAppRuntime } from "@/lib/settings-context";
-import { hasGap } from "../../../../../lib/provenance.mjs";
+import { gapYears, overlaps } from "../../../../../lib/provenance.mjs";
 import { certaintyLabel, listProvenance, methodLabel, moveEntry, removeEntry, type ProvenanceEntry } from "./api";
 import { ProvenanceForm } from "./entry-form";
+
+/** What the dates say about an entry and the ones above it. Nothing is refused: sources disagree. */
+function Notices({ earlier, entry }: { earlier: ProvenanceEntry[]; entry: ProvenanceEntry }) {
+  const previous = earlier.at(-1);
+  const gap = previous && gapYears(previous, entry);
+  return (
+    <>
+      {gap && <li className="py-2 font-medium text-destructive" data-testid="text-provenance-gap">{gap.from === gap.to ? say("Gap: nobody is recorded for {year}.", { year: gap.from }) : say("Gap: nobody is recorded from {from} to {to}.", gap)}</li>}
+      {earlier.some((other) => overlaps(other, entry)) && <li className="py-2 font-medium text-destructive" data-testid="text-provenance-overlap">{say("Check the dates: the next entry overlaps an earlier one.")}</li>}
+    </>
+  );
+}
 
 /** Who has owned the object, oldest first, with the years nobody can account for. */
 export function ArtworkProvenance({ artworkId }: { artworkId: number }) {
@@ -28,7 +40,7 @@ export function ArtworkProvenance({ artworkId }: { artworkId: number }) {
         <ol className="divide-y divide-border">
           {rows.map((entry, i) => (
             <Fragment key={entry.id}>
-              {i > 0 && hasGap(rows[i - 1]!, entry) && <li className="py-2 font-medium text-destructive" data-testid="text-provenance-gap">{say("Gap: these years are not accounted for.")}</li>}
+              <Notices earlier={rows.slice(0, i)} entry={entry} />
               <li className="flex flex-wrap items-start justify-between gap-2 py-2" data-testid={`row-provenance-${entry.id}`}>
                 <span className="min-w-0 flex-1 break-words">
                   <span className="eyebrow me-2">{methodLabel(entry.method)}</span>
@@ -40,7 +52,7 @@ export function ArtworkProvenance({ artworkId }: { artworkId: number }) {
                     {entry.place && <> · <bdi>{entry.place}</bdi></>} · {certaintyLabel(entry.certainty)}
                     {entry.isPublic && <> · {say("In exports")}</>}
                   </span>
-                  <span className="block text-muted-foreground">{entry.source ? <>{say("Source")}: <bdi>{entry.source}</bdi></> : say("No source recorded")}</span>
+                  <span className="block text-muted-foreground">{entry.restricted ? say("Source not shown to your role") : entry.source ? <>{say("Source")}: <bdi>{entry.source}</bdi></> : say("No source recorded")}</span>
                   {entry.note && <span className="block text-muted-foreground"><bdi>{entry.note}</bdi></span>}
                 </span>
                 {can && (

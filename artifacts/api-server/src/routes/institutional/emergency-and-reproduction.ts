@@ -10,6 +10,7 @@ import { withArtworkLabels } from "../../lib/artwork-labels";
 import { recordAuditEvent } from "../../lib/audit";
 import { today } from "../../lib/calendar-date";
 import { isoDateField, optTrimmed, EMERGENCY_TRANSITIONS, REPRODUCTION_TRANSITIONS, validateTransition, getArtworkStatus, locationExists } from "./shared";
+import { staffOnly } from "../../lib/viewer-scope";
 
 const router: IRouter = Router();
 
@@ -40,7 +41,7 @@ const patchEmergencySchema = z.object({
   ownerName: optTrimmed,
 });
 
-router.get("/emergency-plans", async (req, res, next) => {
+router.get("/emergency-plans", staffOnly, async (req, res, next) => {
   try {
     const rows = await listPage(req, res, emergencyPlansTable, emergencyPlansTable.updatedAt);
     res.json(rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString(), updatedAt: r.updatedAt.toISOString() })));

@@ -10,6 +10,8 @@ import { INTEGRATION_LOCK, type Executor } from "./integration-store";
 const NAME = "recovery";
 const CONTEXT = secretContext(NAME as Integration, {});
 export const MIN_PASSPHRASE = 8;
+/** For a passphrase typed for one new backup. Keys already in use keep working. */
+export const MIN_MANUAL_PASSPHRASE = 12;
 /** A new key entered in the application has to resist guessing. */
 export const NEW_PASSPHRASE = 20;
 

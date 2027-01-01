@@ -65,6 +65,8 @@ function formatApiKey(k: typeof apiKeysTable.$inferSelect) {
 }
 
 // --- Internal Scoped API Key Management ---
+const KEY_SCOPES = ["read:published", "read:artworks", "read:manifest", "read:media", "read:all", "public:read", "*"];
+
 publishingAdminRouter.get("/api-keys", requirePermission("canManageApiKeys"), async (_req, res, next) => {
   try {
     const rows = await db.select().from(apiKeysTable).orderBy(desc(apiKeysTable.createdAt));
@@ -93,6 +95,15 @@ publishingAdminRouter.post("/api-keys", requirePermission("canManageApiKeys"), a
     const plaintextKey = `mcm_live_${randomToken}`;
     const keyPrefix = plaintextKey.slice(0, 18);
     const keyHash = hashApiKey(plaintextKey);
+    if (parsed.data.scopes.split(/[\s,]+/).some((scope) => scope && !KEY_SCOPES.includes(scope.toLowerCase()))) {
+      res.status(400).json({ error: "Choose a scope from the list.", code: "VALIDATION_ERROR" });
+      return;
+    }
+    const unknown = parsed.data.scopes.split(/[\s,]+/).filter((scope) => scope && !KEY_SCOPES.includes(scope));
+    if (unknown.length) {
+      res.status(400).json({ error: "Choose a scope from the list.", code: "VALIDATION_ERROR" });
+      return;
+    }
     const expiresAt = parsed.data.expiresAt ? new Date(parsed.data.expiresAt) : null;
 
     const created = await db.transaction(async (tx) => {

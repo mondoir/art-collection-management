@@ -1,5 +1,5 @@
 // Europeana Data Model, external RDF/XML: one object, its aggregation and picture.
-import { el, leaf, link } from "./xml";
+import { el, escape, leaf, link } from "./xml";
 import { makersOf, namesIn, type ExportRecord, type ExportSource } from "./record";
 
 export const EDM_NS = 'xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:edm="http://www.europeana.eu/schemas/edm/" xmlns:ore="http://www.openarchives.org/ore/terms/"';
@@ -32,7 +32,7 @@ function parts(record: ExportRecord, source: ExportSource) {
   ], { "rdf:about": about });
   return [
     cho,
-    `<edm:WebResource rdf:about="${record.imageUrl}">${link("edm:rights", record.rightsUri)}</edm:WebResource>`,
+    `<edm:WebResource rdf:about="${escape(record.imageUrl ?? "")}">${link("edm:rights", record.rightsUri)}</edm:WebResource>`,
     el("ore:Aggregation", [
       link("edm:aggregatedCHO", about),
       leaf("edm:dataProvider", source.organisation),

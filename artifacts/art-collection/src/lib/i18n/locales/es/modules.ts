@@ -186,7 +186,7 @@ export const esModules: Record<EnModulesKey, string> = {
   settingsPanelEyebrow: "Instalación activa",
   settingsOrgName: "Nombre de la institución / organización",
   settingsLanguage: "Idioma de la interfaz",
-  settingsLanguageHint: "Se aplica de inmediato en toda la aplicación, informes y dirección RTL/LTR. Predeterminado configurable mediante MONDOIR_DEFAULT_LANGUAGE.",
+  settingsLanguageHint: "Se aplica al guardar, en toda la aplicación, informes y dirección RTL/LTR. Predeterminado configurable mediante MONDOIR_DEFAULT_LANGUAGE.",
   settingsCountry: "País / Región",
   settingsTimezone: "Zona horaria",
   settingsCurrency: "Divisa",
@@ -559,7 +559,7 @@ export const esModules: Record<EnModulesKey, string> = {
   sysBackupNow: "Copiar ahora",
   sysPassphrase: "Frase de recuperación",
   sysPassphraseServer: "Déjelo vacío para usar la clave del servidor.",
-  sysPassphraseNeeded: "Escriba al menos ocho caracteres y guárdelos fuera de este servidor.",
+  sysPassphraseNeeded: "Escriba al menos doce caracteres y guárdelos fuera de este servidor.",
   sysPassphrasePlain: "Déjelo vacío para una copia local sin cifrar.",
   sysBackupMade: "Copia creada",
   sysBackupFailed: "La copia ha fallado",
@@ -653,6 +653,7 @@ export const esModules: Record<EnModulesKey, string> = {
 
 export const esEnums: Record<string, string> = {
   super_admin: "Super Admin",
+  self_hosted: "Autoalojado",
   registrar: "Registrador",
   curator: "Curador",
   conservator: "Restaurador",

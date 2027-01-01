@@ -13,7 +13,7 @@ export const arCore: Record<EnCoreKey, string> = {
   navGroupHelp: "المساعدة",
   navOverview: "نظرة عامة",
   navIntake: "الاستلام وقائمة الانتظار",
-  navCatalogue: "سجل الاقتناء",
+  navCatalogue: "الفهرس",
   navLocations: "المواقع والحركة",
   navEntryExit: "الدخول والخروج",
   navScan: "الملصقات والمسح",
@@ -223,7 +223,7 @@ export const arCore: Record<EnCoreKey, string> = {
 
   // Catalogue
   catEyebrow: "أمين السجل : الاقتناء والتقييد والفهرسة",
-  catTitle: "سجل الاقتناء",
+  catTitle: "الفهرس",
   catDesc: "كل قطعة في عهدتك، سواء أكانت مسجّلة في المجموعة أم محفوظة مؤقتاً.",
   catAddBtn: "تقييد قطعة",
   catSearchPlaceholder: "العنوان أو الفنان أو رقم الاقتناء",
@@ -245,7 +245,7 @@ export const arCore: Record<EnCoreKey, string> = {
   catClearFilters: "مسح المرشحات",
 
   // Artwork Detail
-  artBack: "سجل الاقتناء",
+  artBack: "الفهرس",
   artNoPhoto: "لا توجد صورة محفوظة",
   artRecordedValuation: "التقييم المسجل",
   artDeaccession: "شطب من الاقتناء",

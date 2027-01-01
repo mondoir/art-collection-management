@@ -1,6 +1,7 @@
 import { say } from "@/lib/i18n/phrase";
 import { endSession } from "@/lib/sign-out";
 import { useEffect, useState, type ReactNode } from "react";
+import * as Drawer from "@radix-ui/react-dialog";
 import { SessionsDialog } from "@/components/users/sessions-dialog";
 import { usePresence } from "@/hooks/use-presence";
 import { Link, useLocation } from "wouter";
@@ -202,29 +203,23 @@ export function Shell({ instanceInfo, children }: { instanceInfo: InstanceInfo; 
 
   return (
     <div className="flex min-h-[100dvh]">
+      <a href="#main-content" onClick={(e) => { e.preventDefault(); document.getElementById("main-content")?.focus(); }} className="sr-only rounded bg-primary px-3 py-2 text-sm text-primary-foreground focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60]">{say("Skip to content")}</a>
       <aside className="sticky top-0 hidden h-[100dvh] w-64 shrink-0 flex-col bg-sidebar lg:flex">
         {brand}
         {nav}
         {badge}
       </aside>
-      {open && (
-        <div
-          className="fixed inset-0 z-50 lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t("brandName")}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setOpen(false);
-          }}
-        >
-          <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <aside className="relative flex h-full w-72 max-w-[85vw] flex-col bg-sidebar">
+      <Drawer.Root open={open} onOpenChange={setOpen}>
+        <Drawer.Portal>
+          <Drawer.Overlay className="fixed inset-0 z-50 bg-black/40 lg:hidden" />
+          <Drawer.Content className="fixed inset-y-0 start-0 z-50 flex w-72 max-w-[85vw] flex-col bg-sidebar lg:hidden" aria-describedby={undefined}>
+            <Drawer.Title className="sr-only">{t("brandName")}</Drawer.Title>
             {brand}
             {nav}
             {badge}
-          </aside>
-        </div>
-      )}
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center justify-between border-b border-border bg-sidebar px-4 py-3 lg:hidden">
           <Link href="/" className="flex items-center gap-2.5 text-sidebar-foreground">
@@ -322,7 +317,7 @@ export function Shell({ instanceInfo, children }: { instanceInfo: InstanceInfo; 
             </div>
           </div>
         )}
-        <main className="flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
         <footer className="border-t border-border/70 px-6 md:px-10 py-3 text-[11px] text-muted-foreground flex flex-wrap items-center justify-between gap-2">
           <span>{t("footerLegalNotice")}</span>
           <div className="flex items-center gap-3">

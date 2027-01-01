@@ -12,7 +12,7 @@ export const deCore: Record<EnCoreKey, string> = {
   navGroupHelp: "Hilfe",
   navOverview: "Übersicht",
   navIntake: "Eingang & Rückstand",
-  navCatalogue: "Inventarbuch",
+  navCatalogue: "Katalog",
   navLocations: "Standorte",
   navEntryExit: "Ein- und Ausgänge",
   navScan: "Etiketten und Scannen",
@@ -215,7 +215,7 @@ export const deCore: Record<EnCoreKey, string> = {
   dashNoActivity: "Noch keine Aktivitäten erfasst",
 
   catEyebrow: "Registrar : Erwerbung, Inventarisierung & Katalogisierung",
-  catTitle: "Inventarbuch",
+  catTitle: "Katalog",
   catDesc: "Alle Objekte in Ihrer Obhut, ob inventarisiert oder nur vorübergehend verwahrt.",
   catAddBtn: "Objekt inventarisieren",
   catSearchPlaceholder: "Titel, Künstler oder Inventarnummer",
@@ -236,7 +236,7 @@ export const deCore: Record<EnCoreKey, string> = {
   catEmptyAll: "Das Register ist leer",
   catClearFilters: "Filter zurücksetzen",
 
-  artBack: "Inventarbuch",
+  artBack: "Katalog",
   artNoPhoto: "Kein Foto hinterlegt",
   artRecordedValuation: "Erfasste Bewertung",
   artDeaccession: "Deakzessionieren",

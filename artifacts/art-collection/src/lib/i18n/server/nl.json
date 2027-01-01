@@ -921,4 +921,8 @@
 "An accession number is changed by renumbering the object.":"Een inventarisnummer wijzig je door het object te hernummeren.",
 "Status changes through movements, loans and disposal.":"De status wijzigt via verplaatsingen, bruiklenen en afstoting.",
 "Legal status changes through acquisition, loans and disposal.":"De juridische status wijzigt via verwerving, bruiklenen en afstoting.",
-"An object is verified by a location count.":"Een object wordt geverifieerd met een locatietelling."}
+"An object is verified by a location count.":"Een object wordt geverifieerd met een locatietelling.",
+"Choose a location type from the list.":"Kies een locatietype uit de lijst.",
+"That number already belongs, or once belonged, to another record.":"Dat nummer is of was al van een andere registratie.",
+"Choose a scope from the list.":"Kies een bereik uit de lijst.",
+"Your role does not include this information.":"Uw rol omvat deze informatie niet."}

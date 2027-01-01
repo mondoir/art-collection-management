@@ -10,7 +10,7 @@ import { PROVENANCE_CERTAINTY, PROVENANCE_METHODS } from "../../../../../lib/pro
 import { certaintyLabel, methodLabel, saveEntry, type ProvenanceEntry } from "./api";
 
 const blank = (entry: ProvenanceEntry | null) => ({
-  ownerName: entry?.ownerName ?? "", method: entry?.method ?? "purchase", certainty: entry?.certainty ?? "certain", dateFrom: entry?.dateFrom ?? "",
+  ownerName: entry?.ownerName ?? "", method: entry?.method ?? "", certainty: entry?.certainty ?? "", dateFrom: entry?.dateFrom ?? "",
   dateTo: entry?.dateTo ?? "", place: entry?.place ?? "", source: entry?.source ?? "", note: entry?.note ?? "", isPublic: entry?.isPublic ?? false,
 });
 
@@ -47,10 +47,10 @@ export function ProvenanceForm({ artworkId, entry, onSaved, onCancel }: {
           : <AuthorityPicker label={say("Search by name")} kinds={["person", "organisation"]} value={record} onChange={pick} />}
       </div>
       <Field label={say("How it passed to this owner")}>
-        <select {...bind("method")} data-testid="select-provenance-method">{PROVENANCE_METHODS.map((m) => <option key={m} value={m}>{methodLabel(m)}</option>)}</select>
+        <select {...bind("method")} data-testid="select-provenance-method" required><option value="">{say("Choose")}</option>{PROVENANCE_METHODS.map((m) => <option key={m} value={m}>{methodLabel(m)}</option>)}</select>
       </Field>
       <Field label={say("How certain")}>
-        <select {...bind("certainty")}>{PROVENANCE_CERTAINTY.map((c) => <option key={c} value={c}>{certaintyLabel(c)}</option>)}</select>
+        <select {...bind("certainty")} data-testid="select-provenance-certainty" required><option value="">{say("Choose")}</option>{PROVENANCE_CERTAINTY.map((c) => <option key={c} value={c}>{certaintyLabel(c)}</option>)}</select>
       </Field>
       <Field label={say("From")} hint={say("A year, a year and month, or a full date.")}><input {...bind("dateFrom")} dir="ltr" placeholder="1931" maxLength={10} /></Field>
       <Field label={say("To")}><input {...bind("dateTo")} dir="ltr" placeholder="1954-06" maxLength={10} /></Field>

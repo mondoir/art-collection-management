@@ -187,7 +187,7 @@ export const enModules = {
   settingsPanelEyebrow: "Active installation",
   settingsOrgName: "Institution / Organisation name",
   settingsLanguage: "Interface language",
-  settingsLanguageHint: "Applies immediately across the entire workstation, reports, and RTL/LTR layout. Deployment default can be pre-configured via MONDOIR_DEFAULT_LANGUAGE.",
+  settingsLanguageHint: "Applies when you save, across the entire workstation, reports, and RTL/LTR layout. Deployment default can be pre-configured via MONDOIR_DEFAULT_LANGUAGE.",
   settingsCountry: "Country / Region",
   settingsTimezone: "Timezone",
   settingsCurrency: "Currency",
@@ -571,7 +571,7 @@ export const enModules = {
   sysBackupNow: "Back up now",
   sysPassphrase: "Recovery passphrase",
   sysPassphraseServer: "Leave blank to use the server recovery key.",
-  sysPassphraseNeeded: "Enter at least eight characters and keep them away from this server.",
+  sysPassphraseNeeded: "Enter at least twelve characters and keep them away from this server.",
   sysPassphrasePlain: "Leave blank to make an unencrypted local backup.",
   sysBackupMade: "Backup made",
   sysBackupFailed: "Backup failed",
@@ -668,6 +668,7 @@ export type EnModulesKey = keyof typeof enModules;
 export const enEnums: Record<string, string> = {
   // Roles
   super_admin: "Super Admin",
+  self_hosted: "Self-Hosted",
   registrar: "Registrar",
   curator: "Curator",
   conservator: "Conservator",

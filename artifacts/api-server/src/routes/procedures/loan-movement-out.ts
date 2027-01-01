@@ -4,6 +4,7 @@ import { generateNextEntryExitRef } from "./shared";
 import { borrowerLocation } from "../../lib/borrower-location";
 
 import type { LoanMovement } from "./loan-movement";
+import { custodyStatusAt } from "../../../../../lib/catalogue-vocabulary.mjs";
 
 export async function dispatchLoanOut({ tx, row, targetArtIds, targetArts, todayDate, actorName }: LoanMovement): Promise<void> {
   const borrowerId = await borrowerLocation(tx, row);
@@ -110,12 +111,7 @@ export async function returnLoanOut({ tx, raw, row, targetArtIds, targetArts, to
         { statusCode: 400, code: "INVALID_RETURN_LOCATION" },
       );
     }
-    const derivedReturnStatus =
-      retLoc.locationType === "gallery"
-        ? "on_display"
-        : retLoc.locationType === "conservation_lab"
-          ? "in_conservation"
-          : "in_storage";
+    const derivedReturnStatus = custodyStatusAt(retLoc.locationType);
     await tx.insert(movementsTable).values({
       artworkId: a.id,
       fromLocationId: a.currentLocationId ?? null,

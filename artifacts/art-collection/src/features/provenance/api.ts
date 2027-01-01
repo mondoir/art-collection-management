@@ -5,6 +5,8 @@ import type { ProvenanceCertainty, ProvenanceMethod } from "../../../../../lib/p
 export type ProvenanceEntry = {
   id: number; position: number; ownerName: string; authorityId: number | null; method: ProvenanceMethod; certainty: ProvenanceCertainty;
   dateFrom: string | null; dateTo: string | null; place: string | null; source: string | null; note: string | null; isPublic: boolean; updatedAt: string;
+  /** The source and note are not shown to this account. */
+  restricted?: boolean;
 };
 
 const url = (artworkId: number, rest = "") => `/artworks/${artworkId}/provenance${rest}`;

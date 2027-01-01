@@ -12,7 +12,7 @@ export const itCore: Record<EnCoreKey, string> = {
   navGroupHelp: "Aiuto",
   navOverview: "Panoramica",
   navIntake: "Acquisizioni e arretrati",
-  navCatalogue: "Registro di inventario",
+  navCatalogue: "Catalogo",
   navLocations: "Ubicazioni",
   navEntryExit: "Entrate e uscite",
   navScan: "Etichette e scansione",
@@ -215,7 +215,7 @@ export const itCore: Record<EnCoreKey, string> = {
   dashNoActivity: "Nessuna attività registrata",
 
   catEyebrow: "Registrar : Acquisizione, inventario e catalogazione",
-  catTitle: "Registro di inventario",
+  catTitle: "Catalogo",
   catDesc: "Tutti gli oggetti in custodia, inventariati o ricevuti temporaneamente.",
   catAddBtn: "Inventaria opera",
   catSearchPlaceholder: "Titolo, artista o numero di inventario",
@@ -236,7 +236,7 @@ export const itCore: Record<EnCoreKey, string> = {
   catEmptyAll: "Il registro è vuoto",
   catClearFilters: "Cancella filtri",
 
-  artBack: "Registro di inventario",
+  artBack: "Catalogo",
   artNoPhoto: "Nessuna fotografia in archivio",
   artRecordedValuation: "Valutazione registrata",
   artDeaccession: "Dismetti dall'inventario",

@@ -12,6 +12,12 @@ import { SearchableSelect } from "@/components/searchable-select";
 import { useRefresh } from "@/lib/use-refresh";
 import { errMsg } from "@/lib/format";
 
+/** The server records whoever is signed in, so the name is shown and not asked for. */
+export function useAuthoriser() {
+  const name = useAppRuntime().operator?.user.fullName ?? "";
+  return { name, note: <p className="text-sm text-muted-foreground sm:col-span-2" data-testid="text-authoriser">{say("Recorded as authorised by {name}.", { name })}</p> };
+}
+
 export type S = Record<string, string>;
 export function useFS(init: S) {
   const [f, setF] = useState<S>(init);

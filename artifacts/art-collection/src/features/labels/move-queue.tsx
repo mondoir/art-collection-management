@@ -7,6 +7,7 @@ import { Field, Panel } from "@/components/kit";
 import { apiJson } from "@/components/system-ops/types";
 import { say } from "@/lib/i18n/phrase";
 import { errMsg, today } from "@/lib/format";
+import { useAuthoriser } from "@/components/record-forms/shared";
 import { useAppRuntime } from "@/lib/settings-context";
 import { resolveScan } from "./api";
 import { Scanner } from "./scanner";
@@ -15,12 +16,11 @@ type Item = { id: number; number: string; title: string; state: "waiting" | "mov
 
 /** Scan several objects, then record one movement for each to the chosen place. */
 export function MoveQueue() {
-  const { operator } = useAppRuntime();
   const { data: locations = [] } = useListLocations();
   const client = useQueryClient();
   const [to, setTo] = useState("");
   const [reason, setReason] = useState("");
-  const [authorizedBy, setAuthorizedBy] = useState(operator?.user.fullName ?? "");
+  const authoriser = useAuthoriser();
   const [items, setItems] = useState<Item[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -49,7 +49,7 @@ export function MoveQueue() {
     for (const item of waiting) {
       let next: Item;
       try {
-        await apiJson("/movements", { method: "POST", body: JSON.stringify({ artworkId: item.id, toLocationId: Number(to), movedAt: today(), reason: reason.trim(), authorizedBy: authorizedBy.trim() }) });
+        await apiJson("/movements", { method: "POST", body: JSON.stringify({ artworkId: item.id, toLocationId: Number(to), movedAt: today(), reason: reason.trim(), authorizedBy: authoriser.name }) });
         next = { ...item, state: "moved", problem: undefined };
       } catch (error) {
         next = { ...item, state: "failed", problem: errMsg(error) };
@@ -73,7 +73,7 @@ export function MoveQueue() {
             </select>
           </Field>
           <Field label={say("Reason for the move")}><input className="inp" value={reason} onChange={(e) => setReason(e.target.value)} data-testid="input-move-reason" /></Field>
-          <Field label={say("Authorised by")}><input className="inp" value={authorizedBy} onChange={(e) => setAuthorizedBy(e.target.value)} data-testid="input-move-authority" /></Field>
+          {authoriser.note}
         </div>
         <ul className="divide-y divide-border">
           {items.map((item) => (
@@ -87,7 +87,7 @@ export function MoveQueue() {
             </li>
           ))}
         </ul>
-        <Button className="min-h-11" disabled={busy || !to || !waiting.length || reason.trim().length < 2 || authorizedBy.trim().length < 2} onClick={() => void record()} data-testid="button-record-moves">
+        <Button className="min-h-11" disabled={busy || !to || !waiting.length || reason.trim().length < 2} onClick={() => void record()} data-testid="button-record-moves">
           {say("Record {count} movements", { count: waiting.length })}
         </Button>
       </div>

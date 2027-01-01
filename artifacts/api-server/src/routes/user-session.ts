@@ -17,6 +17,7 @@ import {
   verifyPassword,
 } from "../lib/auth";
 import { recordAuditEvent } from "../lib/audit";
+import { recordFailedCredential } from "../lib/credential-failures";
 export const sessionRouter: IRouter = Router();
 const ChangePasswordBody = {
   safeParse(
@@ -127,6 +128,9 @@ sessionRouter.post("/auth/change-password", requireAuth, requireCsrf, capacity("
 
       return { ok: true as const, session };
     });
+
+    // Counted once the transaction has released the account row.
+    if (!changeResult.ok && changeResult.code === "INVALID_CREDENTIALS") await recordFailedCredential(req, op.id);
 
     if (!changeResult.ok) {
       res.status(changeResult.status).json({ error: changeResult.error, code: changeResult.code });

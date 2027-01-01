@@ -1,5 +1,6 @@
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
+import { today } from "./calendar-date";
 /**
  * Institutional sequential accession numbering:
  * - Four-digit year of accession followed by a running integer with NO leading zeros (e.g. 2026.1, 2026.2, 2026.3).
@@ -16,7 +17,7 @@ export async function generateNextAccessionNumber(
     targetYear >= 1900 &&
     targetYear <= 2999
       ? targetYear
-      : new Date().getFullYear();
+      : Number(today().slice(0, 4));
 
   const result = await executor.execute<{ accessionNumber: string }>(sql`
    SELECT DISTINCT numbers.value as "accessionNumber" FROM (
@@ -53,4 +54,19 @@ export async function generateNextAccessionNumber(
     candidate = `${year}.${nextSeq}`;
   }
   return candidate;
+}
+
+/** Whether another record holds this number now or held it before a renumbering. */
+export async function numberInUse(executor: Pick<typeof db, "execute">, number: string, artworkId: number) {
+  const former = `previous: ${number}`.toLowerCase();
+  const found = await executor.execute(sql`
+    SELECT 1 FROM (
+      SELECT register_id, object_number, accession_number, other_numbers FROM artworks
+      UNION ALL SELECT register_id, object_number, accession_number, other_numbers FROM permanent_register
+    ) AS held
+    WHERE held.register_id IS DISTINCT FROM (SELECT register_id FROM artworks WHERE id = ${artworkId})
+      AND (lower(held.object_number) = lower(${number}) OR lower(held.accession_number) = lower(${number})
+        OR ${former} = ANY(string_to_array(lower(held.other_numbers), '; ')))
+    LIMIT 1`);
+  return found.rows.length > 0;
 }

@@ -13,7 +13,7 @@ export const faCore: Record<EnCoreKey, string> = {
   navGroupHelp: "راهنما",
   navOverview: "نمای کلی",
   navIntake: "پذیرش و صف ثبت",
-  navCatalogue: "دفتر ثبت آثار",
+  navCatalogue: "فهرست آثار",
   navLocations: "مکان‌ها و جابه‌جایی",
   navEntryExit: "ورود و خروج",
   navScan: "برچسب‌ها و اسکن",
@@ -223,7 +223,7 @@ export const faCore: Record<EnCoreKey, string> = {
 
   // Catalogue
   catEyebrow: "ثبت : تملک، شماره‌گذاری و فهرست‌نویسی",
-  catTitle: "دفتر ثبت آثار",
+  catTitle: "فهرست آثار",
   catDesc: "همهٔ اشیای تحت نگهداری شما، چه ثبت‌شده در مجموعه و چه موقت.",
   catAddBtn: "ثبت اثر جدید",
   catSearchPlaceholder: "عنوان، هنرمند یا شماره ثبت",
@@ -245,7 +245,7 @@ export const faCore: Record<EnCoreKey, string> = {
   catClearFilters: "پاک کردن فیلترها",
 
   // Artwork Detail
-  artBack: "دفتر ثبت آثار",
+  artBack: "فهرست آثار",
   artNoPhoto: "تصویری ثبت نشده است",
   artRecordedValuation: "ارزش ثبت‌شده",
   artDeaccession: "خروج از ثبت رسمی",

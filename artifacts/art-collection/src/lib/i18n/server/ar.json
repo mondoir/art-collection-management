@@ -921,4 +921,8 @@
 "An accession number is changed by renumbering the object.":"يُغيَّر رقم الاقتناء بإعادة ترقيم العمل.",
 "Status changes through movements, loans and disposal.":"تتغير الحالة عبر الحركات والإعارات والتصرف.",
 "Legal status changes through acquisition, loans and disposal.":"يتغير الوضع القانوني عبر الاقتناء والإعارات والتصرف.",
-"An object is verified by a location count.":"يجري التحقق من العمل بجرد الموقع."}
+"An object is verified by a location count.":"يجري التحقق من العمل بجرد الموقع.",
+"Choose a location type from the list.":"اختر نوع الموقع من القائمة.",
+"That number already belongs, or once belonged, to another record.":"هذا الرقم يخص سجلاً آخر أو كان يخصه.",
+"Choose a scope from the list.":"اختر نطاقاً من القائمة.",
+"Your role does not include this information.":"دورك لا يشمل هذه المعلومات."}

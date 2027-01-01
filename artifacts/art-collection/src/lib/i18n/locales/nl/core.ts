@@ -12,7 +12,7 @@ export const nlCore: Record<EnCoreKey, string> = {
   navGroupHelp: "Help",
   navOverview: "Overzicht",
   navIntake: "Inname & achterstand",
-  navCatalogue: "Inventarisregister",
+  navCatalogue: "Catalogus",
   navLocations: "Locaties",
   navEntryExit: "In- en uitgang",
   navScan: "Labels en scannen",
@@ -215,7 +215,7 @@ export const nlCore: Record<EnCoreKey, string> = {
   dashNoActivity: "Nog geen activiteit geregistreerd",
 
   catEyebrow: "Registrar : Verwerving, inventarisatie en catalogisering",
-  catTitle: "Inventarisregister",
+  catTitle: "Catalogus",
   catDesc: "Alle objecten onder uw beheer, geïnventariseerd of tijdelijk in bewaring.",
   catAddBtn: "Object inventariseren",
   catSearchPlaceholder: "Titel, maker of inventarisnummer",
@@ -236,7 +236,7 @@ export const nlCore: Record<EnCoreKey, string> = {
   catEmptyAll: "Het register is leeg",
   catClearFilters: "Filters wissen",
 
-  artBack: "Inventarisregister",
+  artBack: "Catalogus",
   artNoPhoto: "Geen foto beschikbaar",
   artRecordedValuation: "Geregistreerde taxatie",
   artDeaccession: "Afstoten",

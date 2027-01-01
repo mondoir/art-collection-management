@@ -25,10 +25,9 @@ The demo runs in your browser with a fictional collection and shows its version 
 *The catalogue, with invented records and generated pictures.*
 
 <!-- release-notes:start -->
-## What's new in 1.2.0
+## What's new in 1.2.1
 
-- Record who has owned each object, with dates, sources, certainty and visible gaps.
-- Faults found by two independent reviews of 1.1.1 are fixed.
+- Fixes from two outside audits of 1.2.0: custody status after a move, clearer ownership history, and private sources hidden from Viewers.
 
 Released 2027-01-01. [Full changelog](CHANGELOG.md).
 <!-- release-notes:end -->

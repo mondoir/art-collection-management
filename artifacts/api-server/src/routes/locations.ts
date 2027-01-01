@@ -8,10 +8,12 @@ import {
 import { recordAuditEvent } from "../lib/audit";
 import { requirePermission } from "../lib/auth";
 import { isCalendarDate, today } from "../lib/calendar-date";
+import { custodyStatusAt, LOCATION_TYPES, locationWord } from "../../../../lib/catalogue-vocabulary.mjs";
+import { isViewer, placeForViewer } from "../lib/viewer-scope";
 
 const router: IRouter = Router();
 
-router.get("/locations", async (_req, res, next) => {
+router.get("/locations", async (req, res, next) => {
   try {
     const [locations, held] = await Promise.all([
       db
@@ -29,7 +31,7 @@ router.get("/locations", async (_req, res, next) => {
 
     res.json(
       locations.map((loc) => ({
-        ...loc,
+        ...(isViewer(req) ? placeForViewer(loc) : loc),
         objectCount: countMap.get(loc.id) ?? 0,
         createdAt: loc.createdAt.toISOString(),
       })),
@@ -47,20 +49,26 @@ router.post("/locations", requirePermission("canMutateCatalogue"), async (req, r
       return;
     }
 
+    const locationType = locationWord(parsed.data.locationType);
+    if (!LOCATION_TYPES.includes(locationType)) {
+      res.status(400).json({ error: "Choose a location type from the list.", code: "VALIDATION_ERROR" });
+      return;
+    }
+
     const created = await db.transaction(async (tx) => {
       const [row] = await tx
         .insert(locationsTable)
         .values({
           code: parsed.data.code.trim().toUpperCase(),
           name: parsed.data.name.trim(),
-          locationType: parsed.data.locationType,
+          locationType,
           building: parsed.data.building.trim(),
           floor: parsed.data.floor ?? null,
           room: parsed.data.room ?? null,
           storageUnit: parsed.data.storageUnit ?? null,
           temperatureTargetC: parsed.data.temperatureTargetC ?? null,
           humidityTargetPct: parsed.data.humidityTargetPct ?? null,
-          securityTier: parsed.data.securityTier,
+          securityTier: locationWord(parsed.data.securityTier),
           notes: parsed.data.notes ?? null,
         })
         .returning();
@@ -190,10 +198,7 @@ router.post("/movements", requirePermission("canMutateCatalogue"), async (req, r
         derivedFromLocationId = priorMove?.toLocationId ?? null;
       }
 
-      let nextStatus = art.status;
-      if (targetLoc.locationType === "gallery") nextStatus = "on_display";
-      else if (targetLoc.locationType === "storage_vault" || targetLoc.locationType === "storage") nextStatus = "in_storage";
-      else if (targetLoc.locationType === "conservation_lab") nextStatus = "in_conservation";
+      const nextStatus = custodyStatusAt(targetLoc.locationType);
 
       const [mov] = await tx
         .insert(movementsTable)

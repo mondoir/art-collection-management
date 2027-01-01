@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { say } from "@/lib/i18n/phrase";
 import { useAppRuntime } from "@/lib/settings-context";
 
 export const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
@@ -153,23 +154,23 @@ export function TablePaginationFooter({
               type="button"
               variant="outline"
               size="sm"
-              className="h-7 w-7 p-0"
+              className="h-9 w-9 p-0"
               disabled={page <= 1}
               onClick={() => onPageChange(1)}
-              aria-label={t("previousPage")}
+              aria-label={say("First page")}
             >
-              <ChevronsLeft className="h-3.5 w-3.5" />
+              <ChevronsLeft className="h-3.5 w-3.5 rtl:rotate-180" />
             </Button>
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="h-7 w-7 p-0"
+              className="h-9 w-9 p-0"
               disabled={page <= 1}
               onClick={() => onPageChange(page - 1)}
               aria-label={t("previousPage")}
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
+              <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180" />
             </Button>
             <span className="px-2 font-mono text-[11px] text-foreground">
               {page} / {totalPages}
@@ -178,23 +179,23 @@ export function TablePaginationFooter({
               type="button"
               variant="outline"
               size="sm"
-              className="h-7 w-7 p-0"
+              className="h-9 w-9 p-0"
               disabled={page >= totalPages}
               onClick={() => onPageChange(page + 1)}
               aria-label={t("nextPage")}
             >
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
             </Button>
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="h-7 w-7 p-0"
+              className="h-9 w-9 p-0"
               disabled={page >= totalPages}
               onClick={() => onPageChange(totalPages)}
-              aria-label={t("nextPage")}
+              aria-label={say("Last page")}
             >
-              <ChevronsRight className="h-3.5 w-3.5" />
+              <ChevronsRight className="h-3.5 w-3.5 rtl:rotate-180" />
             </Button>
           </div>
         )}

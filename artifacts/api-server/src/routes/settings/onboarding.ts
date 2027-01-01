@@ -210,7 +210,7 @@ router.post("/onboarding/complete", requirePermission("canManageSettings"), asyn
             room: loc.room || null,
             temperatureTargetC: loc.climateControlled ? 20 : null,
             humidityTargetPct: loc.climateControlled ? 50 : null,
-            securityTier: loc.locationType === "storage_vault" ? "tier_1_vault" : "tier_2_restricted",
+            securityTier: loc.locationType === "storage_vault" ? "tier_1_high_security" : "tier_2_restricted",
           });
           locationsCreated += 1;
         }

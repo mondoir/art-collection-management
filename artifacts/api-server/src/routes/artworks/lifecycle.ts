@@ -8,6 +8,7 @@ import { recordAuditEvent } from "../../lib/audit";
 import { requirePermission } from "../../lib/auth";
 import { invalidateReview, nameRightsActor } from "../../lib/publication-policy";
 import { isPgUniqueViolation } from "./shared";
+import { numberInUse } from "../../lib/register-number";
 
 const router: IRouter = Router();
 
@@ -254,6 +255,9 @@ router.post("/artworks/:id/renumber", requirePermission("canManageSettings"), as
       }
 
       const prevNum = existing.accessionNumber ?? existing.objectNumber;
+      if (await numberInUse(tx, newNumber, existing.id)) {
+        throw Object.assign(new Error("That number already belongs, or once belonged, to another record."), { statusCode: 409, code: "NUMBER_IN_USE" });
+      }
       const nextOther = [existing.otherNumbers, `Previous: ${prevNum}`].filter(Boolean).join("; ");
 
       const [row] = await tx

@@ -60,7 +60,7 @@ Mondoir Collection Manager includes full multi-user role-based access control ou
 | `registrar` | **Registrar** | Museum or gallery registrar | Manages catalogue records, object entry/exit, acquisitions, accessioning, locations and movements, condition/conservation, loans, valuations, insurance, inventory audits, spreadsheet imports, and audit logs. Cannot manage users, settings, or API keys. |
 | `curator` | **Curator** | Curator or cataloguer | Creates and edits artwork catalogue records, provenance, exhibitions, collection reviews, rights, and reproduction records (`canMutateCatalogue`). Cannot log condition reports, manage loans, view confidential valuations, or view audit logs. |
 | `conservator` | **Conservator** | Objects or paintings conservator | Logs condition reports, conservation treatments, and damage/loss incidents (`canLogCondition`). Read-only on catalogue records; cannot view confidential valuations or manage loans. |
-| `viewer` | **Viewer** | Read-only scholar, intern, or auditor | Read-only access to catalogued works and non-confidential records. All 8 write and confidential permissions are disabled. |
+| `viewer` | **Viewer** | Read-only scholar, intern, or auditor | Read-only. All 8 write and confidential permissions are disabled. Sees catalogued works, including the written provenance, and each work’s main picture. Does not see emergency plans, incident reports, other uploaded images, the source and note of private ownership entries, or a place’s building, room, shelf, security tier and notes. |
 
 ### Exact Server-Side Permission Matrix
 
@@ -121,7 +121,7 @@ back, the receipt closes on the date of that return. No movement is recorded.
 
 ## Ownership history
 
-On an object record, **Ownership history** holds one entry for each owner, oldest first: who, how the object passed to them, the years, the place, the source and how certain it is. A date may be a year, a year and month, or a full date. Record a period nobody can account for as **Not known**. Where whole years are missing between two entries, the list shows a gap.
+On an object record, **Ownership history** holds one entry for each owner, oldest first: who, how the object passed to them, the years, the place, the source and how certain it is. A date may be a year, a year and month, or a full date. Record a period nobody can account for as **Not known**. Where whole years are missing between two entries, the list names them, and it flags dates that overlap an earlier entry. Overlaps are allowed, because sources can disagree. Viewers see the history, but not the source or note of an entry that is not marked for publication.
 
 The provenance text of the record is a separate field and stays as you wrote it. Nothing is read out of it. An entry is private unless you tick the box to include it in standard exports; changing such an entry withdraws the object's publication until it is reviewed again.
 
@@ -233,7 +233,7 @@ Open **Backups & Updates** (Super Admin). **Overview** shows where backups go, w
 - **Damaged installation:** if the safety copy cannot be made, the Restore section offers to continue without it. It asks for your password.
 
 - **Encrypted vs. Compressed-Only Archives:**
-  - AES-256-GCM is required by default and uses the [backup recovery key](#backup-recovery-key). A manual passphrase overrides it for one snapshot.
+  - AES-256-GCM is required by default and uses the [backup recovery key](#backup-recovery-key). A manual passphrase of at least 12 characters overrides it for one snapshot.
   - Without a key, scheduled, pre-upgrade and pre-restore backups are blocked. To knowingly allow **unencrypted local backups** when no key is present, disable off-site sync, change Local backup protection and confirm your administrator password. Compression is not encryption.
   - [Configure provider-managed retention](OPERATOR-RECOVERY.md#remote-backup-retention) before enabling replication. A local success does not confirm a remote copy. Check each snapshot's replication state, attempt count and retry time. Keep local space available until the provider confirms the encrypted version.
 - **Verification Before Restore:** Verification checks archive integrity only. It checks the release and manifest, dataset counts, row types, references, exact decimal values, currency codes, administrator identity and legacy credential encoding, and bundled file hashes. It does not test a password, prove archive provenance, or perform a trial restore. Rehearse recovery on a separate installation and check sign-in, records and files before relying on a backup. Keep the original archive if validation fails. Use its matching release in isolation to investigate incompatible data.

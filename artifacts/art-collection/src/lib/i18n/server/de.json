@@ -921,4 +921,8 @@
 "An accession number is changed by renumbering the object.":"Eine Inventarnummer wird durch Neunummerierung geändert.",
 "Status changes through movements, loans and disposal.":"Der Status ändert sich durch Bewegungen, Leihen und Aussonderung.",
 "Legal status changes through acquisition, loans and disposal.":"Der Rechtsstatus ändert sich durch Erwerb, Leihen und Aussonderung.",
-"An object is verified by a location count.":"Ein Objekt wird durch eine Standortinventur bestätigt."}
+"An object is verified by a location count.":"Ein Objekt wird durch eine Standortinventur bestätigt.",
+"Choose a location type from the list.":"Wählen Sie eine Standortart aus der Liste.",
+"That number already belongs, or once belonged, to another record.":"Diese Nummer gehört oder gehörte bereits zu einem anderen Datensatz.",
+"Choose a scope from the list.":"Wählen Sie einen Geltungsbereich aus der Liste.",
+"Your role does not include this information.":"Ihre Rolle umfasst diese Informationen nicht."}

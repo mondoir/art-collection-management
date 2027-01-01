@@ -21,6 +21,7 @@ export const valuationsTable = pgTable(
   },
   (t) => [
     index("idx_valuations_artwork_id").on(t.artworkId),
+    index("valuations_latest_idx").on(t.artworkId, t.valuationDate.desc(), t.id.desc()),
     index("idx_valuations_dated").on(t.valuationDate.desc(), t.id.desc()),
   ],
 );

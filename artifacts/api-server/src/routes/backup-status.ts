@@ -8,12 +8,12 @@ import { getOrCreateBackupSettings } from "../lib/backup-engine";
 import { backupStatus, recordOffsiteTest } from "../lib/backup-status";
 import { captureOffsite } from "../lib/offsite-proof";
 import { createRateLimiter } from "../lib/rate-limit";
-import { verifyPassword } from "../lib/auth";
 import { db as database } from "@workspace/db";
 import { saveRecoveryKey, describeRecoveryKey } from "../lib/recovery-key";
 import { IntegrationRefused } from "../lib/integration-input";
 import { testOffsiteCopy, type OffsiteTest } from "../lib/offsite-test";
 import { listPage } from "../lib/page-window";
+import { isOwnPassword } from "../lib/account-changes";
 
 const router: IRouter = Router();
 const manage = requirePermission("canManageSettings");
@@ -26,7 +26,7 @@ router.put("/system/backups/recovery-key", manage, keyLimit, async (req, res, ne
   try {
     const body = (req.body ?? {}) as Record<string, unknown>;
     const given = body["currentPassword"];
-    if (typeof given !== "string" || !(await verifyPassword(given, req.operator?.user.passwordHash))) {
+    if (!(await isOwnPassword(req, given))) {
       res.status(403).json({ error: "Enter your own password to confirm this change.", code: "REAUTH_REQUIRED" });
       return;
     }

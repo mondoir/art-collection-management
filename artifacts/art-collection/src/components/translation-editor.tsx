@@ -416,11 +416,11 @@ export function TranslationEditor({ canEdit }: { canEdit: boolean }) {
 
           <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label={say("Translation categories")}>
             {([
-              ["all", `All (${allKeys.length})`],
-              ["ui", `UI (${uiKeys.length})`],
-              ["enum", `Enums (${allKeys.filter((k) => k.startsWith("enum.")).length})`],
-              ["err", `Errors (${allKeys.filter((k) => k.startsWith("err.")).length})`],
-              ["gb", `Guidebook (${allKeys.filter((k) => k.startsWith("gb.")).length})`],
+              ["all", say("All ({count})", { count: allKeys.length })],
+              ["ui", say("Interface ({count})", { count: uiKeys.length })],
+              ["enum", say("Catalogue values ({count})", { count: allKeys.filter((k) => k.startsWith("enum.")).length })],
+              ["err", say("Errors ({count})", { count: allKeys.filter((k) => k.startsWith("err.")).length })],
+              ["gb", say("Guidebook ({count})", { count: allKeys.filter((k) => k.startsWith("gb.")).length })],
             ] as const).map(([cat, label]) => (
               <Button
                 key={cat}

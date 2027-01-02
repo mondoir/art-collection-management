@@ -1,6 +1,36 @@
 {
   "releases": [
     {
+      "version": "1.4.0",
+      "date": "2027-01-02",
+      "highlights": [
+        "A second person confirms disposals, shipments and insurance claims have their own records, and restoring a large backup needs much less memory."
+      ],
+      "features": [
+        "A disposal waits for a second Registrar or Super Admin to confirm it when another such account exists. Donor or lender restrictions and conflicts of interest are stated with each disposal.",
+        "Record how a loan or an exit travels: carrier, courier, crates, waybill, customs reference, dates and condition.",
+        "Record insurance claims on a policy, with the objects covered and the amounts claimed, withheld and paid.",
+        "Filter valuations by overdue or upcoming renewal, and the catalogue by works at a transit location."
+      ],
+      "improvements": [
+        "Restoring a large backup needs much less memory.",
+        "Long lists are sent compressed.",
+        "Adding a picture now asks for confirmation, because the newest picture is the one Viewers see.",
+        "The record checks on the overview and several messages are now translated.",
+        "The user guide says what the Curator permission covers, and that your own session limits are not carried by a backup."
+      ],
+      "fixes": [],
+      "security": [
+        "Creating an API key asks for your password again on the server unless you signed in or entered it in the last 15 minutes."
+      ],
+      "breaking": [
+        "Programs that record disposals through the API must now send the restrictions checked, the conflict declaration and, for a sale, transfer or return, the recipient. The reply is 202 when a second person has to confirm."
+      ],
+      "actions": [
+        "Update through your usual host procedure. A verified backup is taken before the switch."
+      ]
+    },
+    {
       "version": "1.3.0",
       "date": "2027-01-02",
       "highlights": [

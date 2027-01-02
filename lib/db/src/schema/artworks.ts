@@ -10,6 +10,8 @@ export const artworksTable = pgTable(
     registerId: uuid("register_id").notNull().defaultRandom().unique(),
     custodyRecord: text("custody_record"),
     ownerReturn: text("owner_return"),
+    // A disposal waiting for a second person, as JSON. Migration 0066.
+    disposalRequest: text("disposal_request"),
     accessionNumber: text("accession_number").unique(),
     objectNumber: text("object_number").notNull().unique(),
     numberType: text("number_type").notNull().default("accession"),

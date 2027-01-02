@@ -1,3 +1,4 @@
+import { say, serverText } from "@/lib/i18n/phrase";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
@@ -168,7 +169,7 @@ export default function Dashboard() {
                   <span className="font-mono text-xs text-accent">{String(p.procedureNumber).padStart(2, "0")}</span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium">{p.procedureName}</span>
+                      <span className="text-sm font-medium">{serverText(p.procedureName)}</span>
                       {PROCEDURE_GAPS[p.procedureNumber] && canOpen(PROCEDURE_GAPS[p.procedureNumber]!, operator) && (
                         <Link href={PROCEDURE_GAPS[p.procedureNumber]!} className="text-xs text-accent underline" data-testid={`link-procedure-${p.procedureNumber}`}>{t(p.procedureNumber <= 3 ? "dashShowGaps" : "dashShowRecords")}</Link>
                       )}
@@ -181,10 +182,10 @@ export default function Dashboard() {
                       <span className="w-10 font-mono text-[11px] text-muted-foreground">{p.completionPercent.toFixed(0)}%</span>
                     </div>
                     )}
-                    <p className="mt-1 text-xs text-muted-foreground">{p.notes}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{serverText(p.notes)}</p>
                   </div>
                   <div className="text-end">
-                    <Pill value={p.status} />
+                    <Pill value={p.status} label={p.status === "healthy" ? say("Healthy") : p.status === "not_applicable" ? say("Not applicable") : say("Attention")} />
                     <div className="mt-1 font-mono text-[10px] text-muted-foreground">{t("dashRecords", { count: p.recordCount })}</div>
                   </div>
                 </li>

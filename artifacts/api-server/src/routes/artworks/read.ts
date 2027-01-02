@@ -53,7 +53,10 @@ router.get("/artworks", async (req, res, next) => {
       conditions.push(METRICS[show]);
     }
 
-    if (filters.status && filters.status !== "all") {
+    if (filters.status === "in_transit") {
+      // Works in transit keep their custody status. Their place says they are on the way.
+      conditions.push(sql`${artworksTable.currentLocationId} IN (SELECT id FROM locations WHERE location_type = 'transit')`);
+    } else if (filters.status && filters.status !== "all") {
       conditions.push(eq(artworksTable.status, filters.status));
     }
     if (filters.classification && filters.classification !== "all") {

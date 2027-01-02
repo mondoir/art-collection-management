@@ -131,6 +131,35 @@ paths:
               schema:
                 $ref: "#/components/schemas/OrgSettings"
 
+  /auth/confirm-password:
+    get:
+      operationId: getPasswordConfirmation
+      tags: [auth]
+      summary: Whether this session confirmed the password recently enough for sensitive actions
+      responses:
+        "200":
+          description: State of the confirmation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PasswordConfirmation" }
+    post:
+      operationId: confirmPassword
+      tags: [auth]
+      summary: Give the password again before a sensitive action (backup, restore, update, API key)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ConfirmPasswordInput" }
+      responses:
+        "200":
+          description: Confirmed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PasswordConfirmation" }
+        "401":
+          description: Wrong password
+
   /auth/me:
     get:
       operationId: getCurrentUser
@@ -1290,6 +1319,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Artwork"
+        "202":
+          description: Waiting for a second Registrar or Super Admin to confirm
 
   /artworks/{id}/renumber:
     post:
@@ -2835,9 +2866,21 @@ components:
         completedBy: { type: string }
         completedAt: { type: string }
 
+    PasswordConfirmation:
+      type: object
+      required: [recent]
+      properties:
+        recent: { type: boolean }
+
+    ConfirmPasswordInput:
+      type: object
+      required: [currentPassword]
+      properties:
+        currentPassword: { type: string }
+
     DeaccessionArtworkInput:
       type: object
-      required: [reason, approvedBy, approvalDate, minuteReference, disposalMethod]
+      required: [reason, approvedBy, approvalDate, minuteReference, disposalMethod, donorRestrictions, conflictDeclaration]
       properties:
         reason: { type: string }
         approvedBy: { type: string }
@@ -2847,6 +2890,10 @@ components:
           type: string
           enum: [transfer, sale, destruction, return]
         recipient: { type: string }
+        donorRestrictions: { type: string, description: "Restrictions from a donor or lender that were checked" }
+        conflictDeclaration: { type: string, description: "Conflicts of interest, or that there are none" }
+        proceeds: { type: string, description: "Sale proceeds, sale only" }
+        proceedsCurrency: { type: string }
 
     RenumberArtworkInput:
       type: object

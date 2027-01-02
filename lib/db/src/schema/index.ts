@@ -33,3 +33,4 @@ export * from "./network-policy";
 export * from "./email";
 export * from "./integrations";
 export * from "./restore-operations";
+export * from "./transport-claims";

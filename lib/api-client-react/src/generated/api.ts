@@ -41,6 +41,7 @@ import type {
   CollectionExport,
   ConditionReport,
   ConditionReportInput,
+  ConfirmPasswordInput,
   Counterparty,
   CounterpartyInput,
   CounterpartyUpdate,
@@ -106,6 +107,7 @@ import type {
   OrgUser,
   OrgUserInput,
   OrgUserUpdate,
+  PasswordConfirmation,
   ReceiptDecisionInput,
   ReceiptLoanCandidate,
   RenumberArtworkInput,
@@ -752,6 +754,180 @@ export const useUpdateOrgSettings = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getUpdateOrgSettingsMutationOptions(options), queryClient);
+    }
+
+export const getGetPasswordConfirmationUrl = () => {
+
+
+
+
+  return `/api/auth/confirm-password`
+}
+
+/**
+ * @summary Whether this session confirmed the password recently enough for sensitive actions
+ */
+export const getPasswordConfirmation = async ( options?: Parameters<typeof customFetch>[1]): Promise<PasswordConfirmation> => {
+
+  return customFetch<PasswordConfirmation>(getGetPasswordConfirmationUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPasswordConfirmationQueryKey = () => {
+    const queryKey = [
+    `/api/auth/confirm-password`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPasswordConfirmation>>, ErrorType<unknown>>;
+    }
+
+
+export const getGetPasswordConfirmationQueryOptions = <TData = Awaited<ReturnType<typeof getPasswordConfirmation>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPasswordConfirmation>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPasswordConfirmationQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPasswordConfirmation>>> = ({ signal }) => getPasswordConfirmation({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPasswordConfirmation>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPasswordConfirmation>>, TError> }
+}
+
+export type GetPasswordConfirmationQueryResult = NonNullable<Awaited<ReturnType<typeof getPasswordConfirmation>>>
+export type GetPasswordConfirmationQueryError = ErrorType<unknown>
+
+
+/** @summary Whether this session confirmed the password recently enough for sensitive actions */
+export function useGetPasswordConfirmation<TData = Awaited<ReturnType<typeof getPasswordConfirmation>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPasswordConfirmation>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPasswordConfirmation>>,
+          TError,
+          Awaited<ReturnType<typeof getPasswordConfirmation>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPasswordConfirmation>>, TError> }
+/** @summary Whether this session confirmed the password recently enough for sensitive actions */
+export function useGetPasswordConfirmation<TData = Awaited<ReturnType<typeof getPasswordConfirmation>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPasswordConfirmation>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPasswordConfirmation>>,
+          TError,
+          Awaited<ReturnType<typeof getPasswordConfirmation>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPasswordConfirmation>>, TError> }
+/** @summary Whether this session confirmed the password recently enough for sensitive actions */
+export function useGetPasswordConfirmation<TData = Awaited<ReturnType<typeof getPasswordConfirmation>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPasswordConfirmation>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPasswordConfirmation>>, TError> }
+/** @summary Whether this session confirmed the password recently enough for sensitive actions */
+export function useGetPasswordConfirmation<TData = Awaited<ReturnType<typeof getPasswordConfirmation>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPasswordConfirmation>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPasswordConfirmation>>, TError> } {
+
+  const queryOptions = getGetPasswordConfirmationQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPasswordConfirmation>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getConfirmPasswordUrl = () => {
+
+
+
+
+  return `/api/auth/confirm-password`
+}
+
+/**
+ * @summary Give the password again before a sensitive action (backup, restore, update, API key)
+ */
+export const confirmPassword = async (confirmPasswordInput: ConfirmPasswordInput, options?: Parameters<typeof customFetch>[1]): Promise<PasswordConfirmation> => {
+
+  return customFetch<PasswordConfirmation>(getConfirmPasswordUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(confirmPasswordInput)
+  }
+);}
+
+
+
+
+
+export const getConfirmPasswordMutationKey = () => ['confirmPassword'] as const;
+
+export const getConfirmPasswordMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmPassword>>, TError,ConfirmPasswordMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmPassword>>, TError,ConfirmPasswordMutationVariables, TContext> => {
+
+const mutationKey = getConfirmPasswordMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmPassword>>, ConfirmPasswordMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  confirmPassword(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof confirmPassword>>>
+    export type ConfirmPasswordMutationBody = BodyType<ConfirmPasswordInput>
+    export type ConfirmPasswordMutationError = ErrorType<void>
+    export type ConfirmPasswordMutationVariables = {data: BodyType<ConfirmPasswordInput>}
+
+    /** @summary Give the password again before a sensitive action (backup, restore, update, API key) */
+export const useConfirmPassword = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmPassword>>, TError,ConfirmPasswordMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof confirmPassword>>,
+        TError,
+        ConfirmPasswordMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConfirmPasswordMutationOptions(options), queryClient);
     }
 
 export const getGetCurrentUserUrl = () => {
@@ -5137,9 +5313,9 @@ export const getDeaccessionArtworkUrl = (id: number,) => {
  * @summary Formally deaccession an accessioned artwork (Super Admin / Registrar)
  */
 export const deaccessionArtwork = async (id: number,
-    deaccessionArtworkInput: DeaccessionArtworkInput, options?: Parameters<typeof customFetch>[1]): Promise<Artwork> => {
+    deaccessionArtworkInput: DeaccessionArtworkInput, options?: Parameters<typeof customFetch>[1]): Promise<Artwork | void> => {
 
-  return customFetch<Artwork>(getDeaccessionArtworkUrl(id),
+  return customFetch<Artwork | void>(getDeaccessionArtworkUrl(id),
   {
     ...options,
     method: 'POST',

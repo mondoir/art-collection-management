@@ -17,7 +17,10 @@ export default function Valuations() {
   const canManage = operator?.permissions.canViewValuations ?? false;
   const [open, setOpen] = useState(false);
   const [type, setType] = useState("");
-  const pg = usePages("valuations", { valuationType: type }, canView);
+  const [due, setDue] = useState("");
+  const pg = usePages("valuations", { valuationType: type, renewal: due }, canView);
+  const overdue = usePages("valuations", { renewal: "overdue", search: "" }, canView);
+  const dueSoon = usePages("valuations", { renewal: "due_soon", search: "" }, canView);
   // Past its date and coming up are different jobs.
   const renewal = (d?: string | null) => {
     if (!d) return null;
@@ -43,8 +46,9 @@ export default function Valuations() {
       ) : (
         <>
       <div className="mb-4"><Seg testid="filter-valuation" value={type} onChange={setType} options={[{ value: "", label: t("valAllTypes") }, ...VAL_TYPES.map((vt) => ({ value: vt, label: tEnum(vt) }))]} /></div>
+      <div className="mb-4"><Seg testid="filter-renewal" value={due} onChange={setDue} options={[{ value: "", label: say("Any renewal date") }, { value: "overdue", label: say("Overdue ({count})", { count: overdue.totalItems }) }, { value: "due_soon", label: say("Due within 90 days ({count})", { count: dueSoon.totalItems }) }]} /></div>
       <Panel>
-        {pg.isLoading ? <SkeletonRows /> : pg.isError ? <ErrorState onRetry={() => pg.refetch()} /> : !pg.totalItems && !pg.query ? <EmptyState icon={<Coins className="h-6 w-6" />} title={t("valEmpty")} body="" action={canManage ? <Button onClick={() => setOpen(true)}>{t("valAddBtn")}</Button> : undefined} /> : (
+        {pg.isLoading ? <SkeletonRows /> : pg.isError ? <ErrorState onRetry={() => pg.refetch()} /> : !pg.totalItems && !pg.query && !due && !type ? <EmptyState icon={<Coins className="h-6 w-6" />} title={t("valEmpty")} body="" action={canManage ? <Button onClick={() => setOpen(true)}>{t("valAddBtn")}</Button> : undefined} /> : (
           <div>
             <TableSearchBar query={pg.query} onChange={pg.setQuery} placeholder={say("Search object, valuer, or VAT treatment...")} total={pg.totalItems} />
             <ResponsiveTable><table className="w-full"><thead className="border-b border-border bg-muted/40"><tr><Th>{t("date")}</Th><Th>{t("object")}</Th><Th>{t("type")}</Th><Th className="text-end">{t("valColAmount")}</Th><Th>{t("valColValuer")}</Th><Th>{t("valColVat")}</Th><Th>{t("valColRenewal")}</Th></tr></thead>

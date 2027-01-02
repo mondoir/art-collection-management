@@ -34,7 +34,7 @@ export interface ArchiveSize {
 }
 // Measured with test-capacity.sh. Restore holds the parsed rows and a
 // normalised copy. Text costs its bytes. Each value also costs object slots.
-const PER_VALUE = 96;
+const PER_VALUE = 64;
 const HEAP_RESERVE = 96 * 1024 * 1024;
 const PROCESS_RESERVE = 224 * 1024 * 1024;
 /**

@@ -25,9 +25,9 @@ The demo runs in your browser with a fictional collection and shows its version 
 *The catalogue, with invented records and generated pictures.*
 
 <!-- release-notes:start -->
-## What's new in 1.3.0
+## What's new in 1.4.0
 
-- A faster overview, your password asked again before sensitive actions, and stronger protection for passwords and administrator sessions.
+- A second person confirms disposals, shipments and insurance claims have their own records, and restoring a large backup needs much less memory.
 
 Released 2027-01-02. [Full changelog](CHANGELOG.md).
 <!-- release-notes:end -->

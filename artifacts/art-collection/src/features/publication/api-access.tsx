@@ -1,3 +1,4 @@
+import { ensureRecentPassword } from "@/features/confirm-password/ensure";
 import { say } from "@/lib/i18n/phrase";
 import { useState } from "react";
 import { KeyRound, Copy, Check, Play, Trash2, Loader2, Code2 } from "lucide-react";
@@ -100,7 +101,8 @@ export function ApiAccess() {
               className="space-y-3"
               onSubmit={(e) => {
                 e.preventDefault();
-                createKey.mutate({ data: { name: keyName.trim(), scopes } });
+                const data = { name: keyName.trim(), scopes };
+                void ensureRecentPassword().then((allowed) => { if (allowed) createKey.mutate({ data }); });
               }}
             >
               <Field label={t("pubClientName")}>

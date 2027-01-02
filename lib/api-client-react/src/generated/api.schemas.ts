@@ -1444,6 +1444,14 @@ export interface ChecklistProgressRecord {
   completedAt: string;
 }
 
+export interface PasswordConfirmation {
+  recent: boolean;
+}
+
+export interface ConfirmPasswordInput {
+  currentPassword: string;
+}
+
 export type DeaccessionArtworkInputDisposalMethod = typeof DeaccessionArtworkInputDisposalMethod[keyof typeof DeaccessionArtworkInputDisposalMethod];
 
 
@@ -1461,6 +1469,13 @@ export interface DeaccessionArtworkInput {
   minuteReference: string;
   disposalMethod: DeaccessionArtworkInputDisposalMethod;
   recipient?: string;
+  /** Restrictions from a donor or lender that were checked */
+  donorRestrictions: string;
+  /** Conflicts of interest, or that there are none */
+  conflictDeclaration: string;
+  /** Sale proceeds, sale only */
+  proceeds?: string;
+  proceedsCurrency?: string;
 }
 
 export interface RenumberArtworkInput {

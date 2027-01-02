@@ -16,7 +16,7 @@ import { collectionGuard } from "./lib/collection-guard";
 import { extractPgUniqueConflictMessage } from "./lib/validators";
 import { proxyTrust } from "./lib/network-address";
 import { enforceNetwork } from "./lib/network-policy";
-import { compressedAssets } from "./lib/static-compressed";
+import { compressedAssets, compressedReplies } from "./lib/static-compressed";
 
 const app: Express = express();
 
@@ -105,6 +105,7 @@ app.use(
 
 app.use(cookieParser());
 app.use("/api",(_req,res,next)=>{res.setHeader("Cache-Control","private, no-store");next()});
+app.use("/api", compressedReplies);
 app.use("/api", healthRouter, transferDeadline());
 
 // Tight 1 MB default JSON body limit; skip paths that declare their own larger per-route parsers (N2)

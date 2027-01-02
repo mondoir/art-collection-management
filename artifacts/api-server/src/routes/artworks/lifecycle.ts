@@ -1,128 +1,16 @@
 import { Router, type IRouter } from "express";
 import { formatArtworkRow, locationNames } from "../../lib/artwork-row";
-import { approval, lockedWork, requireClearCustody } from "../../lib/disposal";
+import { lockedWork, requireClearCustody } from "../../lib/disposal";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db, artworksTable, loansTable, loanObjectsTable } from "@workspace/db";
 import { GetArtworkParams } from "@workspace/api-zod";
 import { recordAuditEvent } from "../../lib/audit";
 import { requirePermission } from "../../lib/auth";
-import { invalidateReview, nameRightsActor } from "../../lib/publication-policy";
+import { nameRightsActor } from "../../lib/publication-policy";
 import { isPgUniqueViolation } from "./shared";
 import { numberInUse } from "../../lib/register-number";
 
 const router: IRouter = Router();
-
-// F4: Formal Deaccession & Disposal workflow (Super Admin and Registrar only; annotates register, never deletes)
-router.post("/artworks/:id/deaccession", requirePermission("canMutateCatalogue"), async (req, res, next) => {
-  try {
-    const role = req.operator?.user.role;
-    if (role !== "super_admin" && role !== "registrar") {
-      res.status(403).json({
-        error: "Only Super Admin or Registrar roles may execute a formal deaccession.",
-        code: "FORBIDDEN",
-      });
-      return;
-    }
-
-    const params = GetArtworkParams.safeParse(req.params);
-    if (!params.success) {
-      res.status(400).json({ error: "Invalid artwork ID." });
-      return;
-    }
-
-    const b = (req.body ?? {}) as Record<string, unknown>;
-    const reason = typeof b["reason"] === "string" ? b["reason"].trim() : "";
-    const approvedBy = typeof b["approvedBy"] === "string" ? b["approvedBy"].trim() : "";
-    const approvalDate = typeof b["approvalDate"] === "string" ? b["approvalDate"].trim() : "";
-    const minuteReference = typeof b["minuteReference"] === "string" ? b["minuteReference"].trim() : "";
-    const disposalMethod = typeof b["disposalMethod"] === "string" ? b["disposalMethod"].trim() : "";
-    const recipient = typeof b["recipient"] === "string" ? b["recipient"].trim() : "";
-    const parsed=approval.safeParse({reason,approvedBy,approvalDate,minuteReference,method:disposalMethod,recipient:recipient||undefined});
-    if(!parsed.success){res.status(400).json({error:"Provide the governing decision, reference, method and a valid non-future approval date.",code:"VALIDATION_ERROR"});return;}
-    const updated = await db.transaction(async (tx) => {
-      const existing=await lockedWork(tx,params.data.id);
-
-      if (existing.legalStatus === "deaccessioned" || existing.status === "deaccessioned") {
-        throw Object.assign(
-          new Error("This artwork has already been formally deaccessioned."),
-          { statusCode: 409, code: "ALREADY_DEACCESSIONED" },
-        );
-      }
-
-      if (!existing.accessionNumber?.trim() || existing.numberType!=="accession" || existing.legalStatus !== "permanent_collection") {
-        throw Object.assign(
-          new Error("Only permanent accessioned collection records may be formally deaccessioned."),
-          { statusCode: 409, code: "NOT_PERMANENT_ACCESSION" },
-        );
-      }
-
-      await requireClearCustody(tx,existing);
-
-      const annotation = `[Deaccessioned ${approvalDate} | Method: ${disposalMethod} | Approved by: ${approvedBy} (Ref: ${minuteReference})${recipient ? ` | Recipient: ${recipient}` : ""} | Reason: ${reason}]`;
-      const nextNotes = existing.curatorialNotes ? `${existing.curatorialNotes}\n\n${annotation}` : annotation;
-
-      await invalidateReview(tx, [existing.id], req, "deaccessioned");
-      const [row] = await tx
-        .update(artworksTable)
-        .set({
-          status: "deaccessioned",
-          legalStatus: "deaccessioned",
-          custodyRecord: JSON.stringify(parsed.data),
-          isPublished: false,
-          curatorialNotes: nextNotes,
-          updatedAt: new Date(),
-        })
-        .where(
-          and(
-            eq(artworksTable.id, existing.id),
-            isNull(artworksTable.deletedAt),
-            eq(artworksTable.legalStatus, "permanent_collection"),
-          ),
-        )
-        .returning();
-
-      if (!row) {
-        throw Object.assign(
-          new Error("Artwork state changed concurrently; deaccession aborted."),
-          { statusCode: 409, code: "STATE_CONFLICT" },
-        );
-      }
-
-      await recordAuditEvent({
-        req,
-        tx,
-        procedure: "Deaccessioning & Disposal",
-        action: "DEACCESSION",
-        entityType: "artwork",
-        entityId: existing.id,
-        summary: `Formally deaccessioned ${existing.accessionNumber} (${existing.title}) via ${disposalMethod} (Ref: ${minuteReference}).`,
-        details: {
-          previousStatus: existing.status,
-          previousLegalStatus: existing.legalStatus,
-          previousLocationId: existing.currentLocationId,
-          reason,
-          approvedBy,
-          approvalDate,
-          minuteReference,
-          disposalMethod,
-          recipient: recipient || null,
-        },
-      });
-
-      return row;
-    });
-
-    const locMap = await locationNames([updated.normalLocationId, updated.currentLocationId]);
-    res.json(formatArtworkRow(updated, locMap, Boolean(req.operator?.permissions.canViewValuations)));
-  } catch (err) {
-    const e = err as { statusCode?: number; code?: string; message?: string };
-    if (e.statusCode === 404 || e.statusCode === 409) {
-      res.status(e.statusCode).json({ error: e.message, code: e.code });
-      return;
-    }
-    next(err);
-  }
-});
 
 router.delete("/artworks/:id", requirePermission("canMutateCatalogue"), async (req, res, next) => {
   try {

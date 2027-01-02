@@ -30,8 +30,23 @@ export const approval = z
     approvalDate: date,
     method: z.enum(["sale", "transfer", "destruction", "return"]),
     recipient: text.optional(),
+    // Optional so that decisions recorded before 1.4.0 still read.
+    donorRestrictions: text.optional(),
+    conflictDeclaration: text.optional(),
+    proceeds: z.string().trim().regex(/^\d{1,14}(\.\d{1,4})?$/).optional(),
+    proceedsCurrency: z.string().length(3).optional(),
+    requestedBy: text.optional(),
+    confirmedBy: text.optional(),
+    confirmerDeclaration: text.optional(),
   })
   .strict();
+/** What somebody recording a disposal now must answer. */
+export const disposalInput = approval
+  .omit({ requestedBy: true, confirmedBy: true, confirmerDeclaration: true })
+  .extend({ donorRestrictions: text, conflictDeclaration: text })
+  .strict()
+  .refine((v) => v.method === "destruction" || !!v.recipient, "A sale, transfer or return needs a recipient.")
+  .refine((v) => v.method === "sale" || v.proceeds === undefined, "Only a sale has proceeds.");
 export const evidence = VerifyHandoverBody.strict()
   .extend({
     date,

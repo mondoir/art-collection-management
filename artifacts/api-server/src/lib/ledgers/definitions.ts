@@ -23,6 +23,7 @@ import {
 import { conditionColumns, inCare } from "../effective-records";
 import { catalogueColumns, type Tx } from "../publication-policy";
 import { InvalidFilter, type Ledger } from "./ledger";
+import { today } from "../calendar-date";
 
 const id = z.coerce.number().int().positive().max(2147483647);
 const word = z.string().trim().max(200);
@@ -227,12 +228,26 @@ const valuationFilters = {
   artworkId: choice(id),
   valuationType: choice(word),
   search: choice(word),
+  renewal: choice(z.enum(["overdue", "due_soon"])),
 };
+/** The latest appraisal of its kind for a work still in care, with a renewal date that has passed or is close. */
+function renewalDue(renewal: "overdue" | "due_soon") {
+  const now = today();
+  const soon = new Date(Date.parse(now) + 90 * 86_400_000).toISOString().slice(0, 10);
+  const v = valuationsTable;
+  return and(
+    renewal === "overdue" ? sql`${v.renewalDueDate} < ${now}` : sql`${v.renewalDueDate} >= ${now} AND ${v.renewalDueDate} <= ${soon}`,
+    sql`NOT EXISTS (SELECT FROM valuations n WHERE n.artwork_id = valuations.artwork_id AND n.valuation_type IN (valuations.valuation_type, 'valuation_withdrawn') AND (n.valuation_date, n.id) > (valuations.valuation_date, valuations.id))`,
+    sql`EXISTS (SELECT FROM artworks a WHERE a.id = valuations.artwork_id AND a.deleted_at IS NULL AND a.status <> 'deaccessioned')`,
+  );
+}
 const valuations: Ledger = {
   table: valuationsTable,
   newest: valuationsTable.valuationDate,
   permission: "canViewValuations",
   scope: (req) => filters(req, valuationFilters).scope,
+  // Filtered by renewal, the most urgent comes first.
+  group: (req) => (filters(req, valuationFilters).renewal ? sql`${valuationsTable.renewalDueDate} ASC` : undefined),
   where(req) {
     const f = filters(req, valuationFilters);
     const v = valuationsTable;
@@ -242,6 +257,7 @@ const valuations: Ledger = {
       f.scope || f.status || f.locationId
         ? sql`${v.artworkId} IN (SELECT ${artworksTable.id} FROM ${artworksTable} WHERE ${registered({ ...f, scope: f.scope ?? "all" })})`
         : undefined,
+      f.renewal ? renewalDue(f.renewal) : undefined,
       matches(
         f.search,
         [v.valuerName, v.valuerOrganization, v.valuationType, v.currency, v.vatTreatment],

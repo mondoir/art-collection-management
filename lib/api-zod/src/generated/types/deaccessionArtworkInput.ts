@@ -14,4 +14,11 @@ export interface DeaccessionArtworkInput {
   minuteReference: string;
   disposalMethod: DeaccessionArtworkInputDisposalMethod;
   recipient?: string;
+  /** Restrictions from a donor or lender that were checked */
+  donorRestrictions: string;
+  /** Conflicts of interest, or that there are none */
+  conflictDeclaration: string;
+  /** Sale proceeds, sale only */
+  proceeds?: string;
+  proceedsCurrency?: string;
 }

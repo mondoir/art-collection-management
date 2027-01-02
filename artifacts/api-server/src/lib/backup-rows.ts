@@ -200,7 +200,9 @@ export function rowReader(
     const location = `${dataset}[${i}]`;
     if (!input || typeof input !== "object" || Array.isArray(input))
       throw new Error(`Invalid row at ${location}.`);
-    const row: Row = Object.create(null);
+    // An ordinary object: V8 keeps one with no prototype as a dictionary, several times larger.
+    // Only declared column names are ever assigned below.
+    const row: Row = {};
     for (const [raw, value] of Object.entries(input)) {
       const key = names.get(raw) ?? raw;
       if (!Object.hasOwn(columns, key) || Object.hasOwn(row, key))

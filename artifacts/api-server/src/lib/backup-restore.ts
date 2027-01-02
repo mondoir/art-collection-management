@@ -37,6 +37,9 @@ import {
   exhibitionsTable,
   artworkDescriptionsTable,
   provenanceEntriesTable,
+  shipmentsTable,
+  insuranceClaimsTable,
+  insuranceClaimObjectsTable,
   exhibitionVenuesTable,
   exhibitionObjectsTable,
   exhibitionRecordsTable,
@@ -179,6 +182,9 @@ async function executeRestoreBackupArchiveTransactional(archive:BackupArchivePay
     await tx.update(importOperationsTable).set({ invalidatedAt: new Date() }).where(isNull(importOperationsTable.invalidatedAt));
     // 1. Delete in strict child-first foreign-key order
     await tx.delete(migrationBatchesTable);
+    await tx.delete(insuranceClaimObjectsTable);
+    await tx.delete(insuranceClaimsTable);
+    await tx.delete(shipmentsTable);
     await tx.delete(reproductionRecordsTable);
     await tx.delete(emergencyPlansTable);
     await tx.delete(insurancePoliciesTable);
@@ -257,6 +263,9 @@ async function executeRestoreBackupArchiveTransactional(archive:BackupArchivePay
     await refill(emergencyPlansTable,d.emergencyPlans);
     await refill(reproductionRecordsTable,d.reproductionRecords);
     await refill(migrationBatchesTable,d.migrationBatches);
+    await refill(shipmentsTable,d.shipments);
+    await refill(insuranceClaimsTable,d.insuranceClaims);
+    await refill(insuranceClaimObjectsTable,d.insuranceClaimObjects);
     // An archive from before evidence was linked names no receipt at all. Link only what is certain.
     const unlinked=(rows:Record<string,unknown>[])=>rows.filter(row=>!Object.hasOwn(row,"receiptId")).map(row=>Number(row.id));
     const [moves,reports]=[unlinked(d.movements),unlinked(d.conditionReports)];
@@ -275,6 +284,9 @@ async function executeRestoreBackupArchiveTransactional(archive:BackupArchivePay
       "artwork_authorities",
       "artwork_relations",
       "provenance_entries",
+      "shipments",
+      "insurance_claims",
+      "insurance_claim_objects",
       "exhibitions",
       "exhibition_venues",
       "exhibition_objects",
@@ -345,6 +357,10 @@ async function executeRestoreBackupArchiveTransactional(archive:BackupArchivePay
       {
         seq: "seq_conservation_treatment",
         query: "SELECT COALESCE(MAX(NULLIF(regexp_replace(treatment_number, '^.*-', ''), '')::BIGINT), 0) AS m FROM conservation_treatments WHERE treatment_number ~ '-[0-9]+$'",
+      },
+      {
+        seq: "seq_insurance_claim",
+        query: "SELECT COALESCE(MAX(NULLIF(regexp_replace(claim_number, '^.*-', ''), '')::BIGINT), 0) AS m FROM insurance_claims WHERE claim_number ~ '-[0-9]+$'",
       },
       {
         seq: "seq_reproduction",

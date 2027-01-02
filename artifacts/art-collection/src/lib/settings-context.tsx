@@ -1,6 +1,6 @@
 import { bindCollection, guardRequests } from "@/lib/collection-guard";
 import { bindSession } from "@/lib/session-context";
-import { loadPhrases } from "@/lib/i18n/phrase";
+import { loadPhrases, say } from "@/lib/i18n/phrase";
 import { Fragment, createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   useGetOrgSettings, getGetOrgSettingsQueryKey,
@@ -186,8 +186,10 @@ export function AppRuntimeProvider({ children }: { children: ReactNode }) {
     if (languageAsked && phraseLang === lang) setStarted(true);
   }, [languageAsked, phraseLang, lang]);
 
-  const formatMoney = (value: string | number | null | undefined, currency: string | null | undefined, amountOnly = false) =>
-    displayMoney(value, currency, settings?.locale, amountOnly);
+  const formatMoney = (value: string | number | null | undefined, currency: string | null | undefined, amountOnly = false) => {
+    const shown = displayMoney(value, currency, settings?.locale, amountOnly);
+    return shown === "Not valued" ? say("Not valued") : shown === "Currency unavailable" ? say("Currency unavailable") : shown;
+  };
 
   return (
     <AppRuntimeContext.Provider

@@ -158,6 +158,26 @@ export const UpdateOrgSettingsResponse = zod.object({
 
 
 /**
+ * @summary Whether this session confirmed the password recently enough for sensitive actions
+ */
+export const GetPasswordConfirmationResponse = zod.object({
+  "recent": zod.boolean()
+})
+
+
+/**
+ * @summary Give the password again before a sensitive action (backup, restore, update, API key)
+ */
+export const ConfirmPasswordBody = zod.object({
+  "currentPassword": zod.string()
+})
+
+export const ConfirmPasswordResponse = zod.object({
+  "recent": zod.boolean()
+})
+
+
+/**
  * @summary Get active local operator profile and permissions
  */
 export const GetCurrentUserResponse = zod.object({
@@ -2225,7 +2245,11 @@ export const DeaccessionArtworkBody = zod.object({
   "approvalDate": zod.string(),
   "minuteReference": zod.string(),
   "disposalMethod": zod.enum(['transfer', 'sale', 'destruction', 'return']),
-  "recipient": zod.string().optional()
+  "recipient": zod.string().optional(),
+  "donorRestrictions": zod.string().describe('Restrictions from a donor or lender that were checked'),
+  "conflictDeclaration": zod.string().describe('Conflicts of interest, or that there are none'),
+  "proceeds": zod.string().optional().describe('Sale proceeds, sale only'),
+  "proceedsCurrency": zod.string().optional()
 })
 
 export const DeaccessionArtworkResponse = zod.object({

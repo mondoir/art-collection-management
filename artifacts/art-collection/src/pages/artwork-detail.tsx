@@ -8,6 +8,7 @@ import { ArtworkExhibitions } from "@/features/exhibitions/history";
 import { ArtworkRelations } from "@/features/relations/panel";
 import { ArtworkProvenance } from "@/features/provenance/panel";
 import {CustodyPanel} from "@/features/disposal/custody-panel";
+import {PendingDisposal,useDeaccession} from "@/features/disposal/use-disposal";
 import { useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { ArrowLeft, Pencil, Archive, Trash2, MoveRight, Stethoscope, Coins, Handshake, ArrowLeftRight, ImageOff, Loader2, Upload, Hash, QrCode } from "lucide-react";
@@ -25,7 +26,7 @@ import { useAppRuntime } from "@/lib/settings-context";
 import { processImageLocally } from "@/lib/image-processor";
 import { errMsg, fmtDate, human, today } from "@/lib/format";
 
-type Dlg = null | "edit" | "move" | "cond" | "val" | "loan" | "ee" | "delete" | "archive" | "renumber";
+type Dlg = null | "edit" | "move" | "cond" | "val" | "loan" | "ee" | "delete" | "renumber";
 
 async function postAction(path: string, body: Record<string, unknown>) {
   const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
@@ -55,14 +56,6 @@ export default function ArtworkDetailPage() {
   const [processingImg, setProcessingImg] = useState(false);
   const [submittingAction, setSubmittingAction] = useState(false);
 
-  // Formal Deaccession (F4) form state
-  const [deaccReason, setDeaccReason] = useState("");
-  const [deaccApprovedBy, setDeaccApprovedBy] = useState("Collections Committee");
-  const [deaccDate, setDeaccDate] = useState(() => today());
-  const [deaccRef, setDeaccRef] = useState("");
-  const [deaccMethod, setDeaccMethod] = useState("transfer");
-  const [deaccRecipient, setDeaccRecipient] = useState("");
-
   // Super Admin Renumber (F3) form state
   const [newNumber, setNewNumber] = useState("");
   const [renumberReason, setRenumberReason] = useState("");
@@ -72,9 +65,15 @@ export default function ArtworkDetailPage() {
   const uploadMedia = useUploadMediaAsset();
   const del = useDeleteArtwork();
   const close = (o: boolean) => !o && setDlg(null);
+  const deaccession = useDeaccession(() => { void refetch(); refresh(); });
 
   const handleImageSelect = async (file: File | undefined) => {
     if (!file) return;
+    const refused = !window.confirm(say("This picture becomes the main picture of the object, which Viewer accounts can see. Upload it?"));
+    if (refused) {
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
     // A new photograph withdraws a published object until it is reviewed again.
     if (a?.isPublished && !window.confirm(t("pubWithdrawConfirm"))) {
       if (fileRef.current) fileRef.current.value = "";
@@ -196,6 +195,7 @@ export default function ArtworkDetailPage() {
           <h1 className="mt-3 font-display text-4xl font-light leading-tight md:text-5xl" data-testid="text-title">{a.title}</h1>
           <p className="mt-2 text-lg text-muted-foreground">{a.artistMaker}{a.creationDate && `, ${a.creationDate}`}</p>
           {a.status==="deaccessioned"&&<CustodyPanel key={id} id={id} location={a.currentLocationName && locationName(a.currentLocationName)} canVerify={operator?.user.role==="registrar"||operator?.user.role==="super_admin"} onChange={async()=>{await refetch();refresh()}}/>}
+          {a.status!=="deaccessioned"&&a.legalStatus==="permanent_collection"&&can?.canMutateCatalogue&&(operator?.user.role==="registrar"||operator?.user.role==="super_admin")&&<PendingDisposal key={`pending-${id}`} id={id} onChange={async()=>{await refetch();refresh()}}/>}
           <div className="mt-5 flex flex-wrap items-end justify-between gap-4 border-y border-border py-4">
             <div><div className="eyebrow">{t("artRecordedValuation")}</div><div className="break-words font-display text-3xl" dir="ltr" data-testid="text-valuation">{can?.canViewValuations ? formatMoney(a.valuationAed, a.valuationCurrency) : t("inRestricted")}</div></div>
             <div className="flex flex-wrap gap-2">
@@ -204,7 +204,7 @@ export default function ArtworkDetailPage() {
                   <Hash className="me-1.5 h-3.5 w-3.5" />{" "}{say("Renumber")}</Button>
               )}
               {(operator?.user.role === "super_admin" || operator?.user.role === "registrar") && (
-                <Button variant="outline" size="sm" onClick={() => setDlg("archive")} disabled={a.status === "deaccessioned"} data-testid="button-archive">
+                <Button variant="outline" size="sm" onClick={() => deaccession.open(a.id, a.accessionNumber ?? a.objectNumber ?? "")} disabled={a.status === "deaccessioned"} data-testid="button-archive">
                   <Archive className="me-1.5 h-3.5 w-3.5" /> {t("artDeaccession")}
                 </Button>
               )}
@@ -270,71 +270,7 @@ export default function ArtworkDetailPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Dialog open={dlg === "archive"} onOpenChange={close}>
-        <DialogContent className="max-w-lg bg-card">
-          <DialogHeader>
-            <DialogTitle className="font-display text-2xl font-light">{say("Record deaccession approval")}</DialogTitle>
-            <DialogDescription>{say("Approval removes {accessionNumber} from the public catalogue. Its location stays on record until physical handover or destruction is verified.", { accessionNumber: a.accessionNumber ?? a.objectNumber })}</DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-3 py-2 text-sm">
-            <Field label={say("Governing approval body")}>
-              <input className="inp w-full" value={deaccApprovedBy} onChange={(e) => setDeaccApprovedBy(e.target.value)} placeholder={say("Board of Trustees / Collections Committee")} />
-            </Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label={say("Approval date")}>
-                <input type="date" className="inp w-full" value={deaccDate} onChange={(e) => setDeaccDate(e.target.value)} />
-              </Field>
-              <Field label={say("Minute / resolution reference")}>
-                <input className="inp w-full" value={deaccRef} onChange={(e) => setDeaccRef(e.target.value)} placeholder={say("MIN-2026-04")} />
-              </Field>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label={say("Disposal method")}>
-                <select className="inp w-full" value={deaccMethod} onChange={(e) => setDeaccMethod(e.target.value)}>
-                  <option value="transfer">{say("Transfer to another institution")}</option>
-                  <option value="sale">{say("Sale")}</option>
-                  <option value="return">{say("Return to donor / owner")}</option>
-                  <option value="destruction">{say("Destruction (irreparable)")}</option>
-                </select>
-              </Field>
-              <Field label={say("Recipient (if applicable)")}>
-                <input className="inp w-full" value={deaccRecipient} onChange={(e) => setDeaccRecipient(e.target.value)} placeholder={say("Receiving museum or buyer")} />
-              </Field>
-            </div>
-            <Field label={say("Reason for deaccession")}>
-              <textarea className="inp w-full min-h-[72px]" value={deaccReason} onChange={(e) => setDeaccReason(e.target.value)} placeholder={say("Outside collecting policy, duplicate, irreparable condition...")} />
-            </Field>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDlg(null)}>{say("Cancel")}</Button>
-            <Button
-              disabled={submittingAction || !deaccReason.trim() || !deaccRef.trim() || !deaccApprovedBy.trim()}
-              onClick={async () => {
-                setSubmittingAction(true);
-                try {
-                  await postAction(`/artworks/${a.id}/deaccession`, {
-                    reason: deaccReason.trim(),
-                    approvedBy: deaccApprovedBy.trim(),
-                    approvalDate: deaccDate,
-                    minuteReference: deaccRef.trim(),
-                    disposalMethod: deaccMethod,
-                    recipient: deaccRecipient.trim() || undefined,
-                  });
-                  await refetch();
-                  refresh();
-                  setDlg(null);
-                  toast({ title: say("Object formally deaccessioned"), description: say("{accessionNumber} remains in physical custody until handover or destruction is verified.", { accessionNumber: a.accessionNumber ?? a.objectNumber }) });
-                } catch (er) {
-                  toast({ title: say("Deaccession failed"), description: errMsg(er), variant: "destructive" });
-                } finally {
-                  setSubmittingAction(false);
-                }
-              }}
-            >
-              {submittingAction && <Loader2 className="me-2 h-4 w-4 animate-spin" />}{say("Record approval")}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {deaccession.dialog}
 
       <Dialog open={dlg === "renumber"} onOpenChange={close}>
         <DialogContent className="max-w-md bg-card">

@@ -34,6 +34,8 @@ export type Lists = {
   "insurance-policies": Register;
   "emergency-plans": Register;
   reproductions: Register;
+  shipments: Register;
+  "insurance-claims": Register;
 };
 export type Filters = Record<string, string | number | undefined>;
 const root = `${import.meta.env.BASE_URL}api/`;

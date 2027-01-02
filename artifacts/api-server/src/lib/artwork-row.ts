@@ -24,7 +24,7 @@ export function formatArtworkRow(
   locMap: Map<number, string>,
   canViewValuations = true,
 ) {
-  const {ownerReturn:_ownerReturn,custodyRecord: _privateEvidence,...catalogue}=row;
+  const {ownerReturn:_ownerReturn,custodyRecord: _privateEvidence,disposalRequest:_pendingDisposal,...catalogue}=row;
   return {
     ...catalogue,
     ...(!canViewValuations?{acquisitionSource:null,acquisitionDate:null,acquisitionMethod:null}:{}),

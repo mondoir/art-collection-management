@@ -7,10 +7,11 @@ import * as tables from "@workspace/db";
  *   4     counterparties is mandatory, rows and count, also when empty
  *   5     authorities, their links and links between works, exhibitions and standard descriptions are mandatory, rows and count
  *   6     the ownership history is mandatory, rows and count
+ *   7     shipments, insurance claims and their works are mandatory, rows and count
  * A dataset added later names its revision in `since`. An older archive may lack
  * both its rows and its count. One that has either must have both.
  */
-export const MANIFEST_VERSION = 6;
+export const MANIFEST_VERSION = 7;
 
 /**
  * R8-03: Single canonical manifest of EVERY dataset table written by createBackupSnapshot
@@ -131,4 +132,7 @@ export const ARCHIVE_DATASET_MANIFEST = [
     dataKey: "migrationBatches",
     countKey: "migrationBatches",
   },
+  { table: tables.shipmentsTable, dataKey: "shipments", countKey: "shipments", since: 7 },
+  { table: tables.insuranceClaimsTable, dataKey: "insuranceClaims", countKey: "insuranceClaims", since: 7 },
+  { table: tables.insuranceClaimObjectsTable, dataKey: "insuranceClaimObjects", countKey: "insuranceClaimObjects", since: 7 },
 ] as const;
